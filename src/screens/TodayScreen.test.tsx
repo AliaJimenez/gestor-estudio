@@ -61,7 +61,7 @@ describe('Today screen', () => {
   });
 
   it('shows rest on a day off with the jornadas left', () => {
-    setLocalTime('2026-12-12', '10:00');
+    setLocalTime('2026-12-19', '10:00'); // Saturday
     renderToday();
     expect(screen.getByRole('heading', { name: 'Descanso' })).toBeInTheDocument();
     expect(screen.getByText(/Faltan/)).toHaveTextContent('Faltan 14 jornadas.');
