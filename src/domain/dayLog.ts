@@ -1,3 +1,5 @@
+import type { IsoDate } from '../data/types';
+
 /*
  * What actually happened on a jornada. One DayLog per jornada (keyed by dayId).
  * All times are minutes since local midnight of the date the jornada was worked on.
@@ -32,6 +34,8 @@ export interface DayLog {
   compressBreaks: boolean;
   /** Set by the day closure (milestone 7). A day only counts as completed once closed. */
   closedAt?: string;
+  /** Local dates on which there was activity on this jornada (for the streak). */
+  activeDates?: IsoDate[];
 }
 
 export const EMPTY_LOG: DayLog = { events: [], compressBreaks: false };
@@ -66,6 +70,12 @@ export function hasActivity(log: DayLog | undefined): boolean {
   if (!log) return false;
   if (log.actualStart !== undefined) return true;
   return log.events.some((e) => e.kind === 'blockDone' || e.kind === 'resourceChecked' || e.kind === 'focus');
+}
+
+export function checkedResourceIds(log: DayLog | undefined): Set<string> {
+  const ids = new Set<string>();
+  for (const e of log?.events ?? []) if (e.kind === 'resourceChecked') ids.add(e.resourceId);
+  return ids;
 }
 
 export function focusEvents(log: DayLog | undefined): FocusEvent[] {

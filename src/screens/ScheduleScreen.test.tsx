@@ -39,14 +39,15 @@ describe('Schedule screen', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'TypeScript base' })).toBeInTheDocument();
 
     const resources = screen.getByRole('heading', { name: 'Recursos en orden' }).parentElement!;
-    const items = within(resources).getAllByRole('listitem');
-    expect(items.map((li) => li.querySelector('p')?.textContent)).toEqual([
-      'TypeScript para programadores de JavaScript',
-      'TypeScript Handbook: Everyday Types',
-      'Curso de TypeScript (video, YouTube)',
-      "Total TypeScript: Beginner's TypeScript",
+    const boxes = within(resources).getAllByRole('checkbox');
+    expect(boxes.map((b) => b.closest('label')?.querySelector('span span')?.textContent)).toEqual([
+      '1. TypeScript para programadores de JavaScript',
+      '2. TypeScript Handbook: Everyday Types',
+      '3. Curso de TypeScript (video, YouTube)',
+      "4. Total TypeScript: Beginner's TypeScript",
     ]);
-    expect(within(items[0]).getByRole('link')).toHaveAttribute('target', '_blank');
+    expect(within(resources).getAllByRole('link')[0]).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('heading', { name: 'Pomodoro' })).toBeInTheDocument();
 
     expect(screen.getByRole('heading', { name: 'Cómo estudiarlo' })).toBeInTheDocument();
     expect(screen.getByText(/método Cornell/)).toBeInTheDocument();

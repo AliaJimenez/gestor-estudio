@@ -5,6 +5,7 @@ import { initialModel } from '../domain/reschedule';
 import { useCalendarStore } from '../store/calendarStore';
 import { useDayLogStore } from '../store/dayLogStore';
 import { usePomodoroStore } from '../store/pomodoroStore';
+import { useStudyStore } from '../store/studyStore';
 
 // Stores are module singletons: reset them so every test starts from a clean state.
 afterEach(() => {
@@ -13,4 +14,5 @@ afterEach(() => {
   useCalendarStore.setState(initialModel());
   useDayLogStore.setState({ logs: {} });
   usePomodoroStore.setState({ run: null });
+  useStudyStore.setState({ steps: {}, notes: {} });
 });

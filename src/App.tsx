@@ -5,6 +5,7 @@ import { usePomodoroEngine } from './hooks/usePomodoroEngine';
 import { BlockDetailScreen } from './screens/BlockDetailScreen';
 import { CalendarChangesScreen } from './screens/CalendarChangesScreen';
 import { MoreScreen } from './screens/MoreScreen';
+import { ProgressScreen } from './screens/ProgressScreen';
 import { PlaceholderScreen } from './screens/PlaceholderScreen';
 import { ScheduleScreen } from './screens/ScheduleScreen';
 import { TodayScreen } from './screens/TodayScreen';
@@ -26,7 +27,7 @@ export function AppRoutes() {
           <Route path="/simulacro" element={<PlaceholderScreen title="Simulacro" milestone={6} />} />
           <Route path="/mas" element={<MoreScreen />} />
           <Route path="/cambios" element={<CalendarChangesScreen />} />
-          <Route path="/progreso" element={<PlaceholderScreen title="Progreso" milestone={4} />} />
+          <Route path="/progreso" element={<ProgressScreen />} />
           <Route path="/diario" element={<PlaceholderScreen title="Diario y errores" milestone={7} />} />
           <Route path="/ajustes" element={<PlaceholderScreen title="Ajustes" milestone={8} />} />
           <Route path="*" element={<PlaceholderScreen title="Página no encontrada" />} />

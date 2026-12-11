@@ -2,11 +2,12 @@ import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { BLOCK_STYLES } from '../components/blockStyles';
 import { Icon } from '../components/Icon';
+import { BlockNotes, ResourceList, StudySteps } from '../components/BlockStudy';
 import { PomodoroPanel } from '../components/PomodoroPanel';
 import { btn } from '../components/ui';
 import { findDay } from '../data/plan';
-import { INTERLEAVE_TIP, STUDY_METHODS } from '../data/studyMethods';
-import { BLOCK_TYPE_LABEL, expectedOutcome, hostOf, suggestedResourceMinutes } from '../domain/blocks';
+import { BLOCK_TYPE_LABEL, expectedOutcome } from '../domain/blocks';
+import { originalBlockId } from '../domain/stats';
 import { doneBlockIds } from '../domain/dayLog';
 import { jornadaOf, jornadaTimeline } from '../domain/jornada';
 import { formatClock, formatDateLong, formatDuration, localMinutes } from '../domain/time';
@@ -43,7 +44,8 @@ export function BlockDetailScreen() {
   const sourceDay = (extra && findDay(extra.fromDayId)) || day;
   const timed = jornadaTimeline(jornada, log, today, localMinutes(now))[index];
   const style = BLOCK_STYLES[block.type];
-  const minutesPerResource = suggestedResourceMinutes(sourceDay);
+  // Steps and notes follow the block even when it moves as recovery.
+  const blockKey = originalBlockId(block.id);
   const isDone = doneBlockIds(log).has(block.id);
   const canFinish = jornada.date === today && log?.actualStart !== undefined && !isDone;
 
@@ -81,43 +83,19 @@ export function BlockDetailScreen() {
       </Section>
 
       <Section title="Recursos en orden">
-        <ol className="space-y-2">
-          {sourceDay.resources.map((resource, position) => (
-            <li key={resource.id} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface-2 font-bold tabular">
-                {position + 1}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-bold leading-snug">{resource.title}</p>
-                <p className="text-sm text-muted">
-                  {hostOf(resource.url)} · aprox. {minutesPerResource} min
-                </p>
-              </div>
-              <a
-                href={resource.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Abrir ${resource.title} en otra pestaña`}
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line text-accent"
-              >
-                <Icon name="external" className="h-5 w-5" />
-              </a>
-            </li>
-          ))}
-        </ol>
+        <ResourceList day={sourceDay} />
       </Section>
 
       <Section title="Cómo estudiarlo">
-        <ol className="list-decimal space-y-2 pl-6">
-          {STUDY_METHODS[block.type].map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-        {block.type === 'practica' && <p className="mt-3 text-sm text-muted">{INTERLEAVE_TIP}</p>}
+        <StudySteps blockKey={blockKey} type={block.type} />
       </Section>
 
       <Section title="Pomodoro">
         <PomodoroPanel dayId={day.id} block={block} linkedToDay={jornada.date === today && log?.actualStart !== undefined} />
+      </Section>
+
+      <Section title="Notas">
+        <BlockNotes key={blockKey} blockKey={blockKey} />
       </Section>
 
       <div className="mt-8">

@@ -4,7 +4,7 @@ Personal, offline-first web app to run a 14-session study plan before a technica
 (React, TypeScript, Node crawlers, Rust, SQL, tests and technical English).
 The UI is in Spanish; code, commits and this README are in English.
 
-> Status: milestone 3 of 8 — Schedule, Block detail, live **Today** screen, automatic rescheduling and the **Pomodoro**.
+> Status: milestone 4 of 8 — Schedule, Block detail with checklists and notes, live **Today** screen, automatic rescheduling, **Pomodoro** and **Progress**.
 
 ## Run
 
@@ -113,6 +113,21 @@ Rule of thumb: anything that can break (dates, schedules, timers, rescheduling) 
 - Limitation: when the phone is locked the browser freezes JavaScript, so the alert sounds when you come back,
   not at the exact second. The Wake Lock avoids this during focus as long as the app stays in front.
 - Break suggestions never involve the phone or social media.
+
+### Study tools and progress
+
+- Resource checkboxes are stored on the jornada that owns the resource (a recovery block shows the resources of its
+  original day). Checking a resource is an activity signal; ticking study steps and writing notes are not.
+- Study steps and notes are keyed by the original block id, so they follow a block when it moves as recovery.
+- Notes save 0.5 s after you stop typing, and immediately when the field loses focus.
+- **Phases** are not in the original plan; they are grouped by topic: TypeScript (days 1–2), React/Tailwind/tests (3–5),
+  HTTP/SQL/scraping (6–9), Rust/Axum/API (10–12), integration and mock interview (13–15).
+- **Progress** counts finished blocks (recovery copies count for the original block). A jornada counts as completed
+  only after the day closure.
+- **Real hours** are shown two ways: time in finished blocks (real start to "Terminé", minus pauses) and focus
+  minutes measured with the Pomodoro.
+- **Streak**: consecutive study days with any activity, counting back from today. Days off and weekends neither add
+  nor break it; today without activity does not break it until the day is over.
 
 ## Resources that could not be verified
 

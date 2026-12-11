@@ -1,6 +1,14 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { EMPTY_LOG, type DayLog, type FocusEvent, type FocusOutcome } from '../domain/dayLog';
+import { localDate } from '../domain/time';
+
+/** Adds today's date to the log's active dates (used by the streak). */
+function markActive(log: DayLog): DayLog {
+  const today = localDate(new Date());
+  const dates = log.activeDates ?? [];
+  return dates.includes(today) ? log : { ...log, activeDates: [...dates, today] };
+}
 
 /*
  * What happened on each jornada (start time, finished blocks, pauses).
@@ -17,6 +25,7 @@ interface DayLogState {
   setCompressBreaks: (dayId: string, on: boolean) => void;
   recordFocus: (dayId: string, focus: Omit<FocusEvent, 'kind'>) => void;
   setFocusOutcome: (dayId: string, focusId: string, outcome: FocusOutcome) => void;
+  toggleResource: (dayId: string, resourceId: string, at: number) => void;
 }
 
 export const useDayLogStore = create<DayLogState>()(
@@ -28,13 +37,13 @@ export const useDayLogStore = create<DayLogState>()(
 
       return {
         logs: {},
-        setStart: (dayId, minutes) => update(dayId, (log) => ({ ...log, actualStart: minutes })),
+        setStart: (dayId, minutes) => update(dayId, (log) => markActive({ ...log, actualStart: minutes })),
         finishBlock: (dayId, blockId, at) =>
           update(dayId, (log) => {
             // Finishing a block also ends a pause that is still open.
             const events = log.events.map((e) => (e.kind === 'pause' && e.to === undefined ? { ...e, to: at } : e));
             if (events.some((e) => e.kind === 'blockDone' && e.blockId === blockId)) return { ...log, events };
-            return { ...log, events: [...events, { kind: 'blockDone', blockId, at }] };
+            return markActive({ ...log, events: [...events, { kind: 'blockDone', blockId, at }] });
           }),
         unfinishBlock: (dayId, blockId) =>
           update(dayId, (log) => ({
@@ -54,11 +63,22 @@ export const useDayLogStore = create<DayLogState>()(
           })),
         setCompressBreaks: (dayId, on) => update(dayId, (log) => ({ ...log, compressBreaks: on })),
         recordFocus: (dayId, focus) =>
-          update(dayId, (log) => ({
+          update(dayId, (log) => markActive({
             ...log,
             // Re-recording the same cycle (e.g. after a restart) replaces the previous entry.
             events: [...log.events.filter((e) => !(e.kind === 'focus' && e.id === focus.id)), { kind: 'focus', ...focus }],
           })),
+        toggleResource: (dayId, resourceId, at) =>
+          update(dayId, (log) => {
+            const checked = log.events.some((e) => e.kind === 'resourceChecked' && e.resourceId === resourceId);
+            if (checked) {
+              return {
+                ...log,
+                events: log.events.filter((e) => !(e.kind === 'resourceChecked' && e.resourceId === resourceId)),
+              };
+            }
+            return markActive({ ...log, events: [...log.events, { kind: 'resourceChecked', resourceId, at }] });
+          }),
         setFocusOutcome: (dayId, focusId, outcome) =>
           update(dayId, (log) => ({
             ...log,
