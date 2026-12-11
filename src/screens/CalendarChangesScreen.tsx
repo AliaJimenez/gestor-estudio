@@ -14,6 +14,7 @@ const KIND_LABEL = {
   manual: 'Movido a mano',
   fusion: 'Fusión',
   'recuperacion-movida': 'Recuperación movida',
+  refuerzo: 'Refuerzo',
 } as const;
 
 /** History of every calendar change, newest first, plus original vs current dates. */

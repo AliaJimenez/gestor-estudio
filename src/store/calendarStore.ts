@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { IsoDate } from '../data/types';
+import type { Block, IsoDate } from '../data/types';
 import {
+  addReinforcement,
   applyMerge,
   initialModel,
   markSeen,
@@ -32,6 +33,8 @@ interface CalendarActions {
   merge: (proposal: MergeProposal) => void;
   setDeadline: (deadline: IsoDate) => void;
   forcePending: () => void;
+  /** Adds the closure's reinforcement block to the next study day. */
+  addReinforcement: (fromDayId: string, block: Block) => void;
 }
 
 export type CalendarState = CalendarModel & CalendarActions;
@@ -71,6 +74,8 @@ export const useCalendarStore = create<CalendarState>()(
           sync();
         },
         forcePending: () => sync({ allowOverflow: true }),
+        addReinforcement: (fromDayId, block) =>
+          set(addReinforcement(modelOf(get()), fromDayId, block, localDate(new Date()), nowIso())),
       };
     },
     {

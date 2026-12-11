@@ -4,7 +4,7 @@ Personal, offline-first web app to run a 14-session study plan before a technica
 (React, TypeScript, Node crawlers, Rust, SQL, tests and technical English).
 The UI is in Spanish; code, commits and this README are in English.
 
-> Status: milestone 6 of 8 — Schedule, Block detail, live **Today**, rescheduling, **Pomodoro**, **Progress**, **Flashcards** and **Mock interview**.
+> Status: milestone 7 of 8 — everything except the PWA/offline setup, Settings screen, backup and deployment (milestone 8).
 
 ## Run
 
@@ -155,6 +155,30 @@ Rule of thumb: anything that can break (dates, schedules, timers, rescheduling) 
   available, "Responder sin grabar" keeps the timer and the rubric.
 - Full session: 8 questions (1 behavioral, 4 technical, 1 behavioral, 2 English) with a 45-minute clock.
 - Progress compares the average of your first 5 answers with your last 5, per criterion.
+
+### Day closure, journal and errors (`src/domain/closure.ts`, `src/domain/journal.ts`)
+
+- "Cerrar el día" appears when every block of the jornada is finished. A day counts as **completed only after the closure**.
+- Guide questions: one per block from fixed templates by block type (using the block's title and description), plus
+  "what can't you explain yet?". 3 to 5 questions; editable.
+- Minimum (any one is enough): **300 characters** written (surrounding spaces not counted), **90 seconds** of audio
+  (all saved recordings added up), or **one handwritten page with ink**. Also required: a 1–5 self-assessment for
+  every topic and the day's energy. Focus hours and the English sentence are optional (focus hours can be filled
+  from the measured block time with one tap). The app never grades the content.
+- Recording: record, pause, listen and re-record before saving; several recordings can be kept. Optional live
+  transcription with the Web Speech API (`es-DO`); it never affects validation. On Chrome Android it usually needs internet.
+- Handwriting: pointer events (finger or S Pen with pressure), 4 colors, 3 widths, eraser, undo, several pages.
+  Strokes are stored in normalized coordinates and each page is saved as a PNG in IndexedDB after every stroke,
+  so nothing is lost if you leave. Undo covers the strokes of the current session; older pages can be cleared.
+- Topics rated 1 or 2: one **suggested card** each (front "Explica sin mirar: <topic>", back = block description),
+  editable and only added when you approve; and **one 10-minute reinforcement block** with all weak topics at the
+  start of the next jornada after today (closing again replaces it).
+- The draft is saved as you go (texts in localStorage, audio and images in IndexedDB).
+- Error log: date, topic (with suggestions from earlier topics), what failed, cause, fix; filter by topic; "Convertir en tarjeta".
+- Weekly view: real hours, Pomodoro focus, average energy, closed days, weakest topics (lowest self-assessments
+  and topics with most errors), grouped by the jornadas' current dates.
+- Final checklist (Progress screen): items taken from the plan's deliverables (Docker, tests, clippy, READMEs, PRs, logs,
+  mock interviews, live coding, demo, questions for the interviewer, cards). Manual checkboxes with hints from app data.
 
 ## Resources that could not be verified
 

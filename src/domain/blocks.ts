@@ -47,3 +47,10 @@ export function hostOf(url: string): string {
     return url;
   }
 }
+
+/** Why a block sits in another jornada, in lowercase for inline text. */
+export function extraReasonLabel(reason: 'recuperacion' | 'capacidad' | 'refuerzo' | 'fusion'): string {
+  if (reason === 'fusion') return 'fusionado';
+  if (reason === 'refuerzo') return 'refuerzo';
+  return 'recuperación';
+}

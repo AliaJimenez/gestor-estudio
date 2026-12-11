@@ -8,7 +8,7 @@ import { useCardsStore } from '../store/cardsStore';
 import { PomodoroPanel } from '../components/PomodoroPanel';
 import { btn } from '../components/ui';
 import { findDay } from '../data/plan';
-import { BLOCK_TYPE_LABEL, expectedOutcome } from '../domain/blocks';
+import { BLOCK_TYPE_LABEL, expectedOutcome, extraReasonLabel } from '../domain/blocks';
 import { originalBlockId } from '../domain/stats';
 import { doneBlockIds } from '../domain/dayLog';
 import { jornadaOf, jornadaTimeline } from '../domain/jornada';
@@ -61,7 +61,7 @@ export function BlockDetailScreen() {
       <header className={`mt-2 rounded-2xl border-l-8 p-4 ${style.soft} ${style.bar}`}>
         <p className={`text-sm font-bold uppercase tracking-wide ${style.text}`}>
           {BLOCK_TYPE_LABEL[block.type]} · {day.label}
-          {extra && ` · ${extra.reason === 'fusion' ? 'fusionado' : 'recuperación'} de ${sourceDay.label}`}
+          {extra && ` · ${extraReasonLabel(extra.reason)} de ${sourceDay.label}`}
         </p>
         <h1 className="mt-1 text-2xl font-bold leading-tight">{block.title}</h1>
         <p className="mt-2 text-muted">

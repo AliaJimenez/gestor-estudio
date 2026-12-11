@@ -4,7 +4,7 @@ import { BLOCK_STYLES } from '../components/blockStyles';
 import { Icon } from '../components/Icon';
 import { findDay } from '../data/plan';
 import type { BlockType, Day } from '../data/types';
-import { BLOCK_TYPE_LABEL, BLOCK_TYPES } from '../domain/blocks';
+import { BLOCK_TYPE_LABEL, BLOCK_TYPES, extraReasonLabel } from '../domain/blocks';
 import { doneBlockIds } from '../domain/dayLog';
 import { dayStatus, jornadaOf, jornadaTimeline, type DayStatus } from '../domain/jornada';
 import { currentDatesOf } from '../domain/reschedule';
@@ -193,7 +193,7 @@ function ScheduleCell({ column, type, today }: { column: WeekColumn; type: Block
             <span className="mt-0.5 line-clamp-3 block leading-snug">{block.title}</span>
             {extra && (
               <span className="mt-1 block text-xs text-muted">
-                {extra.reason === 'fusion' ? 'Fusionado' : 'Recuperación'} · {findDay(extra.fromDayId)?.label}
+                <span className="capitalize">{extraReasonLabel(extra.reason)}</span> · {findDay(extra.fromDayId)?.label}
               </span>
             )}
             {done.has(block.id) && <span className="mt-1 block text-xs font-bold">Hecho</span>}

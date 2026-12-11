@@ -16,6 +16,11 @@ import { formatDuration } from '../domain/time';
 import { useToday } from '../hooks/useToday';
 import { useCalendarStore } from '../store/calendarStore';
 import { useDayLogStore } from '../store/dayLogStore';
+import { FINAL_CHECKLIST } from '../data/finalChecklist';
+import { dueCards } from '../domain/sm2';
+import { useCardsStore } from '../store/cardsStore';
+import { useJournalStore } from '../store/journalStore';
+import { useMockStore } from '../store/mockStore';
 
 const percent = (p: Progress) => (p.blocksTotal === 0 ? 0 : Math.round((p.blocksDone / p.blocksTotal) * 100));
 
@@ -79,8 +84,51 @@ export function ProgressScreen() {
         ))}
       </ul>
 
-      <h2 className="mt-8 mb-2 text-lg font-bold">Lista final de preparación</h2>
-      <p className="text-muted">Llega en el hito 7, junto con el cierre del día.</p>
+      <FinalChecklist />
+    </section>
+  );
+}
+
+function FinalChecklist() {
+  const { checklist, toggleCheck } = useJournalStore();
+  const attempts = useMockStore((s) => s.attempts);
+  const cards = useCardsStore((s) => s.cards);
+  const today = useToday();
+  const done = FINAL_CHECKLIST.filter((i) => checklist[i.id]).length;
+  const fullSessions = new Set(attempts.filter((a) => a.sessionId).map((a) => a.sessionId)).size;
+  const english = attempts.filter((a) => a.category === 'ingles').length;
+  const due = dueCards(cards, today).length;
+  // Hints from data the app already has, so you can check items with evidence.
+  const hints: Record<string, string> = {
+    'mock-tech': `${attempts.filter((a) => a.category === 'tecnica').length} respuestas técnicas grabadas · ${fullSessions} simulacros completos`,
+    'mock-en': `${english} respuestas en inglés grabadas`,
+    cards: due === 0 ? 'Hoy no tienes tarjetas pendientes' : `${due} tarjetas pendientes hoy`,
+  };
+
+  return (
+    <section className="mt-8">
+      <h2 className="mb-1 text-lg font-bold">Lista final de preparación</h2>
+      <p className="mb-3 text-sm text-muted">
+        {done} de {FINAL_CHECKLIST.length} listos
+      </p>
+      <ul className="space-y-2">
+        {FINAL_CHECKLIST.map((item) => (
+          <li key={item.id}>
+            <label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface p-3">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-6 w-6 shrink-0 accent-[var(--accent)]"
+                checked={!!checklist[item.id]}
+                onChange={() => toggleCheck(item.id)}
+              />
+              <span>
+                <span className={checklist[item.id] ? 'text-muted line-through' : ''}>{item.text}</span>
+                {hints[item.id] && <span className="block text-xs text-muted">{hints[item.id]}</span>}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

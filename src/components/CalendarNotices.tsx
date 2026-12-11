@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { findDay } from '../data/plan';
 import type { IsoDate } from '../data/types';
 import { dayStatus, jornadaOf } from '../domain/jornada';
@@ -45,6 +46,9 @@ export function CalendarNotices({ today }: { today: IsoDate }) {
           <p className="mt-1 text-sm text-muted">
             Terminaste todos los bloques, pero solo cuenta como completado después del cierre del día.
           </p>
+          <Link to={`/cierre/${j.day.id}`} className={`${btn.small} mt-3`}>
+            Cerrar el día
+          </Link>
         </div>
       ))}
       {pastPending.map(({ j }) => (

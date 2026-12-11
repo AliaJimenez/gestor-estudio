@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { BLOCK_STYLES } from '../components/blockStyles';
 import { CalendarNotices } from '../components/CalendarNotices';
 import { btn, card, input } from '../components/ui';
-import { BLOCK_TYPE_LABEL } from '../domain/blocks';
+import { BLOCK_TYPE_LABEL, extraReasonLabel } from '../domain/blocks';
 import { dateKind } from '../domain/calendar';
 import { EMPTY_LOG, openPause, type DayLog } from '../domain/dayLog';
 import { jornadaOnDate, scheduleInput, type Jornada } from '../domain/jornada';
@@ -269,10 +269,24 @@ function LiveStatus({
 
       {projection.phase === 'terminado' && (
         <div className={`${card} bg-practica-soft`} role="status">
-          <p className="text-xl font-bold">Terminaste todos los bloques.</p>
-          <p className="mt-1 text-muted">
-            El día queda pendiente de validar hasta que hagas el cierre del día (llega en el hito 7).
-          </p>
+          {log.closedAt ? (
+            <>
+              <p className="text-xl font-bold">Día completado.</p>
+              <Link to="/diario" className={`${btn.link} mt-1`}>
+                Ver el cierre en el diario
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="text-xl font-bold">Terminaste todos los bloques.</p>
+              <p className="mt-1 text-muted">
+                Solo cuenta como completado después del cierre: explica de memoria lo que aprendiste.
+              </p>
+              <Link to={`/cierre/${dayId}`} className={`${btn.primary} mt-4 w-full`}>
+                Cerrar el día
+              </Link>
+            </>
+          )}
         </div>
       )}
 
@@ -361,7 +375,7 @@ function Timeline({ jornada, projection, log }: { jornada: Jornada; projection: 
                   <span className="block font-bold">{pb.block.title}</span>
                   <span className="block text-sm text-muted">
                     {BLOCK_TYPE_LABEL[pb.block.type]}
-                    {extra && ` · ${extra.reason === 'fusion' ? 'fusionado' : 'recuperación'} de ${findDay(extra.fromDayId)?.label}`}
+                    {extra && ` · ${extraReasonLabel(extra.reason)} de ${findDay(extra.fromDayId)?.label}`}
                     {pb.status === 'hecho' && ' · hecho'}
                     {isCurrent && pb.status === 'en-curso' && ' · en curso'}
                   </span>

@@ -26,6 +26,8 @@ interface DayLogState {
   recordFocus: (dayId: string, focus: Omit<FocusEvent, 'kind'>) => void;
   setFocusOutcome: (dayId: string, focusId: string, outcome: FocusOutcome) => void;
   toggleResource: (dayId: string, resourceId: string, at: number) => void;
+  /** Marks the jornada as completed (only the day closure calls this). */
+  closeDay: (dayId: string, closedAt: string) => void;
 }
 
 export const useDayLogStore = create<DayLogState>()(
@@ -68,6 +70,7 @@ export const useDayLogStore = create<DayLogState>()(
             // Re-recording the same cycle (e.g. after a restart) replaces the previous entry.
             events: [...log.events.filter((e) => !(e.kind === 'focus' && e.id === focus.id)), { kind: 'focus', ...focus }],
           })),
+        closeDay: (dayId, closedAt) => update(dayId, (log) => ({ ...log, closedAt })),
         toggleResource: (dayId, resourceId, at) =>
           update(dayId, (log) => {
             const checked = log.events.some((e) => e.kind === 'resourceChecked' && e.resourceId === resourceId);

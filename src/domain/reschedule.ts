@@ -49,7 +49,7 @@ export interface CalendarSnapshot {
   deadline: IsoDate;
 }
 
-export type ChangeKind = 'perdido' | 'parcial' | 'manual' | 'fusion' | 'recuperacion-movida';
+export type ChangeKind = 'perdido' | 'parcial' | 'manual' | 'fusion' | 'recuperacion-movida' | 'refuerzo';
 
 export interface CalendarChange {
   id: string;
@@ -594,4 +594,31 @@ export function applyMerge(model: CalendarModel, proposal: MergeProposal, nowIso
 /** dayId -> current date, for placed jornadas only. */
 export function currentDatesOf(placements: Placements): Record<string, IsoDate> {
   return Object.fromEntries(placedDays(placements).map((p) => [p.dayId, p.date]));
+}
+
+/**
+ * Adds a reinforcement block (from the day closure) at the start of the next jornada
+ * scheduled after `today`. Replaces an earlier reinforcement from the same day.
+ */
+export function addReinforcement(model: CalendarModel, fromDayId: string, block: Block, today: IsoDate, nowIso: string): CalendarModel {
+  const next = placedDays(model.placements).find((p) => p.date > today && p.dayId !== fromDayId);
+  if (!next) return model;
+  const placements = clonePlacements(model.placements);
+  const host = placements[next.dayId];
+  host.before = [
+    { block, fromDayId, reason: 'refuerzo' },
+    ...host.before.filter((x) => !(x.reason === 'refuerzo' && x.fromDayId === fromDayId)),
+  ];
+  const change: CalendarChange = {
+    id: nextChangeId(model),
+    at: nowIso,
+    kind: 'refuerzo',
+    message: `Añadí 10 min de refuerzo de ${label(fromDayId)} al inicio de ${label(next.dayId)} (${formatDateShort(next.date)}).`,
+    details: [],
+    before: snapshot(model),
+    undone: false,
+    seen: false,
+    needsReview: false,
+  };
+  return { ...model, placements, changes: [...model.changes, change] };
 }
