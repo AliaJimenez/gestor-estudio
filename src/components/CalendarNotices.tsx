@@ -67,7 +67,7 @@ function ChangeNotice({ change, canUndo, today }: { change: CalendarChange; canU
   const targets = placedDays(placements).filter((p) => p.date >= today && p.dayId !== recovery?.hostDayId);
 
   return (
-    <div role="status" className="rounded-2xl border-l-8 border-accent bg-surface p-4 shadow-sm">
+    <div role="status" className="rounded-2xl border border-accent bg-surface p-4">
       <p className="font-bold">{change.message}</p>
       {change.details.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">

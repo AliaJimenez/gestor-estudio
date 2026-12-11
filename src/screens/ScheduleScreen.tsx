@@ -1,19 +1,26 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { useState, type ReactNode } from 'react';
 import { BLOCK_STYLES } from '../components/blockStyles';
+import { agendaRange, toAgendaBlocks, type AgendaBlock } from '../components/agenda';
+import { DayTrack, HourAxis } from '../components/DayAgenda';
 import { Icon } from '../components/Icon';
-import { findDay } from '../data/plan';
-import type { BlockType, Day } from '../data/types';
-import { BLOCK_TYPE_LABEL, BLOCK_TYPES, extraReasonLabel } from '../domain/blocks';
-import { doneBlockIds } from '../domain/dayLog';
-import { dayStatus, jornadaOf, jornadaTimeline, type DayStatus } from '../domain/jornada';
-import { currentDatesOf } from '../domain/reschedule';
-import { capitalizeFirst, formatClock, formatDateLong, formatDateShort, localMinutes, startOfWeek } from '../domain/time';
-import { planWeeks, weekColumns, type WeekColumn } from '../domain/weekView';
+import type { IsoDate } from '../data/types';
+import { BLOCK_TYPE_LABEL, BLOCK_TYPES } from '../domain/blocks';
+import { dateKind, type DateKind } from '../domain/calendar';
+import { dayStatus, jornadaOf, type DayStatus, type Jornada } from '../domain/jornada';
+import { currentDatesOf, dayOnDate } from '../domain/reschedule';
+import { addDays, capitalizeFirst, formatDateLong, formatDateShort, localMinutes, startOfWeek } from '../domain/time';
+import { planWeeks, weekColumns } from '../domain/weekView';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useNow } from '../hooks/useNow';
 import { useToday } from '../hooks/useToday';
 import { useCalendarStore } from '../store/calendarStore';
 import { useDayLogStore } from '../store/dayLogStore';
+
+/*
+ * Horario: a week of study as an agenda.
+ *   Phone: a strip with the 7 days of the week; the selected day is drawn below with real hours.
+ *   Wide screens: the week's days side by side, sharing the same hour axis.
+ */
 
 const STATUS_TEXT: Partial<Record<DayStatus, string>> = {
   completado: 'Completado',
@@ -21,22 +28,33 @@ const STATUS_TEXT: Partial<Record<DayStatus, string>> = {
   pendiente: 'Pendiente',
 };
 
-/** "14 – 18 dic" style label for a week. */
-function weekLabel(columns: WeekColumn[]): string {
-  const first = formatDateShort(columns[0].date).split(' ').slice(1).join(' ');
-  const last = formatDateShort(columns[columns.length - 1].date).split(' ').slice(1).join(' ');
-  return `${first} – ${last}`;
+const WEEKDAY_SHORT = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+
+/** "14 dic – 20 dic" */
+function weekLabel(monday: IsoDate): string {
+  const part = (d: IsoDate) => formatDateShort(d).split(' ').slice(1).join(' ');
+  return `${part(monday)} – ${part(addDays(monday, 6))}`;
 }
 
-function columnSubtitle(column: WeekColumn, day: Day | undefined): string {
-  if (day) return day.label;
-  if (column.kind === 'libre') return 'Libre';
-  if (column.kind === 'fin-de-semana') return 'Descanso';
+function restLabel(kind: DateKind): string {
+  if (kind === 'libre') return 'Libre';
+  if (kind === 'fin-de-semana') return 'Descanso';
   return 'Sin jornada';
+}
+
+interface DayInfo {
+  date: IsoDate;
+  kind: DateKind;
+  jornada?: Jornada;
+  blocks: AgendaBlock[];
+  status?: string;
 }
 
 export function ScheduleScreen() {
   const today = useToday();
+  const now = useNow(30_000);
+  const nowMin = localMinutes(now);
+  const wide = useMediaQuery('(min-width: 768px)');
   const placements = useCalendarStore((s) => s.placements);
   const rules = useCalendarStore((s) => s.rules);
   const deadline = useCalendarStore((s) => s.deadline);
@@ -44,11 +62,22 @@ export function ScheduleScreen() {
   const currentDates = currentDatesOf(placements);
   const weeks = planWeeks(currentDates, deadline);
 
-  const todayWeek = startOfWeek(today);
-  const defaultIndex = Math.max(0, weeks.indexOf(todayWeek));
-  const [weekIndex, setWeekIndex] = useState(defaultIndex);
+  const defaultWeek = Math.max(0, weeks.indexOf(startOfWeek(today)));
+  const [weekIndex, setWeekIndex] = useState(defaultWeek);
   const safeIndex = Math.min(weekIndex, weeks.length - 1);
-  const columns = weekColumns(weeks[safeIndex], currentDates, rules);
+  const monday = weeks[safeIndex];
+
+  const dayInfo = (date: IsoDate): DayInfo => {
+    const dayId = dayOnDate(placements, date);
+    const jornada = dayId ? jornadaOf(placements, dayId) : undefined;
+    return {
+      date,
+      kind: dateKind(date, rules),
+      jornada,
+      blocks: jornada ? toAgendaBlocks(jornada, logs[jornada.day.id], today, nowMin) : [],
+      status: jornada ? STATUS_TEXT[dayStatus(jornada, logs[jornada.day.id], today)] : undefined,
+    };
+  };
 
   return (
     <section>
@@ -60,147 +89,204 @@ export function ScheduleScreen() {
             onClick={() => setWeekIndex(safeIndex - 1)}
             disabled={safeIndex === 0}
             aria-label="Semana anterior"
-            className="grid h-11 w-11 place-items-center rounded-lg border border-line bg-surface disabled:opacity-40"
+            className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface disabled:opacity-40"
           >
-            <Icon name="back" />
+            <Icon name="back" className="h-5 w-5" />
           </button>
-          <p className="min-w-28 text-center font-bold tabular" aria-live="polite">
-            {weekLabel(columns)}
+          <p className="min-w-32 text-center font-bold tabular" aria-live="polite">
+            {weekLabel(monday)}
           </p>
           <button
             type="button"
             onClick={() => setWeekIndex(safeIndex + 1)}
             disabled={safeIndex === weeks.length - 1}
             aria-label="Semana siguiente"
-            className="grid h-11 w-11 place-items-center rounded-lg border border-line bg-surface disabled:opacity-40"
+            className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface disabled:opacity-40"
           >
-            <Icon name="next" />
+            <Icon name="next" className="h-5 w-5" />
           </button>
           <button
             type="button"
-            onClick={() => setWeekIndex(defaultIndex)}
-            className="ml-1 h-11 rounded-lg border border-line bg-surface px-3 text-sm font-bold"
+            onClick={() => setWeekIndex(defaultWeek)}
+            className="ml-1 h-11 rounded-full border border-line bg-surface px-4 text-sm font-bold"
           >
             Hoy
           </button>
         </div>
       </header>
 
-      {/* The table scrolls sideways inside its own box; the page itself never scrolls horizontally. */}
-      <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-surface">
-        <table className="w-full table-fixed border-collapse text-sm">
-          <caption className="sr-only">Horario de la semana {weekLabel(columns)}</caption>
-          <colgroup>
-            <col className="w-[4.5rem]" />
-            {columns.map((c) => (
-              <col key={c.date} className="w-24 md:w-32" />
-            ))}
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col" className="sticky left-0 z-10 bg-surface p-2 text-left text-xs text-muted">
-                Bloque
-              </th>
-              {columns.map((column) => {
-                const day = column.dayId ? findDay(column.dayId) : undefined;
-                const isToday = column.date === today;
-                const j = column.dayId ? jornadaOf(placements, column.dayId) : undefined;
-                const status = j ? STATUS_TEXT[dayStatus(j, logs[j.day.id], today)] : undefined;
-                return (
-                  <th
-                    key={column.date}
-                    scope="col"
-                    className={`border-l border-line p-2 text-left align-top ${
-                      day ? '' : 'bg-off text-off-ink'
-                    } ${isToday ? 'shadow-[inset_0_-3px_0_var(--accent)]' : ''}`}
-                  >
-                    <span className="block font-bold">{capitalizeFirst(formatDateShort(column.date))}</span>
-                    <span className="block text-xs font-normal text-muted">
-                      {columnSubtitle(column, day)}
-                      {column.kind === 'media-jornada' ? ' · media jornada' : ''}
-                    </span>
-                    {status && (
-                      <span
-                        className={`mt-1 inline-block rounded px-1.5 text-xs font-bold ${
-                          status === 'Completado' ? 'bg-practica text-surface' : 'bg-surface-2 text-ink'
-                        }`}
-                      >
-                        {status}
-                      </span>
-                    )}
-                    {isToday && <span className="sr-only">(hoy)</span>}
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {BLOCK_TYPES.map((type) => (
-              <tr key={type} className="border-t border-line">
-                <th scope="row" className="sticky left-0 z-10 bg-surface p-2 text-left align-top">
-                  <span className={`mb-1 block h-1.5 w-6 rounded-full ${BLOCK_STYLES[type].dot}`} aria-hidden />
-                  <span className="text-xs font-bold">{BLOCK_TYPE_LABEL[type]}</span>
-                </th>
-                {columns.map((column) => (
-                  <ScheduleCell key={column.date} column={column} type={type} today={today} />
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {wide ? (
+        <WeekView
+          days={weekColumns(monday, currentDates, rules).map((c) => dayInfo(c.date))}
+          today={today}
+          nowMin={nowMin}
+        />
+      ) : (
+        // key: a new week starts again on its default day
+        <PhoneView key={monday} monday={monday} dayInfo={dayInfo} today={today} nowMin={nowMin} />
+      )}
 
       <Legend />
     </section>
   );
 }
 
-function ScheduleCell({ column, type, today }: { column: WeekColumn; type: BlockType; today: string }) {
-  const placements = useCalendarStore((s) => s.placements);
-  const log = useDayLogStore((s) => (column.dayId ? s.logs[column.dayId] : undefined));
-  // Only today's column changes with the clock; a 30 s refresh is plenty for a table.
-  const now = useNow(30_000);
-  const j = column.dayId ? jornadaOf(placements, column.dayId) : undefined;
-  if (!j) {
-    return <td className="border-l border-line bg-off" />;
-  }
-  const day = j.day;
-  const done = doneBlockIds(log);
-  const timed = jornadaTimeline(j, log, today, localMinutes(now))
-    .map((t, i) => ({ ...t, extra: j.blocks[i]?.extra }))
-    .filter((t) => t.block.type === type);
-  if (timed.length === 0) {
-    return <td className="border-l border-line" />;
-  }
+/** Phone: 7-day strip + the selected day as an agenda. */
+function PhoneView({
+  monday,
+  dayInfo,
+  today,
+  nowMin,
+}: {
+  monday: IsoDate;
+  dayInfo: (date: IsoDate) => DayInfo;
+  today: IsoDate;
+  nowMin: number;
+}) {
+  const days = Array.from({ length: 7 }, (_, i) => dayInfo(addDays(monday, i)));
+  // Start on today if it is in this week, otherwise on the week's first jornada.
+  const initial = days.find((d) => d.date === today)?.date ?? days.find((d) => d.jornada)?.date ?? monday;
+  const [selected, setSelected] = useState(initial);
+  const day = days.find((d) => d.date === selected) ?? days[0];
+  const range = agendaRange([day.blocks]);
+  const pxPerMin = 1.1;
 
   return (
-    <td className="border-l border-line p-1 align-top">
-      {timed.map(({ block, start, end, extra }) => {
-        const style = BLOCK_STYLES[block.type];
-        const label = `${BLOCK_TYPE_LABEL[block.type]}, ${formatDateLong(column.date)}, ${formatClock(start)} a ${formatClock(
-          end,
-        )}: ${block.title}`;
-        return (
-          <Link
-            key={block.id}
-            to={`/bloque/${day.id}/${block.id}`}
-            aria-label={label}
-            className={`block min-h-20 rounded-lg border-l-4 p-2 ${style.soft} ${style.bar}`}
-          >
-            <span className="block text-xs font-bold tabular text-muted">
-              {formatClock(start)}–{formatClock(end)}
-            </span>
-            <span className="mt-0.5 line-clamp-3 block leading-snug [overflow-wrap:anywhere]">{block.title}</span>
-            {extra && (
-              <span className="mt-1 block text-xs text-muted">
-                {capitalizeFirst(extraReasonLabel(extra.reason))} · {findDay(extra.fromDayId)?.label}
+    <div className="mt-4">
+      <div className="grid grid-cols-7 gap-1" role="tablist" aria-label="Días de la semana">
+        {days.map((d, i) => {
+          const isSelected = d.date === selected;
+          const dayNumber = Number(d.date.slice(8));
+          const description = d.jornada ? d.jornada.day.label : restLabel(d.kind).toLowerCase();
+          return (
+            <button
+              key={d.date}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-label={`${capitalizeFirst(formatDateLong(d.date))}, ${description}`}
+              onClick={() => setSelected(d.date)}
+              className={`flex min-h-16 flex-col items-center justify-center rounded-2xl text-xs ${
+                isSelected ? 'bg-accent text-accent-ink' : d.jornada ? 'text-muted' : 'text-off-ink opacity-60'
+              } ${d.date === today && !isSelected ? 'ring-1 ring-accent' : ''}`}
+            >
+              {WEEKDAY_SHORT[i]}
+              <span className={`font-display text-lg font-bold tabular ${isSelected ? '' : 'text-ink'}`}>
+                {dayNumber}
+              </span>
+              <span
+                className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
+                  d.jornada ? (isSelected ? 'bg-accent-ink' : 'bg-accent') : 'bg-transparent'
+                }`}
+                aria-hidden
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-5" role="tabpanel">
+        <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="text-xl font-bold">{day.jornada ? day.jornada.day.label : restLabel(day.kind)}</h2>
+          <p className="text-sm text-muted">{capitalizeFirst(formatDateLong(day.date))}</p>
+          {day.kind === 'media-jornada' && <Chip>Media jornada</Chip>}
+          {day.status && <Chip strong={day.status === 'Completado'}>{day.status}</Chip>}
+        </div>
+
+        {day.jornada ? (
+          <div className="flex rounded-2xl border border-line bg-surface py-4 pr-3">
+            <HourAxis range={range} pxPerMin={pxPerMin} />
+            <DayTrack
+              dayId={day.jornada.day.id}
+              date={day.date}
+              blocks={day.blocks}
+              range={range}
+              pxPerMin={pxPerMin}
+              currentIndex={day.date === today ? currentIndexOf(day.blocks, nowMin) : null}
+              nowMin={day.date === today ? nowMin : undefined}
+            />
+          </div>
+        ) : (
+          <p className="rounded-2xl bg-off p-6 text-center text-off-ink">
+            {day.kind === 'estudio' ? 'No hay jornada este día.' : 'Día sin estudio. Descansa.'}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Wide screens: the week's days side by side, one hour axis. */
+function WeekView({ days, today, nowMin }: { days: DayInfo[]; today: IsoDate; nowMin: number }) {
+  const range = agendaRange(days.map((d) => d.blocks));
+  const pxPerMin = 1;
+  return (
+    <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-surface p-4">
+      <div className="flex min-w-[40rem]">
+        <div className="w-12 shrink-0" />
+        {days.map((d) => (
+          <div key={d.date} className="min-w-0 flex-1 px-2 pb-3">
+            <p className={`font-bold ${d.date === today ? 'text-accent' : ''}`}>
+              {capitalizeFirst(formatDateShort(d.date))}
+              {d.date === today && <span className="sr-only"> (hoy)</span>}
+            </p>
+            <p className="text-xs text-muted">
+              {d.jornada ? d.jornada.day.label : restLabel(d.kind)}
+              {d.kind === 'media-jornada' && ' · media jornada'}
+            </p>
+            {d.status && (
+              <span className="mt-1 inline-block">
+                <Chip strong={d.status === 'Completado'}>{d.status}</Chip>
               </span>
             )}
-            {done.has(block.id) && <span className="mt-1 block text-xs font-bold">Hecho</span>}
-          </Link>
-        );
-      })}
-    </td>
+          </div>
+        ))}
+      </div>
+      <div className="flex min-w-[40rem]">
+        <HourAxis range={range} pxPerMin={pxPerMin} />
+        {days.map((d) =>
+          d.jornada ? (
+            <DayTrack
+              key={d.date}
+              dayId={d.jornada.day.id}
+              date={d.date}
+              blocks={d.blocks}
+              range={range}
+              pxPerMin={pxPerMin}
+              compact
+              currentIndex={d.date === today ? currentIndexOf(d.blocks, nowMin) : null}
+              nowMin={d.date === today ? nowMin : undefined}
+            />
+          ) : (
+            <div
+              key={d.date}
+              className="relative min-w-0 flex-1 border-l border-line bg-off"
+              style={{ height: (range.end - range.start) * pxPerMin }}
+            >
+              <span className="absolute inset-x-0 top-1/3 text-center text-sm text-off-ink">{restLabel(d.kind)}</span>
+            </div>
+          ),
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The block happening now (for the highlight), only while it is not marked done. */
+function currentIndexOf(blocks: readonly AgendaBlock[], nowMin: number): number | null {
+  const i = blocks.findIndex((b) => !b.done && b.start <= nowMin && nowMin < b.end);
+  return i >= 0 ? i : null;
+}
+
+function Chip({ children, strong = false }: { children: ReactNode; strong?: boolean }) {
+  return (
+    <span
+      className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+        strong ? 'bg-practica-soft text-practica' : 'bg-surface-2 text-muted'
+      }`}
+    >
+      {children}
+    </span>
   );
 }
 
@@ -209,15 +295,10 @@ function Legend() {
     <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted" aria-label="Leyenda">
       {BLOCK_TYPES.map((type) => (
         <li key={type} className="flex items-center gap-2">
-          <span className={`h-3 w-3 rounded-sm ${BLOCK_STYLES[type].dot}`} aria-hidden />
+          <span className={`h-3 w-3 rounded-full ${BLOCK_STYLES[type].dot}`} aria-hidden />
           {BLOCK_TYPE_LABEL[type]}
         </li>
       ))}
-      <li className="flex items-center gap-2">
-        <span className="h-3 w-3 rounded-sm border border-line bg-off" aria-hidden />
-        Libre o descanso
-      </li>
     </ul>
   );
 }
-

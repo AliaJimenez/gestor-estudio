@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { BLOCK_STYLES } from '../components/blockStyles';
+import { agendaRange, type AgendaBlock } from '../components/agenda';
+import { DayTrack, HourAxis } from '../components/DayAgenda';
 import { CalendarNotices } from '../components/CalendarNotices';
 import { btn, card, input } from '../components/ui';
-import { BLOCK_TYPE_LABEL, extraReasonLabel } from '../domain/blocks';
+import { BLOCK_TYPE_LABEL } from '../domain/blocks';
 import { dateKind } from '../domain/calendar';
 import { EMPTY_LOG, openPause, type DayLog } from '../domain/dayLog';
 import { jornadaOnDate, scheduleInput, type Jornada } from '../domain/jornada';
@@ -96,7 +98,7 @@ function StudyDay({ jornada }: { jornada: Jornada }) {
       ) : (
         <LiveStatus jornada={jornada} log={log} projection={projection} nowMin={nowMin} nowMs={now.getTime()} />
       )}
-      <Timeline jornada={jornada} projection={projection} log={log} />
+      <Timeline jornada={jornada} projection={projection} log={log} nowMin={nowMin} />
     </div>
   );
 }
@@ -193,18 +195,25 @@ function LiveStatus({
   return (
     <div className="mt-4 space-y-4">
       <div className={card}>
-        <p
-          className={`inline-block rounded-full px-3 py-1 text-sm font-bold ${
-            late ? 'bg-proyecto-soft text-proyecto' : 'bg-practica-soft text-practica'
-          }`}
-          role="status"
-        >
-          {statusLine(projection.deltaMin)}
-        </p>
-        <p className="mt-3 text-muted">Terminas a las</p>
-        <p className="text-6xl font-bold leading-none tabular" aria-label={`Hora de fin proyectada ${formatClock(projection.projectedEnd)}`}>
-          {formatClock(projection.projectedEnd)}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p
+            className={`rounded-full px-3 py-1 text-sm font-bold ${
+              late ? 'bg-proyecto-soft text-proyecto' : 'bg-practica-soft text-practica'
+            }`}
+            role="status"
+          >
+            {statusLine(projection.deltaMin)}
+          </p>
+          <div className="text-right">
+            <p className="text-xs text-muted">Terminas a las</p>
+            <p
+              className="font-display text-5xl font-bold leading-none tabular"
+              aria-label={`Hora de fin proyectada ${formatClock(projection.projectedEnd)}`}
+            >
+              {formatClock(projection.projectedEnd)}
+            </p>
+          </div>
+        </div>
         <p className="mt-2 text-sm text-muted tabular">
           Empezaste a las {formatClock(log.actualStart!)} · plan original hasta las {formatClock(projection.plannedEnd)}
         </p>
@@ -216,7 +225,7 @@ function LiveStatus({
       </div>
 
       {current && (
-        <div className={`${card} border-l-8 ${BLOCK_STYLES[current.block.type].bar}`}>
+        <div className={`rounded-2xl p-4 ${BLOCK_STYLES[current.block.type].soft}`}>
           {projection.phase === 'bloque' || projection.phase === 'pausado' ? (
             <>
               <p className="text-sm font-bold uppercase tracking-wide text-muted">
@@ -348,65 +357,59 @@ function LiveStatus({
   );
 }
 
-function Timeline({ jornada, projection, log }: { jornada: Jornada; projection: Projection; log: DayLog }) {
+/** The day as an agenda (same view as Horario), with a quick undo for the last finished block. */
+function Timeline({
+  jornada,
+  projection,
+  log,
+  nowMin,
+}: {
+  jornada: Jornada;
+  projection: Projection;
+  log: DayLog;
+  nowMin: number;
+}) {
   const unfinishBlock = useDayLogStore((s) => s.unfinishBlock);
   const lastDone = [...log.events].reverse().find((e) => e.kind === 'blockDone');
+  const lastDoneBlock = lastDone?.kind === 'blockDone' ? jornada.blocks.find((b) => b.block.id === lastDone.blockId) : undefined;
+  const done = new Set(log.events.flatMap((e) => (e.kind === 'blockDone' ? [e.blockId] : [])));
+  const blocks: AgendaBlock[] = projection.blocks.map((pb, i) => ({
+    ...pb,
+    extra: jornada.blocks[i]?.extra,
+    done: done.has(pb.block.id),
+  }));
+  const range = agendaRange([blocks]);
+  const started = projection.phase !== 'sin-empezar';
+  const pxPerMin = 1.1;
 
   return (
     <section className="mt-6">
-      <h2 className="mb-2 text-lg font-bold">Línea de tiempo</h2>
-      <ol className="space-y-2">
-        {projection.blocks.map((pb, i) => {
-          const extra = jornada.blocks[i]?.extra;
-          const style = BLOCK_STYLES[pb.block.type];
-          const isCurrent = projection.currentIndex === i && projection.phase !== 'sin-empezar';
-          const moved = pb.start !== pb.plannedStart;
-          return (
-            <li key={pb.block.id}>
-              <div
-                className={`flex items-stretch gap-3 rounded-xl border p-3 ${style.soft} ${
-                  isCurrent ? 'border-2 border-ink' : 'border-transparent'
-                }`}
-                aria-current={isCurrent ? 'step' : undefined}
-              >
-                <span className={`w-1.5 shrink-0 rounded-full ${style.dot}`} aria-hidden />
-                <Link to={`/bloque/${jornada.day.id}/${pb.block.id}`} className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold tabular">
-                    {formatClock(pb.start)}–{formatClock(pb.end)}
-                    {moved && (
-                      <span className="ml-2 font-normal text-muted line-through">
-                        {formatClock(pb.plannedStart)}–{formatClock(pb.plannedEnd)}
-                      </span>
-                    )}
-                  </span>
-                  <span className="block font-bold">{pb.block.title}</span>
-                  <span className="block text-sm text-muted">
-                    {BLOCK_TYPE_LABEL[pb.block.type]}
-                    {extra && ` · ${extraReasonLabel(extra.reason)} de ${findDay(extra.fromDayId)?.label}`}
-                    {pb.status === 'hecho' && ' · hecho'}
-                    {isCurrent && pb.status === 'en-curso' && ' · en curso'}
-                  </span>
-                </Link>
-                {lastDone?.kind === 'blockDone' && lastDone.blockId === pb.block.id && (
-                  <button
-                    type="button"
-                    className={`${btn.small} self-center`}
-                    onClick={() => unfinishBlock(jornada.day.id, pb.block.id)}
-                    aria-label={`Deshacer «terminé» en ${pb.block.title}`}
-                  >
-                    Deshacer
-                  </button>
-                )}
-              </div>
-              {pb.breakMin > 0 && i < projection.blocks.length - 1 && (
-                <p className="py-1 pl-7 text-sm text-muted tabular">
-                  Pausa {pb.breakMin} min · {formatClock(pb.end)}–{formatClock(pb.breakEnd)}
-                </p>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+      <h2 className="mb-2 text-lg font-bold">Tu día</h2>
+      <div className="flex rounded-2xl border border-line bg-surface py-4 pr-3">
+        <HourAxis range={range} pxPerMin={pxPerMin} />
+        <DayTrack
+          dayId={jornada.day.id}
+          date={jornada.date ?? ''}
+          blocks={blocks}
+          range={range}
+          pxPerMin={pxPerMin}
+          currentIndex={started && projection.phase === 'bloque' ? projection.currentIndex : null}
+          nowMin={started ? nowMin : undefined}
+        />
+      </div>
+      {lastDoneBlock && (
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+          Último terminado: {lastDoneBlock.block.title}
+          <button
+            type="button"
+            className={btn.small}
+            onClick={() => unfinishBlock(jornada.day.id, lastDoneBlock.block.id)}
+            aria-label={`Deshacer «terminé» en ${lastDoneBlock.block.title}`}
+          >
+            Deshacer
+          </button>
+        </p>
+      )}
     </section>
   );
 }

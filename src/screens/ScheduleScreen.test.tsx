@@ -12,19 +12,34 @@ describe('Schedule screen', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('shows the current week with free days in gray', async () => {
+  it('shows the week as a strip of days and today as an agenda (phone view)', async () => {
     render(
       <MemoryRouter initialEntries={['/horario']}>
         <AppRoutes />
       </MemoryRouter>,
     );
     expect(screen.getByRole('heading', { name: 'Horario' })).toBeInTheDocument();
-    expect(screen.getByText('14 dic – 18 dic')).toBeInTheDocument();
-    expect(screen.getByText('Día 3 · media jornada')).toBeInTheDocument();
+    expect(screen.getByText('14 dic – 20 dic')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Lunes 14 de diciembre, Día 1' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('heading', { name: 'Día 1' })).toBeInTheDocument();
+    expect(screen.getByText('Pausa 15 min')).toBeInTheDocument();
+    expect(screen.getByText('Almuerzo 45 min')).toBeInTheDocument();
+
+    // The half day shows only Teoría and is labelled.
+    await userEvent.click(screen.getByRole('tab', { name: /Miércoles 16 de diciembre/ }));
+    expect(screen.getByText('Media jornada')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /miércoles 16 de diciembre/ })).toHaveLength(1);
+
+    // Day 4 carries the rest of Day 3 as recovery.
+    await userEvent.click(screen.getByRole('tab', { name: /Jueves 17 de diciembre/ }));
+    expect(screen.getAllByRole('link', { name: /jueves 17 de diciembre/ })).toHaveLength(5); // 3 recovered + 2 own
+    expect(screen.getAllByText('recuperación de Día 3').length).toBeGreaterThan(0); // short blocks hide the label
 
     await userEvent.click(screen.getByRole('button', { name: 'Semana siguiente' }));
-    expect(screen.getByText('21 dic – 25 dic')).toBeInTheDocument();
-    expect(screen.getAllByText('Libre')).toHaveLength(2); // Dec 24 and 25
+    expect(screen.getByText('21 dic – 27 dic')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Jueves 24 de diciembre, libre' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: 'Viernes 25 de diciembre, libre' }));
+    expect(screen.getByText('Día sin estudio. Descansa.')).toBeInTheDocument();
   });
 
   it('opens Monday 14 at 09:00 with resources in order and study steps', async () => {

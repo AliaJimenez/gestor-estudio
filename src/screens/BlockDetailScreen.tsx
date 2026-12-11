@@ -58,7 +58,7 @@ export function BlockDetailScreen() {
         Horario
       </Link>
 
-      <header className={`mt-2 rounded-2xl border-l-8 p-4 ${style.soft} ${style.bar}`}>
+      <header className={`mt-2 rounded-2xl p-5 ${style.soft}`}>
         <p className={`text-sm font-bold uppercase tracking-wide ${style.text}`}>
           {BLOCK_TYPE_LABEL[block.type]} · {day.label}
           {extra && ` · ${extraReasonLabel(extra.reason)} de ${sourceDay.label}`}

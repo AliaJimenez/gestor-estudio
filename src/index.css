@@ -7,78 +7,84 @@
  */
 
 :root {
+  /* "Cuaderno + Caribe": clean light base with navy ink, turquoise accent, soft block colors. */
   color-scheme: light;
-  --bg: #f4f2ec;
+  --bg: #f6f9fa;
   --surface: #ffffff;
-  --surface-2: #ebe8e0;
-  --ink: #1b1d22;
-  --muted: #565b67;
-  --line: #d9d5ca;
-  --accent: #1d5c6e;
+  --surface-2: #edf3f5;
+  --ink: #1a2433;
+  --muted: #5d6a79;
+  --line: #dfe7eb;
+  --accent: #0b8a8f;
   --accent-ink: #ffffff;
-  --off: #e3e0d8;
-  --off-ink: #6b6f78;
+  --off: #eef2f4;
+  --off-ink: #7a8591;
+  --now: #e5484d;
 
-  --teoria: #2f55c9;
-  --teoria-soft: #e4eafb;
-  --practica: #0b7a5c;
-  --practica-soft: #ddf2ea;
-  --proyecto: #b4430c;
-  --proyecto-soft: #fbe6d9;
-  --repaso: #7d3aa0;
-  --repaso-soft: #f0e3f7;
+  /* Per block type: strong (text, bars, dots) and soft (block background). */
+  --teoria: #1561b8;
+  --teoria-soft: #dcecff;
+  --practica: #0b7663;
+  --practica-soft: #d4f3ea;
+  --proyecto: #c0392b;
+  --proyecto-soft: #ffe3dc;
+  --repaso: #8a5a00;
+  --repaso-soft: #fff0c4;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #121418;
-    --surface: #1b1e24;
-    --surface-2: #252931;
-    --ink: #ecebe6;
-    --muted: #a3a8b3;
-    --line: #333842;
-    --accent: #7cc4d6;
-    --accent-ink: #0d1a1f;
-    --off: #22252b;
-    --off-ink: #8a8f99;
+    --bg: #10161d;
+    --surface: #172029;
+    --surface-2: #1f2a35;
+    --ink: #e9f1f4;
+    --muted: #9aabb7;
+    --line: #26333f;
+    --accent: #4fd1c9;
+    --accent-ink: #0b1a1c;
+    --off: #141b22;
+    --off-ink: #7f8f9b;
+    --now: #ff6b70;
 
-    --teoria: #93aaff;
-    --teoria-soft: #1f2a4a;
-    --practica: #5fd3ab;
-    --practica-soft: #15342b;
-    --proyecto: #fba06a;
-    --proyecto-soft: #3d2516;
-    --repaso: #d0a0ec;
-    --repaso-soft: #34213f;
+    --teoria: #9cc9ff;
+    --teoria-soft: #16304d;
+    --practica: #7fe6d2;
+    --practica-soft: #0f3a33;
+    --proyecto: #ffab9e;
+    --proyecto-soft: #40221d;
+    --repaso: #ffd978;
+    --repaso-soft: #3a3015;
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #121418;
-  --surface: #1b1e24;
-  --surface-2: #252931;
-  --ink: #ecebe6;
-  --muted: #a3a8b3;
-  --line: #333842;
-  --accent: #7cc4d6;
-  --accent-ink: #0d1a1f;
-  --off: #22252b;
-  --off-ink: #8a8f99;
+  --bg: #10161d;
+  --surface: #172029;
+  --surface-2: #1f2a35;
+  --ink: #e9f1f4;
+  --muted: #9aabb7;
+  --line: #26333f;
+  --accent: #4fd1c9;
+  --accent-ink: #0b1a1c;
+  --off: #141b22;
+  --off-ink: #7f8f9b;
+  --now: #ff6b70;
 
-  --teoria: #93aaff;
-  --teoria-soft: #1f2a4a;
-  --practica: #5fd3ab;
-  --practica-soft: #15342b;
-  --proyecto: #fba06a;
-  --proyecto-soft: #3d2516;
-  --repaso: #d0a0ec;
-  --repaso-soft: #34213f;
+  --teoria: #9cc9ff;
+  --teoria-soft: #16304d;
+  --practica: #7fe6d2;
+  --practica-soft: #0f3a33;
+  --proyecto: #ffab9e;
+  --proyecto-soft: #40221d;
+  --repaso: #ffd978;
+  --repaso-soft: #3a3015;
 }
 
 @theme inline {
   --font-sans: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Atkinson Hyperlegible', ui-sans-serif, sans-serif;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -90,6 +96,7 @@
   --color-accent-ink: var(--accent-ink);
   --color-off: var(--off);
   --color-off-ink: var(--off-ink);
+  --color-now: var(--now);
 
   --color-teoria: var(--teoria);
   --color-teoria-soft: var(--teoria-soft);
@@ -114,6 +121,14 @@
     line-height: 1.5;
   }
 
+  /* Headings and big numbers use the display face. */
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
   :focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 2px;
@@ -122,6 +137,7 @@
 
   /* Times and counters never jump while they change. */
   .tabular {
+    font-family: var(--font-display);
     font-variant-numeric: tabular-nums;
   }
 }

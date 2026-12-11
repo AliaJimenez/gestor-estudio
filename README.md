@@ -119,9 +119,12 @@ Rule of thumb: anything that can break (dates, schedules, timers, rescheduling, 
   rounded to 5 min (minimum 10). It is not part of the original plan.
 - **"Al terminar debo poder…"** is built from the block's own title/description with one fixed sentence per block type.
 - **Router:** `HashRouter` (`/#/horario`), so it works on GitHub Pages and offline without server rewrites.
-- **Weekly table:** Monday–Friday always shown; Saturday/Sunday only when they are study days or hold a session.
-  On phones the table scrolls sideways inside its card; the page itself never scrolls horizontally.
-- **Font:** Atkinson Hyperlegible, bundled with the app (no network request), chosen for legibility.
+- **Schedule as an agenda:** each block is as tall as it lasts, so breaks and lunch show as gaps, with a line at the
+  current time. On phones: a strip with the 7 days of the week and the selected day below. On wide screens: the week's
+  days side by side on one hour axis (Saturday/Sunday only when they are study days or hold a session). Hoy uses the same view.
+- **Visual design ("Cuaderno + Caribe", chosen by the user from three proposals):** clean light base with navy ink and a
+  turquoise accent; blocks in soft sky blue (Teoría), mint (Práctica), coral (Proyecto) and mango (Repaso), with a matching
+  dark theme. Headings and numbers use Space Grotesk, body text Atkinson Hyperlegible; both are bundled for offline use.
 
 ### Live schedule (Today screen)
 
