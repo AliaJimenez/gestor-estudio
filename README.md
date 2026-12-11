@@ -4,7 +4,7 @@ Personal, offline-first web app to run a 14-session study plan before a technica
 (React, TypeScript, Node crawlers, Rust, SQL, tests and technical English).
 The UI is in Spanish; code, commits and this README are in English.
 
-> Status: milestone 2 of 8 — Schedule, Block detail, live **Today** screen and automatic rescheduling of lost days.
+> Status: milestone 3 of 8 — Schedule, Block detail, live **Today** screen, automatic rescheduling and the **Pomodoro**.
 
 ## Run
 
@@ -89,6 +89,30 @@ Rule of thumb: anything that can break (dates, schedules, timers, rescheduling) 
 - **Margin** = study days from today to the deadline (inclusive) minus jornadas still ahead.
 - A day only counts as completed after the day closure (milestone 7). With every block done and no closure,
   it is "pendiente de validar" and never moves.
+
+### Pomodoro (`src/domain/pomodoro.ts`)
+
+- `splitCycles` fills the block with full focus+break cycles; the leftover becomes a final shorter focus
+  (no break after it). A leftover under 10 min is added to the previous focus instead.
+  With 50/10: 120 → 50·10·50·10, 150 → 50·10·50·10·30, 125 → 50·10·55·10. A test checks that the phases
+  add up exactly for every duration from 1 to 300 min and several configurations.
+- The timer state is made of timestamps (`phaseStart`, `pausedMs`), and every read takes `now`.
+  It is saved to localStorage, so a reload or a locked screen does not lose or skew it; on return,
+  `tick` closes every phase that ended meanwhile.
+- After a focus the break starts automatically; after a break the timer waits for the next goal
+  ("¿Qué voy a lograr en estos N minutos?", optional) and a tap on "Empezar enfoque".
+- "¿Lo logré? Sí / A medias / No" is asked during the following break (or later, until answered).
+- Real focus minutes are stored on the jornada (`focus` events) for statistics; a skipped focus counts the minutes done.
+  A Pomodoro focus also counts as activity for the lost-day check.
+- Pausing the Pomodoro pauses the day (and vice versa from Today) when the jornada is today and started,
+  so pauses feed the schedule recalculation.
+- Only one Pomodoro runs at a time; starting another block's Pomodoro replaces it (the screen warns first).
+- Alerts: a chime generated with Web Audio (no file, works offline), vibration, and a system notification
+  (permission is requested on the first "Empezar enfoque"). On Android, notifications need the service worker
+  that arrives with the PWA in milestone 8. The screen stays on during focus (Screen Wake Lock API).
+- Limitation: when the phone is locked the browser freezes JavaScript, so the alert sounds when you come back,
+  not at the exact second. The Wake Lock avoids this during focus as long as the app stays in front.
+- Break suggestions never involve the phone or social media.
 
 ## Resources that could not be verified
 

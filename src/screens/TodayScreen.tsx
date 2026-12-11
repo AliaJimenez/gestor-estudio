@@ -14,7 +14,9 @@ import { useNow } from '../hooks/useNow';
 import { useToday } from '../hooks/useToday';
 import { useCalendarStore } from '../store/calendarStore';
 import { useDayLogStore } from '../store/dayLogStore';
+import { usePomodoroStore } from '../store/pomodoroStore';
 import { useSettingsStore } from '../store/settingsStore';
+import { phaseLabel, remainingMs } from '../domain/pomodoro';
 import { findDay } from '../data/plan';
 
 export function TodayScreen() {
@@ -149,6 +151,18 @@ function LiveStatus({
   const next = projection.currentIndex !== null ? projection.blocks[projection.currentIndex + 1] : undefined;
   const paused = openPause(log);
   const late = projection.deltaMin > 1;
+  const pomodoro = usePomodoroStore();
+  const run = pomodoro.run?.dayId === dayId ? pomodoro.run : null;
+
+  // "Pausar" stops the day and this jornada's Pomodoro together (and vice versa).
+  const pauseDay = () => {
+    pause(dayId, Math.floor(nowMin));
+    if (run) pomodoro.pause();
+  };
+  const resumeDay = () => {
+    resume(dayId, Math.floor(nowMin));
+    if (run) pomodoro.resume();
+  };
 
   return (
     <div className="mt-4 space-y-4">
@@ -208,17 +222,28 @@ function LiveStatus({
               Terminé este bloque
             </button>
             {paused ? (
-              <button type="button" className={btn.secondary} onClick={() => resume(dayId, Math.floor(nowMin))}>
+              <button type="button" className={btn.secondary} onClick={resumeDay}>
                 Reanudar
               </button>
             ) : (
-              <button type="button" className={btn.secondary} onClick={() => pause(dayId, Math.floor(nowMin))}>
+              <button type="button" className={btn.secondary} onClick={pauseDay}>
                 Pausar
               </button>
             )}
           </div>
+          {run && run.status !== 'terminado' && (
+            <Link
+              to={`/bloque/${run.dayId}/${run.blockId}`}
+              className="mt-3 flex min-h-11 items-center justify-between rounded-xl bg-surface-2 px-3 font-bold"
+            >
+              <span>Pomodoro · {phaseLabel(run)}</span>
+              <span className="tabular">
+                {run.status === 'esperando' ? 'listo para empezar' : formatCountdown(remainingMs(run, Date.now()) / 60_000)}
+              </span>
+            </Link>
+          )}
           <Link to={`/bloque/${dayId}/${current.block.id}`} className={`${btn.link} mt-2`}>
-            Ver recursos y cómo estudiarlo
+            Ver recursos, cómo estudiarlo y Pomodoro
           </Link>
         </div>
       )}

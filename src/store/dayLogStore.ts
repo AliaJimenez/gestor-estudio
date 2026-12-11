@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { EMPTY_LOG, type DayLog } from '../domain/dayLog';
+import { EMPTY_LOG, type DayLog, type FocusEvent, type FocusOutcome } from '../domain/dayLog';
 
 /*
  * What happened on each jornada (start time, finished blocks, pauses).
@@ -15,6 +15,8 @@ interface DayLogState {
   pause: (dayId: string, at: number) => void;
   resume: (dayId: string, at: number) => void;
   setCompressBreaks: (dayId: string, on: boolean) => void;
+  recordFocus: (dayId: string, focus: Omit<FocusEvent, 'kind'>) => void;
+  setFocusOutcome: (dayId: string, focusId: string, outcome: FocusOutcome) => void;
 }
 
 export const useDayLogStore = create<DayLogState>()(
@@ -51,6 +53,17 @@ export const useDayLogStore = create<DayLogState>()(
             events: log.events.map((e) => (e.kind === 'pause' && e.to === undefined ? { ...e, to: at } : e)),
           })),
         setCompressBreaks: (dayId, on) => update(dayId, (log) => ({ ...log, compressBreaks: on })),
+        recordFocus: (dayId, focus) =>
+          update(dayId, (log) => ({
+            ...log,
+            // Re-recording the same cycle (e.g. after a restart) replaces the previous entry.
+            events: [...log.events.filter((e) => !(e.kind === 'focus' && e.id === focus.id)), { kind: 'focus', ...focus }],
+          })),
+        setFocusOutcome: (dayId, focusId, outcome) =>
+          update(dayId, (log) => ({
+            ...log,
+            events: log.events.map((e) => (e.kind === 'focus' && e.id === focusId ? { ...e, outcome } : e)),
+          })),
       };
     },
     { name: 'gestor-estudio:day-logs', version: 1 },

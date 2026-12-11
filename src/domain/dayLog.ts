@@ -6,7 +6,23 @@
 export type DayEvent =
   | { kind: 'blockDone'; blockId: string; at: number }
   | { kind: 'pause'; from: number; to?: number }
-  | { kind: 'resourceChecked'; resourceId: string; at: number };
+  | { kind: 'resourceChecked'; resourceId: string; at: number }
+  | {
+      kind: 'focus';
+      /** "<blockId>#<cycle>" */
+      id: string;
+      blockId: string;
+      /** Real focus minutes (a skipped focus counts what was actually done). */
+      minutes: number;
+      at: number;
+      goal?: string;
+      outcome?: FocusOutcome;
+    };
+
+/** "¿Lo logré?" after each focus. */
+export type FocusOutcome = 'si' | 'a-medias' | 'no';
+
+export type FocusEvent = Extract<DayEvent, { kind: 'focus' }>;
 
 export interface DayLog {
   /** Real start time ("Empecé ahora" / "Empecé a las…"). Undefined = not started. */
@@ -43,11 +59,20 @@ export function openPause(log: DayLog | undefined): boolean {
 }
 
 /**
- * Any sign that the user worked on the jornada: a start time, a finished block or a
- * checked resource. Used to tell a "lost" day from a partially done one.
+ * Any sign that the user worked on the jornada: a start time, a finished block, a checked
+ * resource or a Pomodoro focus. Used to tell a "lost" day from a partially done one.
  */
 export function hasActivity(log: DayLog | undefined): boolean {
   if (!log) return false;
   if (log.actualStart !== undefined) return true;
-  return log.events.some((e) => e.kind === 'blockDone' || e.kind === 'resourceChecked');
+  return log.events.some((e) => e.kind === 'blockDone' || e.kind === 'resourceChecked' || e.kind === 'focus');
+}
+
+export function focusEvents(log: DayLog | undefined): FocusEvent[] {
+  return (log?.events ?? []).filter((e): e is FocusEvent => e.kind === 'focus');
+}
+
+/** Total real focus minutes recorded with the Pomodoro. */
+export function focusMinutes(log: DayLog | undefined): number {
+  return focusEvents(log).reduce((s, e) => s + e.minutes, 0);
 }

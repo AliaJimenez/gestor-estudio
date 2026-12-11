@@ -1,6 +1,7 @@
 import { HashRouter, Route, Routes } from 'react-router';
 import { AppNav } from './components/AppNav';
 import { useCalendarSync } from './hooks/useCalendarSync';
+import { usePomodoroEngine } from './hooks/usePomodoroEngine';
 import { BlockDetailScreen } from './screens/BlockDetailScreen';
 import { CalendarChangesScreen } from './screens/CalendarChangesScreen';
 import { MoreScreen } from './screens/MoreScreen';
@@ -12,6 +13,8 @@ import { TodayScreen } from './screens/TodayScreen';
 export function AppRoutes() {
   // Check for lost days when the app opens and at midnight.
   useCalendarSync();
+  // Advance the active Pomodoro and keep the screen on during focus.
+  usePomodoroEngine();
   return (
     <div className="min-h-dvh pb-24 md:pb-8 md:pl-24">
       <main className="mx-auto w-full max-w-5xl px-4 pt-4 md:px-8 md:pt-8">

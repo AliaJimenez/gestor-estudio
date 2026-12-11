@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { BLOCK_STYLES } from '../components/blockStyles';
 import { Icon } from '../components/Icon';
+import { PomodoroPanel } from '../components/PomodoroPanel';
 import { btn } from '../components/ui';
 import { findDay } from '../data/plan';
 import { INTERLEAVE_TIP, STUDY_METHODS } from '../data/studyMethods';
@@ -113,6 +114,10 @@ export function BlockDetailScreen() {
           ))}
         </ol>
         {block.type === 'practica' && <p className="mt-3 text-sm text-muted">{INTERLEAVE_TIP}</p>}
+      </Section>
+
+      <Section title="Pomodoro">
+        <PomodoroPanel dayId={day.id} block={block} linkedToDay={jornada.date === today && log?.actualStart !== undefined} />
       </Section>
 
       <div className="mt-8">
