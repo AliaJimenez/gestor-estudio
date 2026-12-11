@@ -116,3 +116,8 @@ export function formatCountdown(minutes: number): string {
   const ss = String(s).padStart(2, '0');
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
+
+/** "lunes 14 de diciembre" -> "Lunes 14 de diciembre" (only the first letter). */
+export function capitalizeFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

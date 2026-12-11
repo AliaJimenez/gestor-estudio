@@ -1,10 +1,25 @@
 # Gestor de estudio
 
-Personal, offline-first web app to run a 14-session study plan before a technical interview
+Personal, offline-first PWA to run a 14-session study plan before a technical interview
 (React, TypeScript, Node crawlers, Rust, SQL, tests and technical English).
 The UI is in Spanish; code, commits and this README are in English.
+Everything is stored on the device: no backend, no account.
 
-> Status: milestone 7 of 8 — everything except the PWA/offline setup, Settings screen, backup and deployment (milestone 8).
+## Features
+
+- **Hoy**: start now / start at, live re-projected schedule (status line, projected end, daily-limit warning,
+  pause, finish block, compress breaks), due-cards counter, calendar notices with undo.
+- **Automatic rescheduling** of lost days (cascade, partial days as recovery, half-day handling, deadline margin,
+  extra Saturdays / merge / new deadline, undo and history).
+- **Horario**: weekly timetable by block type, tap a block for its detail (objective, ordered resources with
+  checkboxes, study method checklist, Pomodoro, notes, cards).
+- **Pomodoro** per block: cycles that add up to the block, real-clock timer, chime/vibration/notification, wake lock.
+- **Tarjetas**: simplified SM-2, Anki-compatible CSV export/import.
+- **Simulacro**: editable question bank, 90 s recorded answers, 4-criterion rubric, full 45-minute session, history.
+- **Cierre del día**: explain from memory by text (300 chars), voice (90 s) or handwriting (S Pen canvas);
+  self-assessment; weak topics → suggested cards + 10-minute reinforcement. Learning journal, error log, weekly view.
+- **Progreso**, final preparation checklist, **Ajustes** (Pomodoro, daily limit, deadline, extra Saturdays,
+  sound/vibration/notifications, theme) and full **JSON backup** including audio and drawings.
 
 ## Run
 
@@ -16,23 +31,70 @@ npm run dev        # http://localhost:5173
 ## Test
 
 ```bash
-npm test           # Vitest, single run
+npm test           # Vitest, single run (domain logic + screens)
 npm run test:watch
-npm run build      # type-check (strict) + production build
+npm run build      # type-check (strict) + production build with service worker
+npm run preview    # serve the production build on http://localhost:4173
+npx oxlint         # lint
 ```
+
+The PWA icons are generated from `public/icon.svg` with `npx pwa-assets-generator` (config in `pwa-assets.config.ts`).
+
+## Deploy to GitHub Pages (free)
+
+The workflow `.github/workflows/deploy.yml` runs the tests, builds and publishes on every push to `main`.
+
+1. On GitHub, create an **empty public** repository named `gestor-estudio` (no README, no license).
+   Free GitHub Pages needs a public repository. Only the code is public; your study data never leaves the phone.
+2. In this folder:
+   ```bash
+   git branch -M main
+   git remote add origin https://github.com/<your-user>/gestor-estudio.git
+   git push -u origin main
+   ```
+   (With the GitHub CLI you can do steps 1–2 in one go: `gh repo create gestor-estudio --public --source=. --push`,
+   after `git branch -M main`.)
+3. In the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+4. Open the **Actions** tab and wait for "Deploy to GitHub Pages" to turn green. If it ran before step 3 and failed,
+   press **Re-run all jobs**.
+5. The app is live at `https://<your-user>.github.io/gestor-estudio/`.
+
+Every later `git push` publishes a new version. The installed app updates itself in the background; close it
+and open it again to use the new version.
+
+## Install on the Samsung S24 (Chrome, Android)
+
+1. Open Chrome on the phone and go to `https://<your-user>.github.io/gestor-estudio/`. Let it load completely once
+   (it needs internet the first time to save itself for offline use).
+2. Tap the **⋮** menu → **Agregar a la pantalla principal** → **Instalar** (Chrome may also show an "Instalar app" banner).
+3. Open **Estudio** from the home screen. It runs full screen, like an app.
+4. Permissions are asked the first time they are needed: **notificaciones** when you start the first Pomodoro focus
+   (or from Ajustes → Avisos → Activar notificaciones) and **micrófono** the first time you record.
+5. Check offline mode: open the app once, turn on **airplane mode**, close the app completely and open it again
+   from the icon. Everything works; only resource links (and the optional voice transcription) need internet.
+6. Optional, for more reliable Pomodoro alerts: Ajustes de Android → Aplicaciones → Chrome → Batería →
+   **Sin restricciones**. Even so, Android freezes web apps while the screen is locked, so an alert can arrive when
+   you unlock (the timer itself never drifts). During focus the app keeps the screen on.
+7. **Back up**: all data lives in Chrome's storage on the phone. Clearing Chrome's data or uninstalling deletes it.
+   Use **Más → Ajustes → Copia de seguridad → Exportar todo** regularly and keep the file in Drive.
 
 ## Project layout
 
 ```
 src/
-  data/      plan.ts (typed plan), calendar.ts (days off, half day), studyMethods.ts
-  domain/    pure, tested logic: time, calendar rules, schedule layout, week view
-  store/     Zustand stores persisted to localStorage
-  screens/   one component per screen
-  components/ shared UI pieces
+  data/        plan.ts (typed plan), calendar.ts (days off, half day, start), study methods, question bank, checklist
+  domain/      pure, unit-tested logic: time, calendar, schedule projection, rescheduling, Pomodoro,
+               SM-2, CSV, mock interview, closure validation, journal/weekly, stats
+  store/       Zustand stores persisted to localStorage (thin shells over domain functions)
+  storage/     IndexedDB (audio recordings, handwritten pages)
+  lib/         browser side effects: alerts, downloads, backup, Pomodoro event handling
+  hooks/       clock, wake lock, recorder, speech transcript, calendar sync, theme
+  components/  shared UI (Pomodoro panel, canvas, recorder, forms)
+  screens/     one component per screen (+ UI tests)
+public/        icons and the service-worker notification handler
 ```
 
-Rule of thumb: anything that can break (dates, schedules, timers, rescheduling) lives in
+Rule of thumb: anything that can break (dates, schedules, timers, rescheduling, intervals, validation) lives in
 `src/domain/` as pure functions that receive `now` as an argument, and has unit tests.
 
 ## Decisions
@@ -71,7 +133,7 @@ Rule of thumb: anything that can break (dates, schedules, timers, rescheduling) 
   (same blocks, planned start). ±1 min counts as on time.
 - "Comprimir pausas" turns every break longer than 15 min that has not ended yet into 15 min. Switching it off restores them.
 - Days other than today are never recalculated; they show the planned times.
-- The daily limit warning uses 20:00 by default (configurable in Settings, milestone 8).
+- The daily limit warning uses 20:00 by default (configurable in Settings).
 
 ### Lost days and rescheduling (`src/domain/reschedule.ts`)
 
@@ -94,7 +156,7 @@ Rule of thumb: anything that can break (dates, schedules, timers, rescheduling) 
   settings such as extra Saturdays or the deadline stay as they are. An undone lost day is not moved again:
   it shows as pending with a "Mover a otra fecha" button.
 - **Margin** = study days from today to the deadline (inclusive) minus jornadas still ahead.
-- A day only counts as completed after the day closure (milestone 7). With every block done and no closure,
+- A day only counts as completed after the day closure. With every block done and no closure,
   it is "pendiente de validar" and never moves.
 
 ### Pomodoro (`src/domain/pomodoro.ts`)
@@ -115,8 +177,8 @@ Rule of thumb: anything that can break (dates, schedules, timers, rescheduling) 
   so pauses feed the schedule recalculation.
 - Only one Pomodoro runs at a time; starting another block's Pomodoro replaces it (the screen warns first).
 - Alerts: a chime generated with Web Audio (no file, works offline), vibration, and a system notification
-  (permission is requested on the first "Empezar enfoque"). On Android, notifications need the service worker
-  that arrives with the PWA in milestone 8. The screen stays on during focus (Screen Wake Lock API).
+  (permission is requested on the first "Empezar enfoque"). On Android, notifications are shown through the
+  service worker, so they work in the installed PWA. The screen stays on during focus (Screen Wake Lock API).
 - Limitation: when the phone is locked the browser freezes JavaScript, so the alert sounds when you come back,
   not at the exact second. The Wake Lock avoids this during focus as long as the app stays in front.
 - Break suggestions never involve the phone or social media.
@@ -187,8 +249,28 @@ Rule of thumb: anything that can break (dates, schedules, timers, rescheduling) 
 - Final checklist (Progress screen): items taken from the plan's deliverables (Docker, tests, clippy, READMEs, PRs, logs,
   mock interviews, live coding, demo, questions for the interviewer, cards). Manual checkboxes with hints from app data.
 
+### PWA, settings and backup
+
+- `vite-plugin-pwa` generates a Workbox service worker that precaches the whole app (JS, CSS, fonts, icons),
+  so it opens in airplane mode. Verified locally: after one visit, the app loaded with the server stopped.
+  Notification taps focus the app (`public/sw-notifications.js`).
+- Routing uses `HashRouter` and a relative `base`, so the same build works under `/gestor-estudio/` on GitHub Pages.
+- Theme: "Como el teléfono" (default), light or dark; applied before the first paint to avoid a flash.
+- Backup: one JSON file with every `gestor-estudio:*` localStorage entry plus all audio and images as base64.
+  Import validates the file, shows a summary and asks for confirmation; it **replaces** all data on the device.
+- Turning extra Saturdays off does not move jornadas that were already placed on a Saturday.
+
+## Known limitations
+
+- Web apps cannot run timers while Android has the screen locked; alerts fire when you return (see install step 6).
+- Live transcription (Web Speech API) depends on Chrome and usually needs internet; it is optional.
+- S Pen pressure, microphone recording and notifications were tested with simulated browser APIs only;
+  check them once on the phone.
+- `npm audit` reports 4 moderate advisories in `minimatch` pulled by `workbox-build` (vite-plugin-pwa).
+  They affect the build tool only, not the app that runs on the phone; the suggested fix downgrades the plugin.
+
 ## Resources that could not be verified
 
 - `https://claude.ai/artifact/XhAAcp1MxKFrR8wwHyqB9e` (Day 15) — private link; it needs a signed-in
   claude.ai account, so it could not be checked automatically.
-- The other links were not opened from the build environment yet; they are kept exactly as given.
+- The other links were not opened from the build environment; they are kept exactly as given in the plan.

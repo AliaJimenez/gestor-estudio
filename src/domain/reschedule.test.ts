@@ -46,6 +46,8 @@ describe('initial plan from Monday Dec 14', () => {
 
   it('has a margin of one study day before the Jan 6 deadline', () => {
     expect(computeMargin(model, NO_LOGS, '2026-12-14')).toEqual({ studyDaysLeft: 15, jornadasLeft: 14, margin: 1 });
+    // Before the plan starts, Friday Dec 11 is not counted.
+    expect(computeMargin(model, NO_LOGS, '2026-12-11')).toEqual({ studyDaysLeft: 15, jornadasLeft: 14, margin: 1 });
     expect(freeStudyDates(model, '2026-12-14', '2027-01-06')).toEqual(['2027-01-06']);
   });
 });

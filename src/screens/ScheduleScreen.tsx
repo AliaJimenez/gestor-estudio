@@ -8,7 +8,7 @@ import { BLOCK_TYPE_LABEL, BLOCK_TYPES, extraReasonLabel } from '../domain/block
 import { doneBlockIds } from '../domain/dayLog';
 import { dayStatus, jornadaOf, jornadaTimeline, type DayStatus } from '../domain/jornada';
 import { currentDatesOf } from '../domain/reschedule';
-import { formatClock, formatDateLong, formatDateShort, localMinutes, startOfWeek } from '../domain/time';
+import { capitalizeFirst, formatClock, formatDateLong, formatDateShort, localMinutes, startOfWeek } from '../domain/time';
 import { planWeeks, weekColumns, type WeekColumn } from '../domain/weekView';
 import { useNow } from '../hooks/useNow';
 import { useToday } from '../hooks/useToday';
@@ -91,9 +91,9 @@ export function ScheduleScreen() {
         <table className="w-full table-fixed border-collapse text-sm">
           <caption className="sr-only">Horario de la semana {weekLabel(columns)}</caption>
           <colgroup>
-            <col className="w-20" />
+            <col className="w-[4.5rem]" />
             {columns.map((c) => (
-              <col key={c.date} className="w-28" />
+              <col key={c.date} className="w-24 md:w-32" />
             ))}
           </colgroup>
           <thead>
@@ -114,7 +114,7 @@ export function ScheduleScreen() {
                       day ? '' : 'bg-off text-off-ink'
                     } ${isToday ? 'shadow-[inset_0_-3px_0_var(--accent)]' : ''}`}
                   >
-                    <span className="block font-bold capitalize">{formatDateShort(column.date)}</span>
+                    <span className="block font-bold">{capitalizeFirst(formatDateShort(column.date))}</span>
                     <span className="block text-xs font-normal text-muted">
                       {columnSubtitle(column, day)}
                       {column.kind === 'media-jornada' ? ' · media jornada' : ''}
@@ -190,10 +190,10 @@ function ScheduleCell({ column, type, today }: { column: WeekColumn; type: Block
             <span className="block text-xs font-bold tabular text-muted">
               {formatClock(start)}–{formatClock(end)}
             </span>
-            <span className="mt-0.5 line-clamp-3 block leading-snug">{block.title}</span>
+            <span className="mt-0.5 line-clamp-3 block leading-snug [overflow-wrap:anywhere]">{block.title}</span>
             {extra && (
               <span className="mt-1 block text-xs text-muted">
-                <span className="capitalize">{extraReasonLabel(extra.reason)}</span> · {findDay(extra.fromDayId)?.label}
+                {capitalizeFirst(extraReasonLabel(extra.reason))} · {findDay(extra.fromDayId)?.label}
               </span>
             )}
             {done.has(block.id) && <span className="mt-1 block text-xs font-bold">Hecho</span>}

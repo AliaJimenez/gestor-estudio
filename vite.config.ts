@@ -1,12 +1,46 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
 // https://vite.dev/config/
 export default defineConfig({
   // Relative base so the build works on GitHub Pages under /<repo>/ and offline.
   base: './',
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      // A new version installs itself in the background and is used on the next open.
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon-180x180.png'],
+      manifest: {
+        name: 'Gestor de estudio',
+        short_name: 'Estudio',
+        description: 'Plan de estudio de 14 jornadas para la entrevista técnica.',
+        lang: 'es',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#f4f2ec',
+        theme_color: '#1d5c6e',
+        icons: [
+          { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // Everything the app needs is precached, so it opens in airplane mode.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2}'],
+        navigateFallback: 'index.html',
+        // Tapping a Pomodoro notification brings the app to the front.
+        importScripts: ['sw-notifications.js'],
+      },
+    }),
+  ],
   test: {
     environment: 'jsdom',
     globals: true,

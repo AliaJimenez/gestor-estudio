@@ -10,7 +10,9 @@ import { JournalScreen } from './screens/JournalScreen';
 import { MockScreen } from './screens/MockScreen';
 import { MoreScreen } from './screens/MoreScreen';
 import { ProgressScreen } from './screens/ProgressScreen';
-import { PlaceholderScreen } from './screens/PlaceholderScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
+import { useTheme } from './hooks/useTheme';
+import { NotFoundScreen } from './screens/NotFoundScreen';
 import { ScheduleScreen } from './screens/ScheduleScreen';
 import { TodayScreen } from './screens/TodayScreen';
 
@@ -20,6 +22,7 @@ export function AppRoutes() {
   useCalendarSync();
   // Advance the active Pomodoro and keep the screen on during focus.
   usePomodoroEngine();
+  useTheme();
   return (
     <div className="min-h-dvh pb-24 md:pb-8 md:pl-24">
       <main className="mx-auto w-full max-w-5xl px-4 pt-4 md:px-8 md:pt-8">
@@ -34,8 +37,8 @@ export function AppRoutes() {
           <Route path="/progreso" element={<ProgressScreen />} />
           <Route path="/diario" element={<JournalScreen />} />
           <Route path="/cierre/:dayId" element={<ClosureScreen />} />
-          <Route path="/ajustes" element={<PlaceholderScreen title="Ajustes" milestone={8} />} />
-          <Route path="*" element={<PlaceholderScreen title="Página no encontrada" />} />
+          <Route path="/ajustes" element={<SettingsScreen />} />
+          <Route path="*" element={<NotFoundScreen />} />
         </Routes>
       </main>
       <AppNav />

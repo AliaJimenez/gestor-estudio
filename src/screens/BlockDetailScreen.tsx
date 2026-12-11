@@ -12,7 +12,7 @@ import { BLOCK_TYPE_LABEL, expectedOutcome, extraReasonLabel } from '../domain/b
 import { originalBlockId } from '../domain/stats';
 import { doneBlockIds } from '../domain/dayLog';
 import { jornadaOf, jornadaTimeline } from '../domain/jornada';
-import { formatClock, formatDateLong, formatDuration, localMinutes } from '../domain/time';
+import { capitalizeFirst, formatClock, formatDateLong, formatDuration, localMinutes } from '../domain/time';
 import { useNow } from '../hooks/useNow';
 import { useToday } from '../hooks/useToday';
 import { useCalendarStore } from '../store/calendarStore';
@@ -65,7 +65,7 @@ export function BlockDetailScreen() {
         </p>
         <h1 className="mt-1 text-2xl font-bold leading-tight">{block.title}</h1>
         <p className="mt-2 text-muted">
-          <span className="capitalize">{jornada.date ? formatDateLong(jornada.date) : 'sin fecha'}</span>
+          <span>{jornada.date ? capitalizeFirst(formatDateLong(jornada.date)) : 'Sin fecha'}</span>
           {' · '}
           <span className="tabular">
             {formatClock(timed.start)}–{formatClock(timed.end)}

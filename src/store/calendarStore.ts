@@ -30,6 +30,8 @@ interface CalendarActions {
   moveRecovery: (hostDayId: string, fromDayId: string, toDayId: string) => void;
   // Ways out of a deadline overflow. Each one re-runs sync.
   enableExtraSaturdays: () => void;
+  /** Settings switch. Jornadas already placed on a Saturday stay there. */
+  setExtraSaturdays: (on: boolean) => void;
   merge: (proposal: MergeProposal) => void;
   setDeadline: (deadline: IsoDate) => void;
   forcePending: () => void;
@@ -63,6 +65,10 @@ export const useCalendarStore = create<CalendarState>()(
         moveRecovery: (host, from, to) => set(moveRecovery(modelOf(get()), host, from, to, nowIso())),
         enableExtraSaturdays: () => {
           set({ rules: { ...get().rules, extraSaturdays: true } });
+          sync();
+        },
+        setExtraSaturdays: (on) => {
+          set({ rules: { ...get().rules, extraSaturdays: on } });
           sync();
         },
         merge: (proposal) => {

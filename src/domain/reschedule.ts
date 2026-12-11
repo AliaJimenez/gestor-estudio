@@ -522,8 +522,10 @@ export interface Margin {
 }
 
 export function computeMargin(model: CalendarSnapshot, logs: Record<string, DayLog>, today: IsoDate): Margin {
+  // Before the plan starts, days before the first jornada do not count.
+  const from = today < PLAN_START_DATE ? PLAN_START_DATE : today;
   let studyDaysLeft = 0;
-  for (let d = today; d <= model.deadline; d = addDays(d, 1)) if (isStudyDate(d, model.rules)) studyDaysLeft++;
+  for (let d = from; d <= model.deadline; d = addDays(d, 1)) if (isStudyDate(d, model.rules)) studyDaysLeft++;
   const jornadasLeft = placedDays(model.placements).filter((p) => p.date >= today && !logs[p.dayId]?.closedAt).length;
   return { studyDaysLeft, jornadasLeft, margin: studyDaysLeft - jornadasLeft };
 }
