@@ -4,7 +4,7 @@ Personal, offline-first web app to run a 14-session study plan before a technica
 (React, TypeScript, Node crawlers, Rust, SQL, tests and technical English).
 The UI is in Spanish; code, commits and this README are in English.
 
-> Status: milestone 4 of 8 — Schedule, Block detail with checklists and notes, live **Today** screen, automatic rescheduling, **Pomodoro** and **Progress**.
+> Status: milestone 5 of 8 — Schedule, Block detail, live **Today**, rescheduling, **Pomodoro**, **Progress** and **Flashcards**.
 
 ## Run
 
@@ -128,6 +128,19 @@ Rule of thumb: anything that can break (dates, schedules, timers, rescheduling) 
   minutes measured with the Pomodoro.
 - **Streak**: consecutive study days with any activity, counting back from today. Days off and weekends neither add
   nor break it; today without activity does not break it until the day is over.
+
+### Flashcards (`src/domain/sm2.ts`, `src/domain/csv.ts`)
+
+- Simplified SM-2: ease starts at 2.5 (minimum 1.3). "Bien" gives 1 day, then 3 days, then interval × ease;
+  "Difícil" ×1.2 and ease −0.15; "Fácil" 3 days for a new card, otherwise ×ease×1.3 and ease +0.15;
+  "Otra vez" resets the card (ease −0.2) and shows it again at the end of the same session.
+  The first steps are shorter than classic SM-2 (1 and 6 days) because the plan lasts about three weeks.
+- Each grade button shows the interval it would give.
+- Cards can be linked to a day and block; the Block detail has a quick "Añadir tarjeta" form.
+- **Anki export**: CSV with Anki's header lines (`#separator:Comma`, `#html:false`, `#tags column:3`),
+  columns Front, Back, Tags (`gestor-estudio dia-1 teoria`). In AnkiDroid: *Import* → choose the file.
+- **Import** accepts comma, semicolon or tab files; uses the first two columns; skips rows without both sides
+  and cards that already exist with the same front and back. Imported cards start as new cards (due today).
 
 ## Resources that could not be verified
 

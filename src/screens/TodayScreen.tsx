@@ -15,6 +15,8 @@ import { useToday } from '../hooks/useToday';
 import { useCalendarStore } from '../store/calendarStore';
 import { useDayLogStore } from '../store/dayLogStore';
 import { usePomodoroStore } from '../store/pomodoroStore';
+import { useCardsStore } from '../store/cardsStore';
+import { dueCards } from '../domain/sm2';
 import { useSettingsStore } from '../store/settingsStore';
 import { phaseLabel, remainingMs } from '../domain/pomodoro';
 import { findDay } from '../data/plan';
@@ -28,9 +30,24 @@ export function TodayScreen() {
     <section>
       <CalendarNotices today={today} />
       <p className="text-sm font-bold uppercase tracking-wide text-muted">{formatDateLong(today)}</p>
+      <DueCardsLink today={today} />
       {jornada ? <StudyDay jornada={jornada} /> : <RestDay today={today} />}
       <MarginLine today={today} />
     </section>
+  );
+}
+
+/** "Tarjetas pendientes hoy" counter, always visible on Today. */
+function DueCardsLink({ today }: { today: string }) {
+  const cards = useCardsStore((s) => s.cards);
+  const due = dueCards(cards, today).length;
+  return (
+    <Link
+      to="/tarjetas"
+      className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-surface-2 px-4 text-sm font-bold"
+    >
+      Tarjetas pendientes hoy: <span className="tabular">{due}</span>
+    </Link>
   );
 }
 

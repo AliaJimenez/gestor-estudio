@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router';
 import { BLOCK_STYLES } from '../components/blockStyles';
 import { Icon } from '../components/Icon';
 import { BlockNotes, ResourceList, StudySteps } from '../components/BlockStudy';
+import { CardForm } from '../components/CardForm';
+import { useCardsStore } from '../store/cardsStore';
 import { PomodoroPanel } from '../components/PomodoroPanel';
 import { btn } from '../components/ui';
 import { findDay } from '../data/plan';
@@ -98,6 +100,10 @@ export function BlockDetailScreen() {
         <BlockNotes key={blockKey} blockKey={blockKey} />
       </Section>
 
+      <Section title="Tarjetas de este bloque">
+        <BlockCards dayId={sourceDay.id} blockId={blockKey} />
+      </Section>
+
       <div className="mt-8">
         {isDone ? (
           <p className="rounded-xl bg-practica-soft p-4 font-bold">Bloque terminado.</p>
@@ -116,6 +122,27 @@ export function BlockDetailScreen() {
         )}
       </div>
     </article>
+  );
+}
+
+function BlockCards({ dayId, blockId }: { dayId: string; blockId: string }) {
+  const cards = useCardsStore((s) => s.cards);
+  const add = useCardsStore((s) => s.add);
+  const count = cards.filter((c) => c.blockId === blockId).length;
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-4">
+      <p className="mb-3 text-sm text-muted">
+        {count === 0 ? 'Aún no hay tarjetas de este bloque.' : `${count} tarjeta${count === 1 ? '' : 's'} de este bloque.`}{' '}
+        <Link to="/tarjetas" className="font-bold text-accent underline">
+          Ver todas
+        </Link>
+      </p>
+      <CardForm
+        fixedLink={{ dayId, blockId }}
+        submitLabel="Añadir tarjeta"
+        onSave={(d) => add(d.front, d.back, { dayId, blockId })}
+      />
+    </div>
   );
 }
 
