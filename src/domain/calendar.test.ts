@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { capacityOf, dateKind, isStudyDate } from './calendar';
 import { planWeeks, weekColumns } from './weekView';
-import { initialCurrentDates } from '../store/calendarStore';
+import { currentDatesOf, initialPlacements } from './reschedule';
 
 describe('dateKind', () => {
   it('blocks the holidays even on weekdays', () => {
@@ -31,7 +31,7 @@ describe('dateKind', () => {
 });
 
 describe('weekly table columns', () => {
-  const dates = initialCurrentDates();
+  const dates = currentDatesOf(initialPlacements());
 
   it('shows Monday to Friday and hides plain weekends', () => {
     const cols = weekColumns('2026-12-07', dates);

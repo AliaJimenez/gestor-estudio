@@ -1,12 +1,17 @@
 import { HashRouter, Route, Routes } from 'react-router';
 import { AppNav } from './components/AppNav';
+import { useCalendarSync } from './hooks/useCalendarSync';
 import { BlockDetailScreen } from './screens/BlockDetailScreen';
+import { CalendarChangesScreen } from './screens/CalendarChangesScreen';
+import { MoreScreen } from './screens/MoreScreen';
 import { PlaceholderScreen } from './screens/PlaceholderScreen';
 import { ScheduleScreen } from './screens/ScheduleScreen';
 import { TodayScreen } from './screens/TodayScreen';
 
 /** All routes. Kept separate from the router so tests can render it inside a MemoryRouter. */
 export function AppRoutes() {
+  // Check for lost days when the app opens and at midnight.
+  useCalendarSync();
   return (
     <div className="min-h-dvh pb-24 md:pb-8 md:pl-24">
       <main className="mx-auto w-full max-w-5xl px-4 pt-4 md:px-8 md:pt-8">
@@ -16,7 +21,11 @@ export function AppRoutes() {
           <Route path="/bloque/:dayId/:blockId" element={<BlockDetailScreen />} />
           <Route path="/tarjetas" element={<PlaceholderScreen title="Tarjetas" milestone={5} />} />
           <Route path="/simulacro" element={<PlaceholderScreen title="Simulacro" milestone={6} />} />
-          <Route path="/mas" element={<PlaceholderScreen title="Más" milestone={4} />} />
+          <Route path="/mas" element={<MoreScreen />} />
+          <Route path="/cambios" element={<CalendarChangesScreen />} />
+          <Route path="/progreso" element={<PlaceholderScreen title="Progreso" milestone={4} />} />
+          <Route path="/diario" element={<PlaceholderScreen title="Diario y errores" milestone={7} />} />
+          <Route path="/ajustes" element={<PlaceholderScreen title="Ajustes" milestone={8} />} />
           <Route path="*" element={<PlaceholderScreen title="Página no encontrada" />} />
         </Routes>
       </main>

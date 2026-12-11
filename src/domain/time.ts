@@ -106,3 +106,13 @@ export function formatDuration(minutes: number): string {
   if (m === 0) return `${h} h`;
   return `${h} h ${m} min`;
 }
+
+/** Countdown text from fractional minutes: 83.75 -> "1:23:45", 5.5 -> "5:30". Negative -> "0:00". */
+export function formatCountdown(minutes: number): string {
+  const totalSeconds = Math.max(0, Math.round(minutes * 60));
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  const ss = String(s).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}

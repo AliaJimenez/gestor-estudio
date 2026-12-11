@@ -65,6 +65,8 @@ export interface CalendarChange {
   seen: boolean;
   /** The change contains a decision worth confirming (capacity cut, recovery). */
   needsReview: boolean;
+  /** For partial days: where the recovery blocks went, so the user can choose another jornada. */
+  recovery?: { hostDayId: string; fromDayId: string };
 }
 
 /** A cascade that would push jornadas past the deadline: nothing is applied until the user decides. */
@@ -403,6 +405,7 @@ function recoverUnfinished(model: CalendarModel, dayId: string, done: Set<string
     undone: false,
     seen: false,
     needsReview: true,
+    recovery: { hostDayId: next.dayId, fromDayId: dayId },
   };
   return { ...model, placements, changes: [...model.changes, change] };
 }
@@ -586,4 +589,9 @@ export function applyMerge(model: CalendarModel, proposal: MergeProposal, nowIso
     needsReview: false,
   };
   return { ...model, placements, changes: [...model.changes, change] };
+}
+
+/** dayId -> current date, for placed jornadas only. */
+export function currentDatesOf(placements: Placements): Record<string, IsoDate> {
+  return Object.fromEntries(placedDays(placements).map((p) => [p.dayId, p.date]));
 }

@@ -5,11 +5,21 @@ import { Icon } from '../components/Icon';
 import { findDay } from '../data/plan';
 import type { BlockType, Day } from '../data/types';
 import { BLOCK_TYPE_LABEL, BLOCK_TYPES } from '../domain/blocks';
-import { plannedSchedule } from '../domain/schedule';
-import { formatClock, formatDateLong, formatDateShort, startOfWeek } from '../domain/time';
+import { doneBlockIds } from '../domain/dayLog';
+import { dayStatus, jornadaOf, jornadaTimeline, type DayStatus } from '../domain/jornada';
+import { currentDatesOf } from '../domain/reschedule';
+import { formatClock, formatDateLong, formatDateShort, localMinutes, startOfWeek } from '../domain/time';
 import { planWeeks, weekColumns, type WeekColumn } from '../domain/weekView';
+import { useNow } from '../hooks/useNow';
 import { useToday } from '../hooks/useToday';
 import { useCalendarStore } from '../store/calendarStore';
+import { useDayLogStore } from '../store/dayLogStore';
+
+const STATUS_TEXT: Partial<Record<DayStatus, string>> = {
+  completado: 'Completado',
+  'pendiente-validar': 'Falta el cierre',
+  pendiente: 'Pendiente',
+};
 
 /** "14 – 18 dic" style label for a week. */
 function weekLabel(columns: WeekColumn[]): string {
@@ -27,14 +37,18 @@ function columnSubtitle(column: WeekColumn, day: Day | undefined): string {
 
 export function ScheduleScreen() {
   const today = useToday();
-  const currentDates = useCalendarStore((s) => s.currentDates);
-  const weeks = planWeeks(currentDates);
+  const placements = useCalendarStore((s) => s.placements);
+  const rules = useCalendarStore((s) => s.rules);
+  const deadline = useCalendarStore((s) => s.deadline);
+  const logs = useDayLogStore((s) => s.logs);
+  const currentDates = currentDatesOf(placements);
+  const weeks = planWeeks(currentDates, deadline);
 
   const todayWeek = startOfWeek(today);
   const defaultIndex = Math.max(0, weeks.indexOf(todayWeek));
   const [weekIndex, setWeekIndex] = useState(defaultIndex);
   const safeIndex = Math.min(weekIndex, weeks.length - 1);
-  const columns = weekColumns(weeks[safeIndex], currentDates);
+  const columns = weekColumns(weeks[safeIndex], currentDates, rules);
 
   return (
     <section>
@@ -90,6 +104,8 @@ export function ScheduleScreen() {
               {columns.map((column) => {
                 const day = column.dayId ? findDay(column.dayId) : undefined;
                 const isToday = column.date === today;
+                const j = column.dayId ? jornadaOf(placements, column.dayId) : undefined;
+                const status = j ? STATUS_TEXT[dayStatus(j, logs[j.day.id], today)] : undefined;
                 return (
                   <th
                     key={column.date}
@@ -103,6 +119,15 @@ export function ScheduleScreen() {
                       {columnSubtitle(column, day)}
                       {column.kind === 'media-jornada' ? ' · media jornada' : ''}
                     </span>
+                    {status && (
+                      <span
+                        className={`mt-1 inline-block rounded px-1.5 text-xs font-bold ${
+                          status === 'Completado' ? 'bg-practica text-surface' : 'bg-surface-2 text-ink'
+                        }`}
+                      >
+                        {status}
+                      </span>
+                    )}
                     {isToday && <span className="sr-only">(hoy)</span>}
                   </th>
                 );
@@ -117,7 +142,7 @@ export function ScheduleScreen() {
                   <span className="text-xs font-bold">{BLOCK_TYPE_LABEL[type]}</span>
                 </th>
                 {columns.map((column) => (
-                  <ScheduleCell key={column.date} column={column} type={type} />
+                  <ScheduleCell key={column.date} column={column} type={type} today={today} />
                 ))}
               </tr>
             ))}
@@ -130,20 +155,27 @@ export function ScheduleScreen() {
   );
 }
 
-function ScheduleCell({ column, type }: { column: WeekColumn; type: BlockType }) {
-  const day = column.dayId ? findDay(column.dayId) : undefined;
-  if (!day) {
+function ScheduleCell({ column, type, today }: { column: WeekColumn; type: BlockType; today: string }) {
+  const placements = useCalendarStore((s) => s.placements);
+  const log = useDayLogStore((s) => (column.dayId ? s.logs[column.dayId] : undefined));
+  // Only today's column changes with the clock; a 30 s refresh is plenty for a table.
+  const now = useNow(30_000);
+  const j = column.dayId ? jornadaOf(placements, column.dayId) : undefined;
+  if (!j) {
     return <td className="border-l border-line bg-off" />;
   }
-
-  const timed = plannedSchedule(day).filter((t) => t.block.type === type);
+  const day = j.day;
+  const done = doneBlockIds(log);
+  const timed = jornadaTimeline(j, log, today, localMinutes(now))
+    .map((t, i) => ({ ...t, extra: j.blocks[i]?.extra }))
+    .filter((t) => t.block.type === type);
   if (timed.length === 0) {
     return <td className="border-l border-line" />;
   }
 
   return (
     <td className="border-l border-line p-1 align-top">
-      {timed.map(({ block, start, end }) => {
+      {timed.map(({ block, start, end, extra }) => {
         const style = BLOCK_STYLES[block.type];
         const label = `${BLOCK_TYPE_LABEL[block.type]}, ${formatDateLong(column.date)}, ${formatClock(start)} a ${formatClock(
           end,
@@ -159,6 +191,12 @@ function ScheduleCell({ column, type }: { column: WeekColumn; type: BlockType })
               {formatClock(start)}–{formatClock(end)}
             </span>
             <span className="mt-0.5 line-clamp-3 block leading-snug">{block.title}</span>
+            {extra && (
+              <span className="mt-1 block text-xs text-muted">
+                {extra.reason === 'fusion' ? 'Fusionado' : 'Recuperación'} · {findDay(extra.fromDayId)?.label}
+              </span>
+            )}
+            {done.has(block.id) && <span className="mt-1 block text-xs font-bold">Hecho</span>}
           </Link>
         );
       })}

@@ -1,29 +1,360 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { findDay } from '../data/plan';
+import { BLOCK_STYLES } from '../components/blockStyles';
+import { CalendarNotices } from '../components/CalendarNotices';
+import { btn, card, input } from '../components/ui';
+import { BLOCK_TYPE_LABEL } from '../domain/blocks';
 import { dateKind } from '../domain/calendar';
-import { formatDateLong } from '../domain/time';
+import { EMPTY_LOG, openPause, type DayLog } from '../domain/dayLog';
+import { jornadaOnDate, scheduleInput, type Jornada } from '../domain/jornada';
+import { computeMargin, placedDays } from '../domain/reschedule';
+import { exceedsLimit, projectSchedule, statusLine, type Projection } from '../domain/schedule';
+import { formatClock, formatCountdown, formatDateLong, formatDateShort, localMinutes, parseClock } from '../domain/time';
+import { useNow } from '../hooks/useNow';
 import { useToday } from '../hooks/useToday';
-import { dayIdOnDate, useCalendarStore } from '../store/calendarStore';
+import { useCalendarStore } from '../store/calendarStore';
+import { useDayLogStore } from '../store/dayLogStore';
+import { useSettingsStore } from '../store/settingsStore';
+import { findDay } from '../data/plan';
 
-/** Milestone 1 version: shows which jornada is today. Live schedule arrives in milestone 2. */
 export function TodayScreen() {
   const today = useToday();
-  const currentDates = useCalendarStore((s) => s.currentDates);
-  const dayId = dayIdOnDate(currentDates, today);
-  const day = dayId ? findDay(dayId) : undefined;
-  const kind = dateKind(today);
+  const placements = useCalendarStore((s) => s.placements);
+  const jornada = jornadaOnDate(placements, today);
 
   return (
     <section>
+      <CalendarNotices today={today} />
       <p className="text-sm font-bold uppercase tracking-wide text-muted">{formatDateLong(today)}</p>
-      <h1 className="mt-1 text-3xl font-bold">{day ? day.label : kind === 'estudio' ? 'Sin jornada' : 'Descanso'}</h1>
-      <p className="mt-3 text-muted">El horario en vivo con «Empecé ahora» llega en el hito 2.</p>
-      <Link
-        to="/horario"
-        className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-accent px-5 font-bold text-accent-ink"
-      >
-        Ver el horario
-      </Link>
+      {jornada ? <StudyDay jornada={jornada} /> : <RestDay today={today} />}
+      <MarginLine today={today} />
     </section>
+  );
+}
+
+function RestDay({ today }: { today: string }) {
+  const placements = useCalendarStore((s) => s.placements);
+  const logs = useDayLogStore((s) => s.logs);
+  const upcoming = placedDays(placements).filter((p) => p.date > today);
+  const left = placedDays(placements).filter((p) => !logs[p.dayId]?.closedAt).length;
+  const next = upcoming[0];
+  const kind = dateKind(today);
+
+  return (
+    <div className="mt-1">
+      <h1 className="text-3xl font-bold">{kind === 'estudio' ? 'Sin jornada hoy' : 'Descanso'}</h1>
+      <p className="mt-3 text-lg">
+        Faltan <strong>{left}</strong> {left === 1 ? 'jornada' : 'jornadas'}.
+      </p>
+      {next && (
+        <p className="mt-1 text-muted">
+          Próxima: {findDay(next.dayId)?.label}, el {formatDateShort(next.date)}.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function StudyDay({ jornada }: { jornada: Jornada }) {
+  const now = useNow(1000);
+  const nowMin = localMinutes(now);
+  const dayId = jornada.day.id;
+  const log = useDayLogStore((s) => s.logs[dayId]) ?? EMPTY_LOG;
+  const projection = projectSchedule(scheduleInput(jornada), log, nowMin);
+
+  return (
+    <div>
+      <h1 className="mt-1 text-3xl font-bold">{jornada.day.label}</h1>
+      {log.actualStart === undefined ? (
+        <StartPanel jornada={jornada} nowMin={nowMin} />
+      ) : (
+        <LiveStatus jornada={jornada} log={log} projection={projection} nowMin={nowMin} />
+      )}
+      <Timeline jornada={jornada} projection={projection} log={log} />
+    </div>
+  );
+}
+
+/** "Empecé ahora" / "Empecé a las…" */
+function StartPanel({ jornada, nowMin }: { jornada: Jornada; nowMin: number }) {
+  const setStart = useDayLogStore((s) => s.setStart);
+  const [custom, setCustom] = useState(formatClock(nowMin));
+  const [showCustom, setShowCustom] = useState(false);
+  const plan = projectSchedule(scheduleInput(jornada), EMPTY_LOG, nowMin);
+  const ifNow = projectSchedule(scheduleInput(jornada), { ...EMPTY_LOG, actualStart: Math.floor(nowMin) }, nowMin);
+
+  return (
+    <div className={`${card} mt-4`}>
+      <p className="text-muted">
+        Plan: {jornada.day.plannedStart}–{formatClock(plan.plannedEnd)}. Si empiezas ahora, terminas a las{' '}
+        <strong className="tabular text-ink">{formatClock(ifNow.projectedEnd)}</strong>.
+      </p>
+      <button
+        type="button"
+        className={`${btn.primary} mt-4 w-full`}
+        onClick={() => setStart(jornada.day.id, Math.floor(nowMin))}
+      >
+        Empecé ahora
+      </button>
+      {!showCustom ? (
+        <button type="button" className={`${btn.secondary} mt-3 w-full`} onClick={() => setShowCustom(true)}>
+          Empecé a las…
+        </button>
+      ) : (
+        <form
+          className="mt-3 flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setStart(jornada.day.id, parseClock(custom));
+          }}
+        >
+          <label htmlFor="start-time" className="sr-only">
+            Hora real de inicio
+          </label>
+          <input
+            id="start-time"
+            type="time"
+            required
+            className={`${input} flex-1 text-lg`}
+            value={custom}
+            onChange={(e) => setCustom(e.target.value)}
+          />
+          <button type="submit" className={btn.secondary}>
+            Guardar
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function LiveStatus({
+  jornada,
+  log,
+  projection,
+  nowMin,
+}: {
+  jornada: Jornada;
+  log: DayLog;
+  projection: Projection;
+  nowMin: number;
+}) {
+  const dayId = jornada.day.id;
+  const { finishBlock, pause, resume, setCompressBreaks, setStart } = useDayLogStore();
+  const dayLimitMin = useSettingsStore((s) => s.dayLimitMin);
+  const [editingStart, setEditingStart] = useState(false);
+  const [startText, setStartText] = useState(formatClock(log.actualStart ?? nowMin));
+
+  const current = projection.currentIndex !== null ? projection.blocks[projection.currentIndex] : undefined;
+  const next = projection.currentIndex !== null ? projection.blocks[projection.currentIndex + 1] : undefined;
+  const paused = openPause(log);
+  const late = projection.deltaMin > 1;
+
+  return (
+    <div className="mt-4 space-y-4">
+      <div className={card}>
+        <p
+          className={`inline-block rounded-full px-3 py-1 text-sm font-bold ${
+            late ? 'bg-proyecto-soft text-proyecto' : 'bg-practica-soft text-practica'
+          }`}
+          role="status"
+        >
+          {statusLine(projection.deltaMin)}
+        </p>
+        <p className="mt-3 text-muted">Terminas a las</p>
+        <p className="text-6xl font-bold leading-none tabular" aria-label={`Hora de fin proyectada ${formatClock(projection.projectedEnd)}`}>
+          {formatClock(projection.projectedEnd)}
+        </p>
+        <p className="mt-2 text-sm text-muted tabular">
+          Empezaste a las {formatClock(log.actualStart!)} · plan original hasta las {formatClock(projection.plannedEnd)}
+        </p>
+        {exceedsLimit(projection, dayLimitMin) && (
+          <p role="alert" className="mt-3 rounded-lg bg-proyecto-soft p-3 text-sm font-bold text-proyecto">
+            Pasas de tu hora límite ({formatClock(dayLimitMin)}). Puedes comprimir las pausas o mover un bloque a mañana.
+          </p>
+        )}
+      </div>
+
+      {current && (
+        <div className={`${card} border-l-8 ${BLOCK_STYLES[current.block.type].bar}`}>
+          {projection.phase === 'bloque' || projection.phase === 'pausado' ? (
+            <>
+              <p className="text-sm font-bold uppercase tracking-wide text-muted">
+                {paused ? 'En pausa' : 'Ahora'} · {BLOCK_TYPE_LABEL[current.block.type]}
+              </p>
+              <p className="text-xl font-bold">{current.block.title}</p>
+              <p className="mt-2 text-5xl font-bold tabular" aria-live="off">
+                {formatCountdown(current.end - nowMin)}
+              </p>
+              <p className="text-sm text-muted tabular">
+                {formatClock(current.start)}–{formatClock(current.end)}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-bold uppercase tracking-wide text-muted">Descanso</p>
+              <p className="text-xl font-bold">
+                Siguiente: {current.block.title} a las <span className="tabular">{formatClock(current.start)}</span>
+              </p>
+              <p className="mt-2 text-5xl font-bold tabular">{formatCountdown(current.start - nowMin)}</p>
+            </>
+          )}
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              className={btn.primary}
+              onClick={() => finishBlock(dayId, current.block.id, Math.floor(nowMin))}
+            >
+              Terminé este bloque
+            </button>
+            {paused ? (
+              <button type="button" className={btn.secondary} onClick={() => resume(dayId, Math.floor(nowMin))}>
+                Reanudar
+              </button>
+            ) : (
+              <button type="button" className={btn.secondary} onClick={() => pause(dayId, Math.floor(nowMin))}>
+                Pausar
+              </button>
+            )}
+          </div>
+          <Link to={`/bloque/${dayId}/${current.block.id}`} className={`${btn.link} mt-2`}>
+            Ver recursos y cómo estudiarlo
+          </Link>
+        </div>
+      )}
+
+      {projection.phase === 'terminado' && (
+        <div className={`${card} bg-practica-soft`} role="status">
+          <p className="text-xl font-bold">Terminaste todos los bloques.</p>
+          <p className="mt-1 text-muted">
+            El día queda pendiente de validar hasta que hagas el cierre del día (llega en el hito 7).
+          </p>
+        </div>
+      )}
+
+      {next && (
+        <p className="text-muted">
+          Después: <strong className="text-ink">{next.block.title}</strong>, a las{' '}
+          <span className="tabular">{formatClock(next.start)}</span>
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            role="switch"
+            className="h-6 w-6 accent-[var(--accent)]"
+            checked={log.compressBreaks}
+            onChange={(e) => setCompressBreaks(dayId, e.target.checked)}
+          />
+          <span>Comprimir pausas (mínimo 15 min)</span>
+        </label>
+        <button type="button" className={btn.link} onClick={() => setEditingStart((v) => !v)}>
+          Corregir hora de inicio
+        </button>
+      </div>
+      {editingStart && (
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setStart(dayId, parseClock(startText));
+            setEditingStart(false);
+          }}
+        >
+          <label htmlFor="fix-start" className="sr-only">
+            Hora real de inicio
+          </label>
+          <input
+            id="fix-start"
+            type="time"
+            required
+            className={`${input} flex-1`}
+            value={startText}
+            onChange={(e) => setStartText(e.target.value)}
+          />
+          <button type="submit" className={btn.secondary}>
+            Guardar
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function Timeline({ jornada, projection, log }: { jornada: Jornada; projection: Projection; log: DayLog }) {
+  const unfinishBlock = useDayLogStore((s) => s.unfinishBlock);
+  const lastDone = [...log.events].reverse().find((e) => e.kind === 'blockDone');
+
+  return (
+    <section className="mt-6">
+      <h2 className="mb-2 text-lg font-bold">Línea de tiempo</h2>
+      <ol className="space-y-2">
+        {projection.blocks.map((pb, i) => {
+          const extra = jornada.blocks[i]?.extra;
+          const style = BLOCK_STYLES[pb.block.type];
+          const isCurrent = projection.currentIndex === i && projection.phase !== 'sin-empezar';
+          const moved = pb.start !== pb.plannedStart;
+          return (
+            <li key={pb.block.id}>
+              <div
+                className={`flex items-stretch gap-3 rounded-xl border p-3 ${style.soft} ${
+                  isCurrent ? 'border-2 border-ink' : 'border-transparent'
+                }`}
+                aria-current={isCurrent ? 'step' : undefined}
+              >
+                <span className={`w-1.5 shrink-0 rounded-full ${style.dot}`} aria-hidden />
+                <Link to={`/bloque/${jornada.day.id}/${pb.block.id}`} className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold tabular">
+                    {formatClock(pb.start)}–{formatClock(pb.end)}
+                    {moved && (
+                      <span className="ml-2 font-normal text-muted line-through">
+                        {formatClock(pb.plannedStart)}–{formatClock(pb.plannedEnd)}
+                      </span>
+                    )}
+                  </span>
+                  <span className="block font-bold">{pb.block.title}</span>
+                  <span className="block text-sm text-muted">
+                    {BLOCK_TYPE_LABEL[pb.block.type]}
+                    {extra && ` · ${extra.reason === 'fusion' ? 'fusionado' : 'recuperación'} de ${findDay(extra.fromDayId)?.label}`}
+                    {pb.status === 'hecho' && ' · hecho'}
+                    {isCurrent && pb.status === 'en-curso' && ' · en curso'}
+                  </span>
+                </Link>
+                {lastDone?.kind === 'blockDone' && lastDone.blockId === pb.block.id && (
+                  <button
+                    type="button"
+                    className={`${btn.small} self-center`}
+                    onClick={() => unfinishBlock(jornada.day.id, pb.block.id)}
+                    aria-label={`Deshacer «terminé» en ${pb.block.title}`}
+                  >
+                    Deshacer
+                  </button>
+                )}
+              </div>
+              {pb.breakMin > 0 && i < projection.blocks.length - 1 && (
+                <p className="py-1 pl-7 text-sm text-muted tabular">
+                  Pausa {pb.breakMin} min · {formatClock(pb.end)}–{formatClock(pb.breakEnd)}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+function MarginLine({ today }: { today: string }) {
+  const model = useCalendarStore();
+  const logs = useDayLogStore((s) => s.logs);
+  const m = computeMargin(model, logs, today);
+  return (
+    <p className="mt-8 text-sm text-muted">
+      Hasta el {formatDateShort(model.deadline)} quedan {m.studyDaysLeft} días de estudio para {m.jornadasLeft}{' '}
+      {m.jornadasLeft === 1 ? 'jornada' : 'jornadas'}: margen de{' '}
+      <strong className={m.margin < 0 ? 'text-proyecto' : 'text-ink'}>{m.margin}</strong>.
+    </p>
   );
 }

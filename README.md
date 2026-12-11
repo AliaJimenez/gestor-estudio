@@ -4,7 +4,7 @@ Personal, offline-first web app to run a 14-session study plan before a technica
 (React, TypeScript, Node crawlers, Rust, SQL, tests and technical English).
 The UI is in Spanish; code, commits and this README are in English.
 
-> Status: milestone 1 of 8 — typed plan data, weekly **Schedule** (read-only) and **Block detail**.
+> Status: milestone 2 of 8 — Schedule, Block detail, live **Today** screen and automatic rescheduling of lost days.
 
 ## Run
 
@@ -53,6 +53,42 @@ Rule of thumb: anything that can break (dates, schedules, timers, rescheduling) 
 - **Weekly table:** Monday–Friday always shown; Saturday/Sunday only when they are study days or hold a session.
   On phones the table scrolls sideways inside its card; the page itself never scrolls horizontally.
 - **Font:** Atkinson Hyperlegible, bundled with the app (no network request), chosen for legibility.
+
+### Live schedule (Today screen)
+
+- `projectSchedule(day, log, now)` in `src/domain/schedule.ts` re-anchors the day on the real start time,
+  finished blocks and pauses. Durations and breaks are kept.
+- The block in progress never ends before "now": if it runs over, the rest of the day moves with it.
+- A pause that starts inside a block lengthens that block; inside a break, it lengthens the break.
+- "Vas X tarde / a tiempo / adelantada" compares the projected end with the planned end
+  (same blocks, planned start). ±1 min counts as on time.
+- "Comprimir pausas" turns every break longer than 15 min that has not ended yet into 15 min. Switching it off restores them.
+- Days other than today are never recalculated; they show the planned times.
+- The daily limit warning uses 20:00 by default (configurable in Settings, milestone 8).
+
+### Lost days and rescheduling (`src/domain/reschedule.ts`)
+
+- A past date is checked once (the app remembers the last processed date). The check runs on app open
+  and whenever the local date changes while the app is open.
+- **Lost day** (no start time, no finished block, no checked resource): the jornada moves to the next study day,
+  **never earlier than today**. Following jornadas move only as far as needed, so a spare study day
+  (e.g. Jan 5, an extra Saturday) absorbs the shift instead of moving everything.
+- **Partial day**: unfinished blocks become "recuperación" at the start of the next jornada; the notice offers
+  Aceptar / Elegir otra fecha / Deshacer. If it was the last jornada, it stays pending and can be moved by hand.
+- **Reduced-capacity day (Dec 16, 180 min)**: a jornada that lands there keeps the longest prefix of blocks that fits;
+  the rest goes as recovery to the next jornada. The notice is marked for review (Aceptar / Deshacer) and the cut is
+  visible in the schedule before the day arrives. Full days are never trimmed: recovery makes them longer
+  (no chain reaction), and the daily-limit warning tells you when it is too long.
+- **Deadline**: if a cascade would push any jornada past the deadline, nothing is applied. The Today screen shows
+  the three options (extra Saturdays, merge two jornadas, change the deadline) plus "Mover igualmente".
+- **Merges** join two consecutive future jornadas (the second one's blocks are appended to the first one).
+  Pairs with optional content (AWS, Terraform, OpenSearch) are proposed first; the final jornada is never merged.
+- **Undo** is available for the most recent change only (like an undo stack). It restores where the jornadas were;
+  settings such as extra Saturdays or the deadline stay as they are. An undone lost day is not moved again:
+  it shows as pending with a "Mover a otra fecha" button.
+- **Margin** = study days from today to the deadline (inclusive) minus jornadas still ahead.
+- A day only counts as completed after the day closure (milestone 7). With every block done and no closure,
+  it is "pendiente de validar" and never moves.
 
 ## Resources that could not be verified
 
