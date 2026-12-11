@@ -70,7 +70,7 @@ function StudyDay({ jornada }: { jornada: Jornada }) {
       {log.actualStart === undefined ? (
         <StartPanel jornada={jornada} nowMin={nowMin} />
       ) : (
-        <LiveStatus jornada={jornada} log={log} projection={projection} nowMin={nowMin} />
+        <LiveStatus jornada={jornada} log={log} projection={projection} nowMin={nowMin} nowMs={now.getTime()} />
       )}
       <Timeline jornada={jornada} projection={projection} log={log} />
     </div>
@@ -135,11 +135,13 @@ function LiveStatus({
   log,
   projection,
   nowMin,
+  nowMs,
 }: {
   jornada: Jornada;
   log: DayLog;
   projection: Projection;
   nowMin: number;
+  nowMs: number;
 }) {
   const dayId = jornada.day.id;
   const { finishBlock, pause, resume, setCompressBreaks, setStart } = useDayLogStore();
@@ -238,7 +240,7 @@ function LiveStatus({
             >
               <span>Pomodoro · {phaseLabel(run)}</span>
               <span className="tabular">
-                {run.status === 'esperando' ? 'listo para empezar' : formatCountdown(remainingMs(run, Date.now()) / 60_000)}
+                {run.status === 'esperando' ? 'listo para empezar' : formatCountdown(remainingMs(run, nowMs) / 60_000)}
               </span>
             </Link>
           )}
