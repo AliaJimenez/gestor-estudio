@@ -8,7 +8,7 @@ describe('Schedule screen', () => {
   beforeEach(() => {
     // Only fake Date: user-event relies on real timers.
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-12-11T13:00:00Z')); // Fri Dec 11, 09:00 local
+    vi.setSystemTime(new Date('2026-12-14T13:00:00Z')); // Mon Dec 14, 09:00 local
   });
   afterEach(() => vi.useRealTimers());
 
@@ -19,22 +19,22 @@ describe('Schedule screen', () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole('heading', { name: 'Horario' })).toBeInTheDocument();
-    expect(screen.getByText('7 dic – 11 dic')).toBeInTheDocument();
+    expect(screen.getByText('14 dic – 18 dic')).toBeInTheDocument();
+    expect(screen.getByText('Día 3 · media jornada')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Semana siguiente' }));
     await userEvent.click(screen.getByRole('button', { name: 'Semana siguiente' }));
     expect(screen.getByText('21 dic – 25 dic')).toBeInTheDocument();
     expect(screen.getAllByText('Libre')).toHaveLength(2); // Dec 24 and 25
   });
 
-  it('opens Friday 11 at 09:00 with resources in order and study steps', async () => {
+  it('opens Monday 14 at 09:00 with resources in order and study steps', async () => {
     render(
       <MemoryRouter initialEntries={['/horario']}>
         <AppRoutes />
       </MemoryRouter>,
     );
 
-    await userEvent.click(screen.getByRole('link', { name: /Teoría, viernes 11 de diciembre, 09:00 a 11:00/ }));
+    await userEvent.click(screen.getByRole('link', { name: /Teoría, lunes 14 de diciembre, 09:00 a 11:00/ }));
 
     expect(screen.getByRole('heading', { level: 1, name: 'TypeScript base' })).toBeInTheDocument();
 

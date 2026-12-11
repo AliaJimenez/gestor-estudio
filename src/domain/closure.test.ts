@@ -111,10 +111,10 @@ describe('weak topics', () => {
   it('and add one 10-minute reinforcement block at the start of the next study day', () => {
     const block = reinforcementBlock('d01', weak)!;
     expect(block).toMatchObject({ durationMin: 10, type: 'repaso', title: 'Refuerzo: TypeScript base, Repo scraping-lab' });
-    const model = addReinforcement(initialModel(), 'd01', block, '2026-12-11', 'now');
+    const model = addReinforcement(initialModel(), 'd01', block, '2026-12-14', 'now');
     expect(blocksOf(model.placements, 'd02')[0]).toEqual(block);
     // Closing again replaces it instead of adding a second one.
-    const again = addReinforcement(model, 'd01', block, '2026-12-11', 'now');
+    const again = addReinforcement(model, 'd01', block, '2026-12-14', 'now');
     expect(blocksOf(again.placements, 'd02').filter((b) => b.id === block.id)).toHaveLength(1);
   });
 
@@ -125,20 +125,20 @@ describe('weak topics', () => {
 
 describe('error log and weekly summary', () => {
   const errors: ErrorEntry[] = [
-    { id: '1', date: '2026-12-11', topic: 'TypeScript', whatFailed: 'Object is possibly undefined', cause: 'Falta narrowing', fix: 'Comprobar antes de usar' },
-    { id: '2', date: '2026-12-14', topic: 'React', whatFailed: 'Bucle infinito en useEffect', cause: 'Dependencia que cambia en cada render', fix: 'useMemo' },
-    { id: '3', date: '2026-12-11', topic: 'TypeScript', whatFailed: 'any implícito', cause: 'strict', fix: 'Tipar el parámetro' },
+    { id: '1', date: '2026-12-14', topic: 'TypeScript', whatFailed: 'Object is possibly undefined', cause: 'Falta narrowing', fix: 'Comprobar antes de usar' },
+    { id: '2', date: '2026-12-21', topic: 'React', whatFailed: 'Bucle infinito en useEffect', cause: 'Dependencia que cambia en cada render', fix: 'useMemo' },
+    { id: '3', date: '2026-12-15', topic: 'TypeScript', whatFailed: 'any implícito', cause: 'strict', fix: 'Tipar el parámetro' },
   ];
 
   it('turns an error into a card and filters by topic', () => {
     expect(errorToCard(errors[0]).back).toBe('Causa: Falta narrowing\nArreglo: Comprobar antes de usar');
-    expect(filterErrors(errors, 'TypeScript').map((e) => e.id)).toEqual(['1', '3']);
+    expect(filterErrors(errors, 'TypeScript').map((e) => e.id)).toEqual(['3', '1']); // newest first
   });
 
   it('summarizes a week: hours, energy, weak topics and error topics', () => {
     const logs = { d01: { ...allDone, events: [...allDone.events.slice(0, 1)] } }; // Teoría done at 15:00
     const closure = buildClosure('d01', draft({ text: 'a'.repeat(300), energy: 4, ratings: { ...allRated, 'd01-b2': 2 } }), topics, 'now')!;
-    const s = weeklySummary('2026-12-07', initialPlacements(), logs, { d01: closure }, errors);
+    const s = weeklySummary('2026-12-14', initialPlacements(), logs, { d01: closure }, errors);
     expect(s.realMinutes).toBe(360);
     expect(s.averageEnergy).toBe(4);
     expect(s.weakTopics[0]).toEqual({ title: 'Total TypeScript 1–9', rating: 2 });

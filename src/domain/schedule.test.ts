@@ -29,7 +29,7 @@ describe('plannedSchedule', () => {
   });
 
   it('handles the half day of Dec 16 (two blocks, 180 study minutes)', () => {
-    const day4 = PLAN.find((d) => d.originalDate === '2026-12-16')!;
+    const day4 = PLAN[3]; // the jornada designed as a half day
     expect(asText(plannedSchedule(day4))).toEqual(['09:00-10:30', '10:45-12:15']);
     expect(studyMinutes(day4)).toBe(180);
   });

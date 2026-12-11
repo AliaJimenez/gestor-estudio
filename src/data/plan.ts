@@ -2,9 +2,12 @@ import type { Block, BlockType, ClockTime, Day, IsoDate } from './types';
 
 /*
  * The 14 "jornadas" of the study plan, copied from the original JSON.
- * Content is kept verbatim. Only two things were added:
+ * Content is kept verbatim. Changes:
  *   - stable ids (dayId, blockId, resourceId) so progress can be saved;
- *   - a readable title for each resource, deduced from its URL.
+ *   - a readable title for each resource, deduced from its URL;
+ *   - dates: the plan now starts on Monday Dec 14 instead of Friday Dec 11, so every
+ *     jornada moved one study day later (Día 1 Dec 14 ... Día 15 Jan 5). These are the
+ *     new "original" dates the app compares against.
  * Resource order is the study order. Do not reorder.
  */
 
@@ -31,7 +34,7 @@ interface RawDay {
 
 const RAW_PLAN: RawDay[] = [
   {
-    originalDate: '2026-12-11',
+    originalDate: '2026-12-14',
     label: 'Día 1',
     plannedStart: '09:00',
     resources: [
@@ -48,7 +51,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2026-12-14',
+    originalDate: '2026-12-15',
     label: 'Día 2',
     plannedStart: '09:00',
     resources: [
@@ -63,7 +66,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2026-12-15',
+    originalDate: '2026-12-16',
     label: 'Día 3',
     plannedStart: '09:00',
     resources: [
@@ -79,7 +82,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2026-12-16',
+    originalDate: '2026-12-17',
     label: 'Día 4',
     plannedStart: '09:00',
     resources: [
@@ -92,7 +95,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2026-12-17',
+    originalDate: '2026-12-18',
     label: 'Día 5',
     plannedStart: '09:00',
     resources: [
@@ -108,7 +111,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2026-12-18',
+    originalDate: '2026-12-21',
     label: 'Día 6',
     plannedStart: '09:00',
     resources: [
@@ -124,7 +127,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2026-12-21',
+    originalDate: '2026-12-22',
     label: 'Día 7',
     plannedStart: '09:00',
     resources: [
@@ -140,7 +143,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2026-12-22',
+    originalDate: '2026-12-23',
     label: 'Día 8',
     plannedStart: '09:00',
     resources: [
@@ -157,7 +160,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2026-12-23',
+    originalDate: '2026-12-28',
     label: 'Día 9',
     plannedStart: '09:00',
     resources: [
@@ -171,7 +174,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2026-12-28',
+    originalDate: '2026-12-29',
     label: 'Día 10',
     plannedStart: '09:00',
     resources: [
@@ -188,7 +191,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2026-12-29',
+    originalDate: '2026-12-30',
     label: 'Día 11',
     plannedStart: '09:00',
     resources: [
@@ -204,7 +207,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2026-12-30',
+    originalDate: '2027-01-03',
     label: 'Día 12',
     plannedStart: '09:00',
     resources: [
@@ -221,7 +224,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2027-01-03',
+    originalDate: '2027-01-04',
     label: 'Días 13 y 14',
     plannedStart: '09:00',
     resources: [
@@ -243,7 +246,7 @@ const RAW_PLAN: RawDay[] = [
     ],
   },
   {
-    originalDate: '2027-01-04',
+    originalDate: '2027-01-05',
     label: 'Día 15',
     plannedStart: '09:00',
     resources: [

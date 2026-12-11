@@ -20,6 +20,7 @@ import { dueCards } from '../domain/sm2';
 import { useSettingsStore } from '../store/settingsStore';
 import { phaseLabel, remainingMs } from '../domain/pomodoro';
 import { findDay } from '../data/plan';
+import { PLAN_START_DATE } from '../data/calendar';
 
 export function TodayScreen() {
   const today = useToday();
@@ -61,7 +62,13 @@ function RestDay({ today }: { today: string }) {
 
   return (
     <div className="mt-1">
-      <h1 className="text-3xl font-bold">{kind === 'estudio' ? 'Sin jornada hoy' : 'Descanso'}</h1>
+      <h1 className="text-3xl font-bold">
+        {today < PLAN_START_DATE
+          ? `El plan empieza el ${formatDateLong(PLAN_START_DATE)}`
+          : kind === 'estudio'
+            ? 'Sin jornada hoy'
+            : 'Descanso'}
+      </h1>
       <p className="mt-3 text-lg">
         Faltan <strong>{left}</strong> {left === 1 ? 'jornada' : 'jornadas'}.
       </p>

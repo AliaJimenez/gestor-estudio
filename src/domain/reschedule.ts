@@ -90,10 +90,22 @@ export interface CalendarModel extends CalendarSnapshot {
 // Basics
 // ---------------------------------------------------------------------------
 
+/**
+ * Jornadas on their original dates. A full jornada whose original date has reduced capacity
+ * is split right away, with the same rule as a cascade: with the plan starting on Dec 14,
+ * Día 3 falls on the Dec 16 half day, so it keeps its Teoría and the other blocks run as
+ * recovery at the start of Día 4 (the user chose this split).
+ */
 export function initialPlacements(plan: readonly Day[] = PLAN): Placements {
-  return Object.fromEntries(
+  const placements: Placements = Object.fromEntries(
     plan.map((d) => [d.id, { date: d.originalDate, before: [], after: [], removedBlockIds: [] }]),
   );
+  applyCapacityCuts(
+    placements,
+    plan.map((d) => d.id),
+    DEFAULT_RULES,
+  );
+  return placements;
 }
 
 export function initialModel(): CalendarModel {

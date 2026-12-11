@@ -11,7 +11,7 @@ afterEach(() => vi.useRealTimers());
 describe('Pomodoro in the block detail', () => {
   it('runs Teoría (120 min) as 50/10/50/10 and records real focus time', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-12-11T09:00:00-04:00'));
+    vi.setSystemTime(new Date('2026-12-14T09:00:00-04:00'));
     render(
       <MemoryRouter initialEntries={['/bloque/d01/d01-b1']}>
         <AppRoutes />
@@ -28,7 +28,7 @@ describe('Pomodoro in the block detail', () => {
     expect(screen.getByRole('timer')).toHaveAccessibleName('Enfoque 1 de 2, quedan 50:00');
 
     // 51 minutes later (e.g. the phone was locked): the clock, not the ticks, decides.
-    vi.setSystemTime(new Date('2026-12-11T09:51:00-04:00'));
+    vi.setSystemTime(new Date('2026-12-14T09:51:00-04:00'));
     act(() => {
       fireEvent(document, new Event('visibilitychange'));
     });

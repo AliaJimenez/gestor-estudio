@@ -23,8 +23,8 @@ export const REDUCED_CAPACITY: Readonly<Record<IsoDate, number>> = {
   '2026-12-16': 180, // birthday: half day
 };
 
-/** First day of the plan. Calendar views start on this week. */
-export const PLAN_START_DATE: IsoDate = '2026-12-11';
+/** First day of the plan (moved from Fri Dec 11 to Mon Dec 14). Calendar views start on this week. */
+export const PLAN_START_DATE: IsoDate = '2026-12-14';
 
 /** Default "last possible study day". The interview date is announced from Jan 5. */
 export const DEFAULT_DEADLINE: IsoDate = '2027-01-06';

@@ -41,8 +41,15 @@ Rule of thumb: anything that can break (dates, schedules, timers, rescheduling) 
   (`src/data/calendar.ts`) instead of the device time zone. Dates are stored as `YYYY-MM-DD`
   and times as minutes since local midnight.
 - **Project folder:** the app lives in `Estudio/gestor-estudio/`.
+- **Start date:** the plan starts on **Mon 2026-12-14** (moved from Fri Dec 11 at the user's request). Every jornada moved
+  one study day later than in the JSON: Día 1 Dec 14, Día 2 Dec 15, Día 3 Dec 16, Día 4 Dec 17, Día 5 Dec 18,
+  Días 6–8 Dec 21–23, Días 9–11 Dec 28–30, Día 12 Jan 3, Días 13 y 14 Jan 4, Día 15 Jan 5. These are the "original" dates
+  the app compares against.
+- **Dec 16 (half day, 180 min):** Día 3 (360 min) now falls on it. As chosen by the user ("media jornada partida"),
+  Día 3 keeps only its Teoría on Dec 16; Práctica, Proyecto and Repaso run as recovery at the start of Día 4 on Dec 17,
+  which becomes a long day (about 7 h of study). The schedule shows those blocks labelled "Recuperación · Día 3".
 - **Deadline:** default is **Wed 2027-01-06** (the interview date is announced from Jan 5).
-  This gives 2 spare study days (Jan 5 and Jan 6) after the last session.
+  This gives 1 spare study day (Jan 6) after the last session.
 - **Plan size:** the JSON has 14 sessions ("Días 13 y 14" are merged on Jan 3; the last one is labelled "Día 15").
 - **Ids:** days, blocks and resources get stable ids (`d01`, `d01-b1`, `d01-r1`) so saved progress survives updates.
 - **Resource titles** are deduced from each URL. No resource was added, removed or reordered.

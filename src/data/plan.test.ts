@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { suggestedResourceMinutes } from '../domain/blocks';
+import { DEFAULT_RULES, isStudyDate } from '../domain/calendar';
+import { nextStudyDate } from '../domain/reschedule';
 import { findBlock, PLAN } from './plan';
 
 describe('plan data', () => {
@@ -7,8 +9,17 @@ describe('plan data', () => {
     expect(PLAN).toHaveLength(14);
     const dates = PLAN.map((d) => d.originalDate);
     expect([...dates].sort()).toEqual(dates);
-    expect(dates[0]).toBe('2026-12-11');
-    expect(dates.at(-1)).toBe('2027-01-04');
+    expect(dates[0]).toBe('2026-12-14');
+    expect(dates.at(-1)).toBe('2027-01-05');
+  });
+
+  it('uses consecutive study days from Monday Dec 14, skipping days off', () => {
+    let expected = PLAN[0].originalDate;
+    for (const day of PLAN) {
+      expect(day.originalDate).toBe(expected);
+      expect(isStudyDate(day.originalDate)).toBe(true);
+      expected = nextStudyDate(day.originalDate, DEFAULT_RULES);
+    }
   });
 
   it('keeps resources in study order', () => {

@@ -42,7 +42,7 @@ async function rateAll(value: string, overrides: Record<string, string> = {}) {
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date('2026-12-11T17:00:00-04:00'));
+  vi.setSystemTime(new Date('2026-12-14T17:00:00-04:00'));
   // jsdom has no canvas: return no context (the component handles it).
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 });
@@ -143,7 +143,7 @@ describe('Day closure', () => {
     renderAt('/cierre/d01');
     await userEvent.click(screen.getByRole('tab', { name: /Hablar/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Grabar' }));
-    act(() => vi.setSystemTime(new Date('2026-12-11T17:01:31-04:00')));
+    act(() => vi.setSystemTime(new Date('2026-12-14T17:01:31-04:00')));
     await userEvent.click(await screen.findByRole('button', { name: 'Terminar' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Guardar grabación' }));
     expect(await screen.findByText(/Grabación 1 · 1:31/)).toBeInTheDocument();
