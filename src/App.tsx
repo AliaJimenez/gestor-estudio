@@ -1,0 +1,36 @@
+import { HashRouter, Route, Routes } from 'react-router';
+import { AppNav } from './components/AppNav';
+import { BlockDetailScreen } from './screens/BlockDetailScreen';
+import { PlaceholderScreen } from './screens/PlaceholderScreen';
+import { ScheduleScreen } from './screens/ScheduleScreen';
+import { TodayScreen } from './screens/TodayScreen';
+
+/** All routes. Kept separate from the router so tests can render it inside a MemoryRouter. */
+export function AppRoutes() {
+  return (
+    <div className="min-h-dvh pb-24 md:pb-8 md:pl-24">
+      <main className="mx-auto w-full max-w-5xl px-4 pt-4 md:px-8 md:pt-8">
+        <Routes>
+          <Route path="/" element={<TodayScreen />} />
+          <Route path="/horario" element={<ScheduleScreen />} />
+          <Route path="/bloque/:dayId/:blockId" element={<BlockDetailScreen />} />
+          <Route path="/tarjetas" element={<PlaceholderScreen title="Tarjetas" milestone={5} />} />
+          <Route path="/simulacro" element={<PlaceholderScreen title="Simulacro" milestone={6} />} />
+          <Route path="/mas" element={<PlaceholderScreen title="Más" milestone={4} />} />
+          <Route path="*" element={<PlaceholderScreen title="Página no encontrada" />} />
+        </Routes>
+      </main>
+      <AppNav />
+    </div>
+  );
+}
+
+// HashRouter: URLs look like /#/horario, which works on GitHub Pages and offline
+// without any server-side rewrite rules.
+export default function App() {
+  return (
+    <HashRouter>
+      <AppRoutes />
+    </HashRouter>
+  );
+}

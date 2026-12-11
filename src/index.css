@@ -1,0 +1,127 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Components only use semantic names (bg-surface, text-muted,
+ * bg-teoria-soft...), so the light/dark themes are defined in one place.
+ * Theme: follows the system by default; Settings can force it with data-theme on <html>.
+ */
+
+:root {
+  color-scheme: light;
+  --bg: #f4f2ec;
+  --surface: #ffffff;
+  --surface-2: #ebe8e0;
+  --ink: #1b1d22;
+  --muted: #565b67;
+  --line: #d9d5ca;
+  --accent: #1d5c6e;
+  --accent-ink: #ffffff;
+  --off: #e3e0d8;
+  --off-ink: #6b6f78;
+
+  --teoria: #2f55c9;
+  --teoria-soft: #e4eafb;
+  --practica: #0b7a5c;
+  --practica-soft: #ddf2ea;
+  --proyecto: #b4430c;
+  --proyecto-soft: #fbe6d9;
+  --repaso: #7d3aa0;
+  --repaso-soft: #f0e3f7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #121418;
+    --surface: #1b1e24;
+    --surface-2: #252931;
+    --ink: #ecebe6;
+    --muted: #a3a8b3;
+    --line: #333842;
+    --accent: #7cc4d6;
+    --accent-ink: #0d1a1f;
+    --off: #22252b;
+    --off-ink: #8a8f99;
+
+    --teoria: #93aaff;
+    --teoria-soft: #1f2a4a;
+    --practica: #5fd3ab;
+    --practica-soft: #15342b;
+    --proyecto: #fba06a;
+    --proyecto-soft: #3d2516;
+    --repaso: #d0a0ec;
+    --repaso-soft: #34213f;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #121418;
+  --surface: #1b1e24;
+  --surface-2: #252931;
+  --ink: #ecebe6;
+  --muted: #a3a8b3;
+  --line: #333842;
+  --accent: #7cc4d6;
+  --accent-ink: #0d1a1f;
+  --off: #22252b;
+  --off-ink: #8a8f99;
+
+  --teoria: #93aaff;
+  --teoria-soft: #1f2a4a;
+  --practica: #5fd3ab;
+  --practica-soft: #15342b;
+  --proyecto: #fba06a;
+  --proyecto-soft: #3d2516;
+  --repaso: #d0a0ec;
+  --repaso-soft: #34213f;
+}
+
+@theme inline {
+  --font-sans: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-off: var(--off);
+  --color-off-ink: var(--off-ink);
+
+  --color-teoria: var(--teoria);
+  --color-teoria-soft: var(--teoria-soft);
+  --color-practica: var(--practica);
+  --color-practica-soft: var(--practica-soft);
+  --color-proyecto: var(--proyecto);
+  --color-proyecto-soft: var(--proyecto-soft);
+  --color-repaso: var(--repaso);
+  --color-repaso-soft: var(--repaso-soft);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Times and counters never jump while they change. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
