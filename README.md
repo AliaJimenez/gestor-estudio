@@ -4,7 +4,7 @@ Personal, offline-first web app to run a 14-session study plan before a technica
 (React, TypeScript, Node crawlers, Rust, SQL, tests and technical English).
 The UI is in Spanish; code, commits and this README are in English.
 
-> Status: milestone 5 of 8 — Schedule, Block detail, live **Today**, rescheduling, **Pomodoro**, **Progress** and **Flashcards**.
+> Status: milestone 6 of 8 — Schedule, Block detail, live **Today**, rescheduling, **Pomodoro**, **Progress**, **Flashcards** and **Mock interview**.
 
 ## Run
 
@@ -141,6 +141,20 @@ Rule of thumb: anything that can break (dates, schedules, timers, rescheduling) 
   columns Front, Back, Tags (`gestor-estudio dia-1 teoria`). In AnkiDroid: *Import* → choose the file.
 - **Import** accepts comma, semicolon or tab files; uses the first two columns; skips rows without both sides
   and cards that already exist with the same front and back. Imported cards start as new cards (due today).
+
+### Mock interview (`src/domain/mock.ts`)
+
+- Default bank: 20 technical questions (React, TypeScript, HTTP, SQL, scraping, Rust, debugging, PRs),
+  8 behavioral and 8 in English. Everything is editable; "Restaurar" brings the defaults back and keeps
+  the questions you added (edits to default questions are lost on restore).
+- Drawing avoids the last 10 answered questions when possible.
+- The 90-second timer does **not** cut the recording: at 0 it chimes/vibrates and shows the overtime in red,
+  so the "Tiempo" criterion has something to judge.
+- Recordings use `MediaRecorder` (WebM/Opus on Chrome Android) and are stored in IndexedDB; the history keeps
+  a copy of the question text so editing the bank does not change past answers. If the microphone is not
+  available, "Responder sin grabar" keeps the timer and the rubric.
+- Full session: 8 questions (1 behavioral, 4 technical, 1 behavioral, 2 English) with a 45-minute clock.
+- Progress compares the average of your first 5 answers with your last 5, per criterion.
 
 ## Resources that could not be verified
 

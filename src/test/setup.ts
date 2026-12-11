@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import 'fake-indexeddb/auto';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { initialModel } from '../domain/reschedule';
@@ -7,6 +8,8 @@ import { useDayLogStore } from '../store/dayLogStore';
 import { usePomodoroStore } from '../store/pomodoroStore';
 import { useStudyStore } from '../store/studyStore';
 import { useCardsStore } from '../store/cardsStore';
+import { DEFAULT_QUESTIONS } from '../data/questionBank';
+import { useMockStore } from '../store/mockStore';
 
 // Stores are module singletons: reset them so every test starts from a clean state.
 afterEach(() => {
@@ -17,4 +20,5 @@ afterEach(() => {
   usePomodoroStore.setState({ run: null });
   useStudyStore.setState({ steps: {}, notes: {} });
   useCardsStore.setState({ cards: [] });
+  useMockStore.setState({ questions: [...DEFAULT_QUESTIONS], attempts: [] });
 });
