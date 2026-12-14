@@ -30,7 +30,7 @@ export function ChallengeScreen() {
     return (
       <div className="grid gap-4">
         <p>No encontré ese reto.</p>
-        <Link to="/jugar" className={btn.link}>Volver a Jugar</Link>
+        <Link to="/" className={btn.link}>Volver a Jugar</Link>
       </div>
     );
   }
@@ -38,7 +38,7 @@ export function ChallengeScreen() {
   return (
     <section className="-mx-4 grid min-h-[85dvh] content-start gap-4 bg-[#0d141c] px-4 py-4 text-[#d8f3f1] md:mx-0 md:rounded-3xl md:p-6">
       <div className="flex items-center justify-between">
-        <Link to="/jugar" className="grid size-11 place-items-center rounded-xl text-lg font-bold" aria-label="Salir del reto">✕</Link>
+        <Link to="/" className="grid size-11 place-items-center rounded-xl text-lg font-bold" aria-label="Salir del reto">✕</Link>
         <span className="rounded-full bg-[#16212c] px-3 py-1 text-sm font-bold text-[#ffd978]">+{CHALLENGE_XP} XP</span>
       </div>
       <h1 className="font-display text-2xl font-bold text-white">{ch.title}</h1>
@@ -65,7 +65,7 @@ function useWin(unitId: string) {
     <div className="grid gap-3 rounded-2xl border-2 border-[#5fe0b6] bg-[#5fe0b6]/10 p-4">
       <h2 className="font-display text-xl font-bold text-[#5fe0b6]">Reto superado</h2>
       <p>{wasDone ? 'Ya lo habías superado: buena práctica.' : `+${CHALLENGE_XP} XP. Unidad terminada.`}</p>
-      <button type="button" className={btn.primary} onClick={() => navigate('/jugar')}>Volver al camino</button>
+      <button type="button" className={btn.primary} onClick={() => navigate('/')}>Volver al camino</button>
     </div>
   );
   return { win, banner };

@@ -51,7 +51,7 @@ describe('Cards screen', () => {
     expect(useCardsStore.getState().cards.map((c) => c.front)).toEqual(['JOIN', 'a, b']);
   });
 
-  it('shows the due count on Today', async () => {
+  it('shows the due count on the game screen', async () => {
     useCardsStore.getState().add('HTTP 404', 'No encontrado');
     renderAt('/');
     expect(screen.getByRole('link', { name: /Tarjetas pendientes hoy/ })).toHaveTextContent('Tarjetas pendientes hoy: 1');

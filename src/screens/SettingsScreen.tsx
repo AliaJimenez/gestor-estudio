@@ -1,10 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '../components/Icon';
-import { PomodoroRhythm } from '../components/PomodoroRhythm';
 import { btn, card, input } from '../components/ui';
-import { formatClock, formatDateShort, parseClock } from '../domain/time';
-import { ensureNotificationPermission, phaseAlert, unlockAudio } from '../lib/alerts';
+import { formatDateShort } from '../domain/time';
 import { createBackup, describeBackup, parseBackup, restoreBackup, type Backup } from '../lib/backup';
 import { downloadText } from '../lib/download';
 import { useCalendarStore } from '../store/calendarStore';
@@ -20,11 +18,7 @@ const THEMES: { id: Theme; label: string }[] = [
 export function SettingsScreen() {
   const settings = useSettingsStore();
   const calendar = useCalendarStore();
-  const [limit, setLimit] = useState(formatClock(settings.dayLimitMin));
   const [deadline, setDeadline] = useState(calendar.deadline);
-  const [permission, setPermission] = useState(() =>
-    typeof Notification === 'undefined' ? 'no-disponible' : Notification.permission,
-  );
 
   return (
     <section className="mx-auto max-w-2xl">
@@ -34,31 +28,9 @@ export function SettingsScreen() {
       </Link>
       <h1 className="mt-1 text-2xl font-bold">Ajustes</h1>
 
-      <Group title="Pomodoro">
-        <PomodoroRhythm />
-        <p className="mt-2 text-sm text-muted">Se aplica a los Pomodoros que prepares desde ahora.</p>
-      </Group>
-
-      <Group title="Horario">
+      <Group title="Calendario">
         <form
           className="flex flex-wrap items-end gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            settings.setDayLimit(parseClock(limit));
-          }}
-        >
-          <label className="block">
-            <span className="font-bold">Hora límite del día</span>
-            <span className="block text-sm text-muted">Te aviso si la hora de fin proyectada la pasa.</span>
-            <input type="time" required className={`${input} mt-1`} value={limit} onChange={(e) => setLimit(e.target.value)} />
-          </label>
-          <button type="submit" className={btn.secondary}>
-            Guardar
-          </button>
-        </form>
-
-        <form
-          className="mt-4 flex flex-wrap items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             calendar.setDeadline(deadline);
@@ -76,54 +48,10 @@ export function SettingsScreen() {
 
         <Switch
           label="Sábados extra de estudio"
-          hint="Los sábados cuentan como días de estudio (menos el 2 de enero). Si lo apagas, las jornadas ya puestas en sábado se quedan."
+          hint="Los sábados también tienen unidad del día (menos el 2 de enero). Si lo apagas, las jornadas ya puestas en sábado se quedan."
           checked={calendar.rules.extraSaturdays}
           onChange={calendar.setExtraSaturdays}
         />
-      </Group>
-
-      <Group title="Avisos">
-        <Switch label="Sonido" checked={settings.soundOn} onChange={settings.setSound} />
-        <Switch label="Vibración" checked={settings.vibrationOn} onChange={settings.setVibration} />
-        <p className="mt-3 text-sm">
-          Notificaciones:{' '}
-          <strong>
-            {permission === 'granted'
-              ? 'activadas'
-              : permission === 'denied'
-                ? 'bloqueadas (actívalas en los ajustes del sitio en Chrome)'
-                : permission === 'default'
-                  ? 'sin activar'
-                  : 'no disponibles en este navegador'}
-          </strong>
-        </p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {permission === 'default' && (
-            <button
-              type="button"
-              className={btn.secondary}
-              onClick={async () => {
-                await ensureNotificationPermission();
-                setPermission(Notification.permission);
-              }}
-            >
-              Activar notificaciones
-            </button>
-          )}
-          <button
-            type="button"
-            className={btn.secondary}
-            onClick={() => {
-              unlockAudio();
-              phaseAlert('Prueba de aviso', 'Así suena el cambio de fase del Pomodoro.', {
-                sound: settings.soundOn,
-                vibration: settings.vibrationOn,
-              });
-            }}
-          >
-            Probar aviso
-          </button>
-        </div>
       </Group>
 
       <Group title="Tema">
@@ -172,7 +100,7 @@ function BackupGroup() {
   return (
     <Group title="Copia de seguridad">
       <p className="text-sm text-muted">
-        Todo se guarda solo en este teléfono. Exporta una copia de vez en cuando (incluye audios y páginas a mano) y
+        Todo se guarda solo en este teléfono. Exporta una copia de vez en cuando (incluye tus grabaciones del simulacro) y
         guárdala en Drive o en tu computadora.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

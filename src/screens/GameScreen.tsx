@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { btn, card } from '../components/ui';
 import { jornadaOnDate } from '../domain/jornada';
+import { dueCards } from '../domain/sm2';
 import { CONTENT, EPISODES, unitNumber } from '../game/content';
 import { DAILY_GOAL_XP, STORY_XP } from '../game/grade';
 import { nextStep, playerLevel, streak, unitPercent, unitSteps, type Step, type UnitContent } from '../game/progress';
 import { useStoryPlayer } from '../game/useStory';
 import { useToday } from '../hooks/useToday';
 import { useCalendarStore } from '../store/calendarStore';
+import { useCardsStore } from '../store/cardsStore';
 import { totalXp, useGameStore } from '../store/gameStore';
 
 const KIND_LABEL: Record<Step['kind'], string> = { episode: 'Serie', story: 'Historia', level: 'Nivel', challenge: 'Reto' };
@@ -39,8 +41,8 @@ export function GameScreen() {
   const days = streak(xpByDay, today);
 
   const start = (c: UnitContent, step: Step) => {
-    if (step.kind === 'level') return navigate(`/jugar/${c.unit.id}/nivel/${step.ref}`);
-    if (step.kind === 'challenge') return navigate(`/jugar/${c.unit.id}/reto`);
+    if (step.kind === 'level') return navigate(`/${c.unit.id}/nivel/${step.ref}`);
+    if (step.kind === 'challenge') return navigate(`/${c.unit.id}/reto`);
     const story = step.kind === 'episode' ? EPISODES.find((e) => e.id === step.ref) : c.stories.find((s) => s.id === step.ref);
     if (!story) return;
     const steps = unitSteps(c);
@@ -88,6 +90,8 @@ export function GameScreen() {
           <p className="text-sm text-muted">{lvl.size - lvl.into} XP para subir</p>
         </div>
       </section>
+
+      <DueCardsLink today={today} />
 
       {next && (
         <button type="button" className={`${btn.primary} w-full`} onClick={() => start(current.c, next)}>
@@ -143,5 +147,17 @@ export function GameScreen() {
         })}
       </ol>
     </div>
+  );
+}
+
+/** Review cards due today (most come from mistakes in the levels). */
+function DueCardsLink({ today }: { today: string }) {
+  const due = useCardsStore((s) => dueCards(s.cards, today).length);
+  if (!due) return null;
+  return (
+    <Link to="/tarjetas" className={`${card} flex min-h-14 items-center justify-between gap-2 font-bold`}>
+      <span>Tarjetas pendientes hoy: <span className="tabular">{due}</span></span>
+      <span className="text-accent">Repasar</span>
+    </Link>
   );
 }

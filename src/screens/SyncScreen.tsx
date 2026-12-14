@@ -26,8 +26,8 @@ export function SyncScreen() {
       </Link>
       <h1 className="mt-1 text-2xl font-bold">Sincronizar dispositivos</h1>
       <p className="mt-2 text-muted">
-        Usa la app en la laptop y en el teléfono con los mismos datos. El Pomodoro y el bloque en curso se ven en los dos, y
-        ambos reciben los avisos.
+        Usa la app en la laptop y en el teléfono con el mismo progreso del juego, tarjetas y simulacros, y recibe los
+        avisos en los dos.
       </p>
       {!syncServer.url ? (
         <p className={`${card} mt-4`}>La sincronización no está configurada en esta versión de la app.</p>
@@ -213,8 +213,8 @@ function Linked() {
       <div className={card}>
         <h2 className="text-lg font-bold">Avisos en este dispositivo</h2>
         <p className="mt-1 text-sm text-muted">
-          Cuando termina un enfoque, un descanso o el tiempo de un bloque, el servidor avisa a todos los dispositivos que lo
-          tengan activado, aunque la app esté cerrada o la pantalla bloqueada.
+          A las 9 a.m. te digo qué unidad toca, y a las 7 p.m. y 9:30 p.m. te recuerdo si te falta XP para la meta del día.
+          Llegan a todos los dispositivos que lo tengan activado, aunque la app esté cerrada.
         </p>
         {!pushSupported() ? (
           <p className="mt-3 text-sm font-bold">

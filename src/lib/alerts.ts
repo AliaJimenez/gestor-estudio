@@ -69,10 +69,10 @@ export async function notify(title: string, body: string): Promise<void> {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     const registration = await navigator.serviceWorker?.getRegistration();
     if (registration) {
-      await registration.showNotification(title, { body, tag: 'pomodoro', icon: './favicon.svg' });
+      await registration.showNotification(title, { body, tag: 'juego', icon: './favicon.svg' });
       return;
     }
-    new Notification(title, { body, tag: 'pomodoro' });
+    new Notification(title, { body, tag: 'juego' });
   } catch {
     // ignore
   }

@@ -2,10 +2,9 @@ import { NavLink } from 'react-router';
 import { Icon, type IconName } from './Icon';
 
 const ITEMS: { to: string; label: string; icon: IconName }[] = [
-  { to: '/', label: 'Hoy', icon: 'today' },
-  { to: '/horario', label: 'Horario', icon: 'schedule' },
+  { to: '/', label: 'Jugar', icon: 'play' },
   { to: '/tarjetas', label: 'Tarjetas', icon: 'cards' },
-  { to: '/jugar', label: 'Jugar', icon: 'play' },
+  { to: '/simulacro', label: 'Simulacro', icon: 'mic' },
   { to: '/mas', label: 'Más', icon: 'more' },
 ];
 

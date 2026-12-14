@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCardsStore } from '../store/cardsStore';
-import { useDayLogStore } from '../store/dayLogStore';
-import { usePomodoroStore } from '../store/pomodoroStore';
+import { useGameStore } from '../store/gameStore';
 import { syncEngine } from './engine';
 import { syncServer, useSyncConfig } from './syncConfig';
 import type { AlertEvent } from './alerts';
@@ -100,21 +99,21 @@ describe('sync engine', () => {
     await syncEngine.createSpace('k'.repeat(43));
     const revBefore = server.rev;
     server.pushFromOtherDevice(
-      'gestor-estudio:day-logs',
-      JSON.stringify({ state: { logs: { d01: { actualStart: 600, events: [], compressBreaks: false } } }, version: 1 }),
+      'gestor-estudio:game',
+      JSON.stringify({ state: { done: {}, xpByDay: { '2026-12-14': 12 }, bestCombo: 3, capLang: 'es', muted: false }, version: 1 }),
     );
     await flush();
-    expect(useDayLogStore.getState().logs.d01.actualStart).toBe(600);
+    expect(useGameStore.getState().xpByDay['2026-12-14']).toBe(12);
     expect(server.rev).toBe(revBefore + 1); // nothing was re-uploaded
   });
 
   it('uploads local changes shortly after they happen', async () => {
     await syncEngine.createSpace('k'.repeat(43));
-    useDayLogStore.getState().setStart('d01', 540);
-    expect(useSyncConfig.getState().dirty['gestor-estudio:day-logs']).toBeDefined();
+    useGameStore.getState().addXp(7);
+    expect(useSyncConfig.getState().dirty['gestor-estudio:game']).toBeDefined();
     await flush();
-    expect(JSON.parse(server.docs['gestor-estudio:day-logs'].value).state.logs.d01.actualStart).toBe(540);
-    expect(useSyncConfig.getState().dirty['gestor-estudio:day-logs']).toBeUndefined();
+    expect(JSON.parse(server.docs['gestor-estudio:game'].value).state.xpByDay['2026-12-14']).toBe(7);
+    expect(useSyncConfig.getState().dirty['gestor-estudio:game']).toBeUndefined();
   });
 
   it('keeps changes made offline and uploads them on reconnect', async () => {
@@ -132,16 +131,12 @@ describe('sync engine', () => {
     ]);
   });
 
-  it('sends the Pomodoro end times to the server so every device is notified', async () => {
+  it('sends the daily-goal reminders to the server so every device is notified', async () => {
     await syncEngine.createSpace('k'.repeat(43));
-    vi.setSystemTime(new Date('2026-12-14T09:00:00-04:00'));
-    usePomodoroStore.getState().prepare('d01', 'd01-b1', [
-      { kind: 'enfoque', minutes: 50, cycle: 1 },
-      { kind: 'descanso', minutes: 10, cycle: 1 },
-    ]);
-    usePomodoroStore.getState().begin('leer');
+    vi.setSystemTime(new Date('2026-12-14T15:00:00-04:00'));
+    useGameStore.getState().addXp(10);
     await flush();
-    expect(server.schedule.map((e) => e.title)).toEqual(['Fin del enfoque 1 de 1', 'Fin del descanso']);
-    expect(server.schedule[0].at).toBe(new Date('2026-12-14T09:50:00-04:00').getTime());
+    expect(server.schedule.map((e) => e.title)).toContain('Te faltan 20 XP para tu meta');
+    expect(server.schedule.find((e) => e.id.startsWith('evening'))?.at).toBe(new Date('2026-12-14T19:00:00-04:00').getTime());
   });
 });

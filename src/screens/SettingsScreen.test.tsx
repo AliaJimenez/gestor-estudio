@@ -27,18 +27,13 @@ describe('Settings', () => {
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 
-  it('saves the daily limit, the deadline and extra Saturdays', async () => {
+  it('saves the deadline and extra Saturdays', async () => {
     renderSettings();
-    const limit = screen.getByLabelText(/Hora límite del día/);
-    await userEvent.clear(limit);
-    await userEvent.type(limit, '19:30');
-    await userEvent.click(screen.getAllByRole('button', { name: 'Guardar' })[0]);
-    expect(useSettingsStore.getState().dayLimitMin).toBe(19 * 60 + 30);
 
     const deadline = screen.getByLabelText(/Fecha límite de la entrevista/);
     await userEvent.clear(deadline);
     await userEvent.type(deadline, '2027-01-08');
-    await userEvent.click(screen.getAllByRole('button', { name: 'Guardar' })[1]);
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(useCalendarStore.getState().deadline).toBe('2027-01-08');
 
     await userEvent.click(screen.getByRole('switch', { name: /Sábados extra/ }));

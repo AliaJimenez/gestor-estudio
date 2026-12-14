@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { capacityOf, dateKind, isStudyDate } from './calendar';
-import { planWeeks, weekColumns } from './weekView';
-import { currentDatesOf, initialPlacements } from './reschedule';
 
 describe('dateKind', () => {
   it('blocks the holidays even on weekdays', () => {
@@ -27,25 +25,5 @@ describe('dateKind', () => {
     expect(capacityOf('2026-12-16')).toBe(180);
     expect(capacityOf('2026-12-15')).toBe(360);
     expect(capacityOf('2026-12-25')).toBe(0);
-  });
-});
-
-describe('weekly table columns', () => {
-  const dates = currentDatesOf(initialPlacements());
-
-  it('shows Monday to Friday and hides plain weekends', () => {
-    const cols = weekColumns('2026-12-14', dates);
-    expect(cols.map((c) => c.date)).toEqual(['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18']);
-    expect(cols[0].dayId).toBe('d01');
-  });
-
-  it('shows Sunday Jan 3 because it holds a jornada', () => {
-    const cols = weekColumns('2026-12-28', dates);
-    expect(cols.at(-1)).toMatchObject({ date: '2027-01-03', dayId: 'd12' });
-    expect(cols.find((c) => c.date === '2026-12-31')?.kind).toBe('libre');
-  });
-
-  it('spans from the plan start to the deadline week', () => {
-    expect(planWeeks(dates)).toEqual(['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04']);
   });
 });

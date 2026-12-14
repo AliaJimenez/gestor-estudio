@@ -1,66 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import type { DayLog } from '../domain/dayLog';
-import { jornadaOf } from '../domain/jornada';
-import { createRun, pauseRun, splitCycles, startPhase } from '../domain/pomodoro';
-import { initialPlacements } from '../domain/reschedule';
-import { blockAlerts, computeAlerts, pomodoroAlerts } from './alerts';
+import { toInstant } from '../domain/time';
+import { computeAlerts } from './alerts';
 
-const at = (time: string) => new Date(`2026-12-14T${time}:00-04:00`).getTime();
-const day1 = jornadaOf(initialPlacements(), 'd01')!; // Monday Dec 14
-const log = (partial: Partial<DayLog>): DayLog => ({ events: [], compressBreaks: false, ...partial });
+const at = (date: string, h: number, m = 0) => toInstant(date, h * 60 + m).getTime();
+const base = { today: '2026-12-14', goal: 30 };
 
-describe('pomodoroAlerts', () => {
-  const run = startPhase(createRun('d01', 'd01-b1', splitCycles(120)), at('09:00'), 'leer');
-
-  it('alerts at the end of the focus and of the break that follows', () => {
-    const alerts = pomodoroAlerts(run, at('09:10'));
-    expect(alerts.map((a) => [a.title, new Date(a.at).toISOString()])).toEqual([
-      ['Fin del enfoque 1 de 2', '2026-12-14T13:50:00.000Z'],
-      ['Fin del descanso', '2026-12-14T14:00:00.000Z'],
+describe('computeAlerts', () => {
+  it('reminds in the evening while the daily goal is not met', () => {
+    const events = computeAlerts({ ...base, nowMs: at('2026-12-14', 12), xpToday: 10 });
+    expect(events.map((e) => [e.title, e.at])).toEqual([
+      ['Te faltan 20 XP para tu meta', at('2026-12-14', 19)],
+      ['Última llamada de hoy', at('2026-12-14', 21, 30)],
     ]);
   });
 
-  it('nothing while paused or waiting', () => {
-    expect(pomodoroAlerts(pauseRun(run, at('09:10')), at('09:11'))).toEqual([]);
-    expect(pomodoroAlerts(createRun('d01', 'd01-b1', splitCycles(120)), at('09:00'))).toEqual([]);
+  it('says nothing once the goal is met, except tomorrow’s unit', () => {
+    const events = computeAlerts({ ...base, nowMs: at('2026-12-14', 12), xpToday: 30, unitTomorrow: 'React' });
+    expect(events.map((e) => [e.title, e.at])).toEqual([['Hoy toca: React', at('2026-12-15', 9)]]);
   });
 
-  it('skips events that are about to happen (the device in front already handles them)', () => {
-    expect(pomodoroAlerts(run, at('09:49') + 50_000).map((a) => a.title)).toEqual(['Fin del descanso']);
+  it('announces today’s unit in the morning only before playing, and skips past times', () => {
+    expect(computeAlerts({ ...base, nowMs: at('2026-12-14', 7), xpToday: 0, unitToday: 'Hooks' })[0].title).toBe('Hoy toca: Hooks');
+    expect(computeAlerts({ ...base, nowMs: at('2026-12-14', 7), xpToday: 5, unitToday: 'Hooks' }).some((e) => e.id.startsWith('morning'))).toBe(false);
+    expect(computeAlerts({ ...base, nowMs: at('2026-12-14', 22), xpToday: 0, unitToday: 'Hooks' })).toEqual([]);
   });
 
-  it('a different end time gives a different id', () => {
-    const later = startPhase(createRun('d01', 'd01-b1', splitCycles(120)), at('09:05'));
-    expect(pomodoroAlerts(later, at('09:10'))[0].id).not.toBe(pomodoroAlerts(run, at('09:10'))[0].id);
-  });
-});
-
-describe('blockAlerts', () => {
-  it('alerts when the current block time is up (projected from the real start)', () => {
-    const alerts = blockAlerts(day1, log({ actualStart: 600 }), '2026-12-14', at('10:30'));
-    expect(alerts).toHaveLength(1);
-    expect(alerts[0].title).toBe('Terminó el tiempo de Teoría');
-    expect(alerts[0].at).toBe(at('12:00'));
-  });
-
-  it('during a break, alerts when the next block starts', () => {
-    const l = log({ actualStart: 540, events: [{ kind: 'blockDone', blockId: 'd01-b1', at: 660 }] });
-    const alerts = blockAlerts(day1, l, '2026-12-14', at('11:05'));
-    expect(alerts.map((a) => [a.title, a.at])).toEqual([['Empieza Práctica', at('11:15')]]);
-  });
-
-  it('nothing before the start, while paused, on another day or after closing', () => {
-    expect(blockAlerts(day1, log({}), '2026-12-14', at('09:00'))).toEqual([]);
-    expect(blockAlerts(day1, log({ actualStart: 540, events: [{ kind: 'pause', from: 560 }] }), '2026-12-14', at('09:30'))).toEqual([]);
-    expect(blockAlerts(day1, log({ actualStart: 540 }), '2026-12-15', at('09:30'))).toEqual([]);
-    expect(blockAlerts(day1, log({ actualStart: 540, closedAt: 'x' }), '2026-12-14', at('09:30'))).toEqual([]);
-  });
-});
-
-describe('computeAlerts', () => {
-  it('combines Pomodoro and block alerts in time order', () => {
-    const run = startPhase(createRun('d01', 'd01-b1', splitCycles(120)), at('09:00'));
-    const alerts = computeAlerts({ run, jornada: day1, log: log({ actualStart: 540 }), today: '2026-12-14', nowMs: at('09:10') });
-    expect(alerts.map((a) => a.title)).toEqual(['Fin del enfoque 1 de 2', 'Fin del descanso', 'Terminó el tiempo de Teoría']);
+  it('a new XP total gives new ids, so the server replaces the old reminders', () => {
+    const a = computeAlerts({ ...base, nowMs: at('2026-12-14', 12), xpToday: 5 });
+    const b = computeAlerts({ ...base, nowMs: at('2026-12-14', 12), xpToday: 15 });
+    expect(a[0].id).not.toBe(b[0].id);
   });
 });

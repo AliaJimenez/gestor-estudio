@@ -35,7 +35,7 @@ export function LessonScreen() {
     return (
       <div className="grid gap-4">
         <p>No encontré ese nivel.</p>
-        <Link to="/jugar" className={btn.link}>Volver a Jugar</Link>
+        <Link to="/" className={btn.link}>Volver a Jugar</Link>
       </div>
     );
   }
@@ -60,9 +60,9 @@ export function LessonScreen() {
         {stats.best >= 3 && <p>Mejor combo: <strong>x{stats.best}</strong></p>}
         {stats.missed.length > 0 && <p className="text-muted">Los {stats.missed.length === 1 ? 'fallo quedó' : `${stats.missed.length} fallos quedaron`} en Tarjetas para repasar.</p>}
         {after && after.kind === 'challenge' && (
-          <button type="button" className={btn.primary} onClick={() => navigate(`/jugar/${c.unit.id}/reto`)}>Siguiente: reto de código</button>
+          <button type="button" className={btn.primary} onClick={() => navigate(`/${c.unit.id}/reto`)}>Siguiente: reto de código</button>
         )}
-        <button type="button" className={after?.kind === 'challenge' ? btn.secondary : btn.primary} onClick={() => navigate('/jugar')}>Volver al camino</button>
+        <button type="button" className={after?.kind === 'challenge' ? btn.secondary : btn.primary} onClick={() => navigate('/')}>Volver al camino</button>
       </section>
     );
   }
@@ -110,7 +110,7 @@ export function LessonScreen() {
   return (
     <div className="mx-auto grid min-h-[80dvh] max-w-xl grid-rows-[auto_1fr_auto] gap-4">
       <div className="flex items-center gap-3">
-        <Link to="/jugar" className="grid size-11 place-items-center rounded-xl text-lg font-bold" aria-label="Salir del nivel">✕</Link>
+        <Link to="/" className="grid size-11 place-items-center rounded-xl text-lg font-bold" aria-label="Salir del nivel">✕</Link>
         <div className="h-4 flex-1 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-label="Progreso del nivel" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${pct}%` }} />
         </div>

@@ -51,7 +51,7 @@ export function LinkScreen() {
     <section className="mx-auto max-w-2xl">
       <h1 className="text-2xl font-bold">Vincular este dispositivo</h1>
       <p className="mt-2">
-        Este dispositivo va a usar los mismos datos que el otro: jornadas, bloques, Pomodoro, tarjetas, cierres y ajustes.
+        Este dispositivo va a usar los mismos datos que el otro: progreso del juego, tarjetas, simulacros y ajustes.
       </p>
       {currentKey && (
         <p className="mt-2 text-sm font-bold text-proyecto">Ya estaba vinculado a otro espacio; se cambiará a este.</p>

@@ -7,19 +7,14 @@ Everything is stored on the device: no backend, no account.
 
 ## Features
 
-- **Hoy**: start now / start at, live re-projected schedule (status line, projected end, daily-limit warning,
-  pause, finish block, compress breaks), due-cards counter, calendar notices with undo.
-- **Automatic rescheduling** of lost days (cascade, partial days as recovery, half-day handling, deadline margin,
-  extra Saturdays / merge / new deadline, undo and history).
-- **Horario**: weekly timetable by block type, tap a block for its detail (objective, ordered resources with
-  checkboxes, study method checklist, Pomodoro, notes, cards).
-- **Pomodoro** per block: cycles that add up to the block, real-clock timer, chime/vibration/notification, wake lock.
-- **Tarjetas**: simplified SM-2, Anki-compatible CSV export/import.
+- **Jugar** (home): the 14 units as game paths. Each one has an episode of the series (Lía and Bit), animated
+  stories with narration and karaoke subtitles (Spanish or English), two short levels (multiple choice, true/false,
+  fill the code, match pairs, find the bug, ordering, English sentences) and a challenge: real TypeScript run offline
+  against tests, or line ordering for Rust, SQL, Docker and interview answers. Daily XP goal, streak and level.
+  Today's unit comes from the calendar, which reschedules lost days automatically.
+- **Tarjetas**: simplified SM-2, Anki-compatible CSV export/import. Mistakes in the levels become cards.
 - **Simulacro**: editable question bank, 90 s recorded answers, 4-criterion rubric, full 45-minute session, history.
-- **Cierre del día**: explain from memory by text (300 chars), voice (90 s) or handwriting (S Pen canvas);
-  self-assessment; weak topics → suggested cards + 10-minute reinforcement. Learning journal, error log, weekly view.
-- **Progreso**, final preparation checklist, **Ajustes** (Pomodoro, daily limit, deadline, extra Saturdays,
-  sound/vibration/notifications, theme) and full **JSON backup** including audio and drawings.
+- **Ajustes** (interview date, extra Saturdays, theme) and full **JSON backup**.
 
 ## Run
 
@@ -68,14 +63,11 @@ and open it again to use the new version.
    (it needs internet the first time to save itself for offline use).
 2. Tap the **⋮** menu → **Agregar a la pantalla principal** → **Instalar** (Chrome may also show an "Instalar app" banner).
 3. Open **Estudio** from the home screen. It runs full screen, like an app.
-4. Permissions are asked the first time they are needed: **notificaciones** when you start the first Pomodoro focus
-   (or from Ajustes → Avisos → Activar notificaciones) and **micrófono** the first time you record.
+4. Permissions are asked the first time they are needed: **notificaciones** from Más → Sincronizar dispositivos →
+   avisos, and **micrófono** the first time you record a mock answer.
 5. Check offline mode: open the app once, turn on **airplane mode**, close the app completely and open it again
    from the icon. Everything works; only resource links (and the optional voice transcription) need internet.
-6. Optional, for more reliable Pomodoro alerts: Ajustes de Android → Aplicaciones → Chrome → Batería →
-   **Sin restricciones**. Even so, Android freezes web apps while the screen is locked, so an alert can arrive when
-   you unlock (the timer itself never drifts). During focus the app keeps the screen on.
-7. **Back up**: all data lives in Chrome's storage on the phone. Clearing Chrome's data or uninstalling deletes it.
+6. **Back up**: all data lives in Chrome's storage on the phone. Clearing Chrome's data or uninstalling deletes it.
    Use **Más → Ajustes → Copia de seguridad → Exportar todo** regularly and keep the file in Drive.
 
 ## Sync between laptop and phone
@@ -87,15 +79,13 @@ The app can share its data between devices through a small server in `sync/`
   your data. Then scan the QR code (or open the link) on the other device and choose
   *Vincular y usar los datos del otro dispositivo*. The link contains the space key: anyone with it can read and change
   your data, so keep it private. There are no accounts.
-- **What syncs:** every persisted store (calendar, jornadas and their logs, Pomodoro in progress, cards, closures, journal,
-  mock interviews, study notes and settings). Audio recordings and handwritten pages stay on the device that made them.
-- **Live:** changes travel over a WebSocket, so a Pomodoro started on the laptop shows the same countdown on the phone.
+- **What syncs:** game progress, calendar, cards, mock interviews and settings. Audio recordings and handwritten pages stay on the device that made them.
+- **Live:** changes travel over a WebSocket, so XP earned on the laptop shows up on the phone right away.
   Offline changes are kept and uploaded on reconnect; if both devices changed the same store while apart, the most recent
   change wins for that store.
 - **Notifications:** each device can turn on *Recibir avisos en este dispositivo* (Web Push). The app computes the
-  upcoming events (end of focus, end of break, block time up, next block starts) from the shared state and sends them to
+  upcoming reminders (today's unit at 9 a.m.; 7 p.m. and 9:30 p.m. if the daily XP goal is not met) from the shared state and sends them to
   the server, which notifies every subscribed device at that time with a Durable Object alarm, even if the app is closed.
-  The device in front only plays sound and vibration, so the notification does not appear twice.
 
 ### Server (`sync/`)
 
@@ -117,13 +107,14 @@ The deployed address is set in `.env.production` (`VITE_SYNC_URL`). Allowed brow
 ```
 src/
   data/        plan.ts (typed plan), calendar.ts (days off, half day, start), study methods, question bank, checklist
-  domain/      pure, unit-tested logic: time, calendar, schedule projection, rescheduling, Pomodoro,
-               SM-2, CSV, mock interview, closure validation, journal/weekly, stats
+  domain/      pure, unit-tested logic: time, calendar, rescheduling, SM-2, CSV, mock interview
+  game/        game logic (grading, progress, challenge runner), story player, exercise views
+  content/     stories, series episodes and lessons as JSON
   store/       Zustand stores persisted to localStorage (thin shells over domain functions)
-  storage/     IndexedDB (audio recordings, handwritten pages)
-  lib/         browser side effects: alerts, downloads, backup, Pomodoro event handling
-  hooks/       clock, wake lock, recorder, speech transcript, calendar sync, theme
-  components/  shared UI (Pomodoro panel, canvas, recorder, forms)
+  storage/     IndexedDB (audio recordings)
+  lib/         browser side effects: alerts, downloads, backup
+  hooks/       clock, recorder, calendar sync, sync engine, theme
+  components/  shared UI (navigation, recorder, forms)
   screens/     one component per screen (+ UI tests)
 public/        icons and the service-worker notification handler
 ```

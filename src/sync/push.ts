@@ -4,7 +4,7 @@ import { syncServer, useSyncConfig } from './syncConfig';
 /*
  * Push notifications from the sync server to this device.
  * The browser creates a subscription (an address only this browser can receive at);
- * we send it to the server, which uses it when a Pomodoro phase or a block ends.
+ * we send it to the server, which uses it for the daily study reminders.
  */
 
 export type PushResult = 'activado' | 'permiso-denegado' | 'no-disponible' | 'error';

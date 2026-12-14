@@ -46,7 +46,7 @@ async function answerRight(ex: Exercise) {
 
 describe('Jugar', () => {
   it('shows the 14 units and a button to continue', () => {
-    renderAt('/jugar');
+    renderAt('/');
     expect(screen.getByRole('heading', { name: 'Jugar' })).toBeInTheDocument();
     expect(screen.getByText('TypeScript base')).toBeInTheDocument();
     expect(screen.getByText('La entrevista')).toBeInTheDocument();
@@ -54,14 +54,14 @@ describe('Jugar', () => {
   });
 
   it('switches the subtitles language', async () => {
-    renderAt('/jugar');
+    renderAt('/');
     await userEvent.click(screen.getByRole('button', { name: 'English' }));
     expect(useGameStore.getState().capLang).toBe('en');
   });
 
   it('a whole level answered right gives XP and marks the step done', async () => {
     const level = contentOf('ts-base')!.lessons.levels[0];
-    renderAt('/jugar/ts-base/nivel/tipos');
+    renderAt('/ts-base/nivel/tipos');
     for (const ex of level.exercises) {
       expect(screen.getByRole('heading', { level: 1, name: ex.q })).toBeInTheDocument();
       await answerRight(ex);
@@ -77,7 +77,7 @@ describe('Jugar', () => {
   });
 
   it('a miss shows the right answer, repeats the exercise at the end and makes a review card', async () => {
-    renderAt('/jugar/ts-base/nivel/tipos');
+    renderAt('/ts-base/nivel/tipos');
     await userEvent.click(screen.getByRole('button', { name: 'string' }));
     await userEvent.click(screen.getByRole('button', { name: 'Comprobar' }));
     expect(screen.getByRole('heading', { name: 'Casi' })).toBeInTheDocument();
@@ -89,7 +89,7 @@ describe('Jugar', () => {
   it('a parsons challenge is won by tapping the lines in order', async () => {
     const ch = contentOf('http-sql')!.lessons.challenge;
     if (ch.kind !== 'parsons') throw new Error('expected parsons');
-    renderAt('/jugar/http-sql/reto');
+    renderAt('/http-sql/reto');
     const pool = screen.getByText(ch.lines[0], { selector: 'button' }).parentElement!;
     for (const line of ch.lines) await userEvent.click(within(pool).getByRole('button', { name: line }));
     await userEvent.click(screen.getByRole('button', { name: 'Comprobar' }));

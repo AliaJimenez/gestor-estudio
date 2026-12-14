@@ -1,14 +1,11 @@
-import { localDate } from '../domain/time';
+import { addDays, localDate } from '../domain/time';
+import { UNITS } from '../game/content';
+import { DAILY_GOAL_XP } from '../game/grade';
 import { jornadaOnDate } from '../domain/jornada';
 import { useCalendarStore } from '../store/calendarStore';
 import { useCardsStore } from '../store/cardsStore';
-import { useClosureStore } from '../store/closureStore';
-import { useDayLogStore } from '../store/dayLogStore';
-import { useJournalStore } from '../store/journalStore';
 import { useMockStore } from '../store/mockStore';
-import { usePomodoroStore } from '../store/pomodoroStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { useStudyStore } from '../store/studyStore';
 import { useGameStore } from '../store/gameStore';
 import { computeAlerts } from './alerts';
 import { planConnect, type ConnectMode, type ServerDoc } from './merge';
@@ -21,7 +18,7 @@ import { syncServer, useSyncConfig } from './syncConfig';
  *   - A local change marks the document "dirty" and uploads it shortly after.
  *   - Changes from other devices arrive over a WebSocket and are written into
  *     localStorage, then the store re-reads it (persist.rehydrate).
- *   - After changes to the Pomodoro or the day, the list of pending notifications
+ *   - After changes to the game progress or the calendar, the list of pending notifications
  *     is recomputed and sent to the server, which sends them at the right time.
  *
  * Works offline: dirty documents are uploaded on the next connection (see merge.ts).
@@ -35,14 +32,9 @@ interface SyncedStore {
 
 const STORES: SyncedStore[] = [
   useCalendarStore,
-  useDayLogStore,
   useCardsStore,
-  useClosureStore,
-  useJournalStore,
   useMockStore,
-  useStudyStore,
   useSettingsStore,
-  usePomodoroStore,
   useGameStore,
 ];
 
@@ -51,7 +43,7 @@ const byName = new Map(STORES.map((s) => [storeName(s), s]));
 export const SYNCED_NAMES = [...byName.keys()];
 
 /** Stores whose changes can move a notification. */
-const ALERT_SOURCES = new Set(['gestor-estudio:pomodoro', 'gestor-estudio:day-logs', 'gestor-estudio:calendar']);
+const ALERT_SOURCES = new Set(['gestor-estudio:game', 'gestor-estudio:calendar']);
 
 const UPLOAD_DELAY_MS = 400;
 const ALERTS_DELAY_MS = 800;
@@ -316,13 +308,15 @@ class SyncEngine {
   private async sendAlerts() {
     const now = Date.now();
     const today = localDate(new Date(now));
-    const jornada = jornadaOnDate(useCalendarStore.getState().placements, today);
+    const placements = useCalendarStore.getState().placements;
+    const unitOn = (date: string) => UNITS.find((u) => u.dayId === jornadaOnDate(placements, date)?.day.id)?.title;
     const events = computeAlerts({
-      run: usePomodoroStore.getState().run,
-      jornada,
-      log: jornada ? useDayLogStore.getState().logs[jornada.day.id] : undefined,
       today,
       nowMs: now,
+      xpToday: useGameStore.getState().xpByDay[today] ?? 0,
+      goal: DAILY_GOAL_XP,
+      unitToday: unitOn(today),
+      unitTomorrow: unitOn(addDays(today, 1)),
     });
     const json = JSON.stringify(events);
     if (json === this.lastAlertsJson) return;
