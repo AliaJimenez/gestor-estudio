@@ -69,6 +69,13 @@ const narration = (scene, lang) => (lang === 'es' ? scene.say : scene[lang]);
 
 const hash = (text, voice, model) => createHash('sha256').update(`${model}|${voice}|${text}`).digest('hex').slice(0, 16);
 
+/** True when the scene already has this exact text recorded, with ElevenLabs or with the local Kokoro script. */
+const isDone = (manifest, j) => {
+  const v = manifest[`${j.story}/${j.lang}/${j.i + 1}`];
+  const local = 'kokoro:' + createHash('sha256').update(j.text).digest('hex').slice(0, 16);
+  return (v === j.hash || v === local) && existsSync(j.file);
+};
+
 /** Every narration line: one MP3 per story, language and scene. */
 function jobs() {
   const list = [];
@@ -127,7 +134,7 @@ async function ttsWithTimes(text, voice) {
 if (flag('--estimate')) {
   const manifest = loadManifest();
   const all = jobs();
-  const pending = all.filter((j) => manifest[`${j.story}/${j.lang}/${j.i + 1}`] !== j.hash || !existsSync(j.file));
+  const pending = all.filter((j) => !isDone(manifest, j));
   const chars = pending.reduce((n, j) => n + j.text.length, 0);
   console.log(`${all.length} scenes in total, ${pending.length} to generate.`);
   console.log(`${chars} characters ≈ ${Math.ceil(chars * CONFIG.creditsPerChar)} credits with ${CONFIG.model}.`);
@@ -154,7 +161,7 @@ if (flag('--estimate')) {
   let made = 0;
   for (const j of jobs()) {
     const key = `${j.story}/${j.lang}/${j.i + 1}`;
-    if (manifest[key] === j.hash && existsSync(j.file)) continue;
+    if (isDone(manifest, j)) continue;
     mkdirSync(join(OUT_DIR, j.story, j.lang), { recursive: true });
     const { audio, words } = await ttsWithTimes(j.text, j.voice);
     writeFileSync(j.file, audio);
