@@ -12,9 +12,14 @@
     "use_speaker_boost": true
   },
   "voices": {
-    "es": "CHOOSE_AFTER_SAMPLES"
+    "es": "TX3LPaxmHKxFdv7VOQHJ"
   },
   "candidates": {
-    "es": {}
+    "es": {
+      "jessica": "cgSgspJ2msm6clMCkdW9",
+      "matilda": "XrExE9yKIg1WjnnlVkGX",
+      "liam": "TX3LPaxmHKxFdv7VOQHJ",
+      "chris": "iP95p4xoKVk53GoZ742B"
+    }
   }
 }
