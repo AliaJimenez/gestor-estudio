@@ -5,6 +5,9 @@ import { usePomodoroEngine } from './hooks/usePomodoroEngine';
 import { BlockDetailScreen } from './screens/BlockDetailScreen';
 import { CalendarChangesScreen } from './screens/CalendarChangesScreen';
 import { CardsScreen } from './screens/CardsScreen';
+import { ChallengeScreen } from './screens/ChallengeScreen';
+import { GameScreen } from './screens/GameScreen';
+import { LessonScreen } from './screens/LessonScreen';
 import { ClosureScreen } from './screens/ClosureScreen';
 import { JournalScreen } from './screens/JournalScreen';
 import { MockScreen } from './screens/MockScreen';
@@ -37,6 +40,9 @@ export function AppRoutes() {
           <Route path="/bloque/:dayId/:blockId" element={<BlockDetailScreen />} />
           <Route path="/tarjetas" element={<CardsScreen />} />
           <Route path="/simulacro" element={<MockScreen />} />
+          <Route path="/jugar" element={<GameScreen />} />
+          <Route path="/jugar/:unitId/nivel/:levelId" element={<LessonScreen />} />
+          <Route path="/jugar/:unitId/reto" element={<ChallengeScreen />} />
           <Route path="/mas" element={<MoreScreen />} />
           <Route path="/cambios" element={<CalendarChangesScreen />} />
           <Route path="/progreso" element={<ProgressScreen />} />

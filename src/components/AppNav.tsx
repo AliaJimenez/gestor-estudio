@@ -5,7 +5,7 @@ const ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Hoy', icon: 'today' },
   { to: '/horario', label: 'Horario', icon: 'schedule' },
   { to: '/tarjetas', label: 'Tarjetas', icon: 'cards' },
-  { to: '/simulacro', label: 'Simulacro', icon: 'mic' },
+  { to: '/jugar', label: 'Jugar', icon: 'play' },
   { to: '/mas', label: 'Más', icon: 'more' },
 ];
 

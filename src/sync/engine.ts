@@ -9,6 +9,7 @@ import { useMockStore } from '../store/mockStore';
 import { usePomodoroStore } from '../store/pomodoroStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useStudyStore } from '../store/studyStore';
+import { useGameStore } from '../store/gameStore';
 import { computeAlerts } from './alerts';
 import { planConnect, type ConnectMode, type ServerDoc } from './merge';
 import { syncServer, useSyncConfig } from './syncConfig';
@@ -42,6 +43,7 @@ const STORES: SyncedStore[] = [
   useStudyStore,
   useSettingsStore,
   usePomodoroStore,
+  useGameStore,
 ];
 
 const storeName = (s: SyncedStore) => s.persist.getOptions().name!;

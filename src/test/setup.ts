@@ -12,6 +12,7 @@ import { DEFAULT_QUESTIONS } from '../data/questionBank';
 import { useMockStore } from '../store/mockStore';
 import { useClosureStore } from '../store/closureStore';
 import { useJournalStore } from '../store/journalStore';
+import { useGameStore } from '../store/gameStore';
 
 // Stores are module singletons: reset them so every test starts from a clean state.
 afterEach(() => {
@@ -25,4 +26,5 @@ afterEach(() => {
   useMockStore.setState({ questions: [...DEFAULT_QUESTIONS], attempts: [] });
   useClosureStore.setState({ drafts: {}, closures: {} });
   useJournalStore.setState({ errors: [], checklist: {} });
+  useGameStore.setState({ done: {}, xpByDay: {}, bestCombo: 0, capLang: 'es', muted: false });
 });

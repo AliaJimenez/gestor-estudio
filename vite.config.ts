@@ -38,6 +38,14 @@ export default defineConfig({
         navigateFallback: 'index.html',
         // Tapping a Pomodoro notification brings the app to the front.
         importScripts: ['sw-notifications.js'],
+        // Story narration (about 27 MB) is cached as it plays, so it works offline after the first listen.
+        runtimeCaching: [
+          {
+            urlPattern: /\/voices\/.+\.(mp3|json)$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'voices', expiration: { maxEntries: 800 }, rangeRequests: true },
+          },
+        ],
       },
     }),
   ],

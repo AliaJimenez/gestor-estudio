@@ -23,6 +23,9 @@ import { useSettingsStore } from '../store/settingsStore';
 import { phaseLabel, remainingMs } from '../domain/pomodoro';
 import { findDay } from '../data/plan';
 import { PLAN_START_DATE } from '../data/calendar';
+import { UNITS } from '../game/content';
+import { DAILY_GOAL_XP } from '../game/grade';
+import { useGameStore } from '../store/gameStore';
 
 export function TodayScreen() {
   const today = useToday();
@@ -33,10 +36,24 @@ export function TodayScreen() {
     <section>
       <CalendarNotices today={today} />
       <p className="text-sm font-bold uppercase tracking-wide text-muted">{formatDateLong(today)}</p>
-      <DueCardsLink today={today} />
+      <div className="flex flex-wrap gap-2">
+        <DueCardsLink today={today} />
+        <PlayLink dayId={jornada?.day.id} today={today} />
+      </div>
       {jornada ? <StudyDay jornada={jornada} /> : <RestDay today={today} />}
       <MarginLine today={today} />
     </section>
+  );
+}
+
+/** Shortcut to the game: today's unit and the XP of the day. */
+function PlayLink({ dayId, today }: { dayId?: string; today: string }) {
+  const xp = useGameStore((s) => s.xpByDay[today] ?? 0);
+  const unit = UNITS.find((u) => u.dayId === dayId);
+  return (
+    <Link to="/jugar" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-bold text-accent-ink">
+      Jugar{unit ? `: ${unit.title}` : ''} · <span className="tabular">{xp}/{DAILY_GOAL_XP} XP</span>
+    </Link>
   );
 }
 

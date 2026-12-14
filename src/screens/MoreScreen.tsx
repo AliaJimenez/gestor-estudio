@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Icon } from '../components/Icon';
 
 const LINKS = [
+  { to: '/simulacro', title: 'Simulacro de entrevista', hint: 'Preguntas al azar, cronómetro y grabación' },
   { to: '/progreso', title: 'Progreso', hint: 'Avance por fase, horas y lista final' },
   { to: '/diario', title: 'Diario y errores', hint: 'Cierres del día y registro de errores' },
   { to: '/sincronizar', title: 'Sincronizar dispositivos', hint: 'Laptop y teléfono con los mismos datos y avisos' },
