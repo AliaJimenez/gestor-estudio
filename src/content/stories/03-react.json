@@ -1,0 +1,104 @@
+[
+  {
+    "id": "re-01-componentes",
+    "title": "Piezas de Lego",
+    "scenes": [
+      { "k": "hook", "t": "Una página es un montón de piezas", "big": "<Tienda />", "result": "<Buscador /> <Lista /> <Producto />", "sub": "React arma interfaces con piezas.",
+        "say": "Mira cualquier tienda en línea: un buscador, una lista, tarjetas de productos que se repiten. React construye las pantallas así, con piezas que se combinan, como Lego.",
+        "en": "Look at any online store: a search box, a list, product cards that repeat. React builds screens that way, with pieces that snap together, like Lego." },
+      { "k": "code", "t": "Un componente es una función", "lines": ["function Tarjeta() {", "  return <h2 className=\"titulo\">Libro</h2>;", "}"], "ok": true, "sub": "Devuelve JSX: HTML dentro de JavaScript",
+        "say": "Un componente es una función que devuelve JSX, algo que parece HTML dentro de JavaScript. Su nombre empieza con mayúscula, para que React sepa que es un componente y no una etiqueta.",
+        "en": "A component is a function that returns JSX, something that looks like HTML inside JavaScript. Its name starts with a capital letter, so React knows it's a component and not a plain tag." },
+      { "k": "vs", "t": "JSX no es HTML", "a": { "name": "HTML", "lines": ["class=\"titulo\"", "onclick=\"...\""] }, "b": { "name": "JSX", "lines": ["className=\"titulo\"", "onClick={fn}"] },
+        "say": "JSX se parece al HTML, pero hay diferencias: class se escribe className, los eventos van en camelCase, como onClick, y entre llaves puedes meter cualquier expresión de JavaScript.",
+        "en": "JSX looks like HTML, but there are differences: class is written className, events use camelCase, like onClick, and inside curly braces you can put any JavaScript expression." },
+      { "k": "code", "t": "Componer piezas", "lines": ["function Tienda() {", "  return (", "    <main>", "      <Buscador />", "      <Tarjeta />", "    </main>", "  );", "}"], "ok": true, "sub": "Un solo elemento raíz",
+        "say": "Los componentes se usan como etiquetas dentro de otros componentes. Así armas pantallas completas. Un detalle: cada componente devuelve un solo elemento raíz que envuelve lo demás.",
+        "en": "Components are used like tags inside other components. That's how you build full screens. One detail: each component returns a single root element that wraps everything else." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Un componente es una función que devuelve JSX", "Nombre con mayúscula", "className, onClick y {expresiones}"],
+        "say": "Resumen: un componente es una función que devuelve JSX, su nombre empieza con mayúscula, y en JSX escribes className, onClick y expresiones entre llaves.",
+        "en": "To sum up: a component is a function that returns JSX, its name starts with a capital letter, and in JSX you write className, onClick and expressions inside curly braces." }
+    ]
+  },
+  {
+    "id": "re-02-props",
+    "title": "Pasar datos hacia abajo",
+    "scenes": [
+      { "k": "hook", "t": "Mil tarjetas, un solo componente", "big": "<Tarjeta titulo=\"Libro A\" precio={12} />", "sub": "Lo que cambia son los datos.",
+        "say": "Tienes mil productos, pero un solo componente Tarjeta. Lo que cambia de una a otra son los datos: el título y el precio. Esos datos se llaman props.",
+        "en": "You have a thousand products, but only one Card component. What changes from one to another is the data: the title and the price. That data is called props." },
+      { "k": "code", "t": "Props tipadas", "lines": ["interface TarjetaProps {", "  titulo: string;", "  precio: number;", "}", "function Tarjeta({ titulo, precio }: TarjetaProps) {", "  return <p>{titulo}: ${precio}</p>;", "}"], "ok": true,
+        "say": "Las props son los parámetros del componente. Con una interface dices qué props recibe y de qué tipo. Si alguien olvida el precio, TypeScript se lo marca.",
+        "en": "Props are the component's parameters. With an interface you say which props it receives and their types. If someone forgets the price, TypeScript flags it." },
+      { "k": "flow", "t": "Los datos bajan, nunca suben", "nodes": ["App", "Lista", "Tarjeta"],
+        "say": "En React, los datos fluyen en una sola dirección: de padre a hijo, como agua que baja. Una tarjeta no puede cambiar las props que recibió; solo las muestra.",
+        "en": "In React, data flows in one direction: from parent to child, like water flowing downhill. A card can't change the props it received; it only displays them." },
+      { "k": "code", "t": "children: lo que va adentro", "lines": ["function Caja({ children }: { children: React.ReactNode }) {", "  return <div className=\"caja\">{children}</div>;", "}", "<Caja><p>Hola</p></Caja>"], "sub": "children es una prop especial",
+        "say": "Hay una prop especial: children. Es lo que escribes entre la etiqueta de apertura y la de cierre. Sirve para componentes que envuelven a otros, como una caja o un modal.",
+        "en": "There's one special prop: children. It's whatever you write between the opening and closing tags. It's useful for components that wrap others, like a box or a modal." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Props son los parámetros de un componente", "Se tipan con una interface", "Los datos bajan de padre a hijo"],
+        "say": "Resumen: las props son los parámetros de un componente, se tipan con una interface, y los datos siempre bajan de padre a hijo.",
+        "en": "To sum up: props are a component's parameters, they're typed with an interface, and data always flows down from parent to child." }
+    ]
+  },
+  {
+    "id": "re-03-estado",
+    "title": "La memoria del componente",
+    "scenes": [
+      { "k": "hook", "t": "La variable que no se ve", "big": "let likes = 0; likes++;", "result": "La pantalla sigue en 0", "sub": "React no se enteró del cambio.",
+        "say": "Pones una variable likes y le sumas uno al hacer clic. El número cambia en memoria, pero la pantalla sigue mostrando cero. React no se enteró del cambio.",
+        "en": "You create a likes variable and add one on each click. The number changes in memory, but the screen still shows zero. React never found out about the change." },
+      { "k": "code", "t": "useState: memoria que avisa", "lines": ["const [likes, setLikes] = useState(0);", "<button onClick={() => setLikes(likes + 1)}>", "  {likes} me gusta", "</button>"], "ok": true, "sub": "Llamar a setLikes vuelve a dibujar",
+        "say": "useState le da memoria al componente. Te devuelve el valor actual y una función para cambiarlo. Cuando llamas a esa función, React vuelve a dibujar el componente con el valor nuevo.",
+        "en": "useState gives a component memory. It returns the current value and a function to change it. When you call that function, React redraws the component with the new value." },
+      { "k": "steps", "t": "El ciclo de React", "steps": ["El estado cambia", "React vuelve a llamar tu función", "Compara el JSX nuevo con el anterior", "Actualiza solo lo que cambió"],
+        "say": "El ciclo es siempre el mismo: cambia el estado, React vuelve a ejecutar tu componente, compara el resultado con el anterior y actualiza en pantalla solo lo que cambió.",
+        "en": "The cycle is always the same: the state changes, React runs your component again, compares the result with the previous one, and updates only what changed on screen." },
+      { "k": "vs", "t": "No modifiques: reemplaza", "a": { "name": "lista.push(x)", "lines": ["Modifica el mismo arreglo", "React no ve el cambio"] }, "b": { "name": "[...lista, x]", "lines": ["Crea un arreglo nuevo", "React detecta el cambio"] },
+        "say": "Regla de oro: el estado no se modifica, se reemplaza. Si haces push sobre el mismo arreglo, React no nota el cambio. Crea un arreglo nuevo con los tres puntos y el elemento extra.",
+        "en": "Golden rule: state isn't modified, it's replaced. If you push onto the same array, React doesn't notice. Create a new array with the three dots and the extra item." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["useState da memoria al componente", "Cambiar el estado vuelve a dibujar", "Reemplaza, no modifiques"],
+        "say": "Resumen: useState le da memoria al componente, cambiar el estado lo vuelve a dibujar, y el estado se reemplaza, nunca se modifica.",
+        "en": "To sum up: useState gives a component memory, changing state redraws it, and state is always replaced, never modified." }
+    ]
+  },
+  {
+    "id": "re-04-listas",
+    "title": "Listas y condiciones",
+    "scenes": [
+      { "k": "hook", "t": "Mostrar 20 productos", "big": "productos.map(...)", "sub": "Un arreglo de datos se convierte en un arreglo de tarjetas.",
+        "say": "Tienes un arreglo con veinte productos y quieres veinte tarjetas. En React no escribes un bucle de HTML: transformas el arreglo de datos en un arreglo de componentes con map.",
+        "en": "You have an array with twenty products and you want twenty cards. In React you don't write an HTML loop: you turn the data array into an array of components with map." },
+      { "k": "code", "t": "map con key", "lines": ["<ul>", "  {productos.map((p) => (", "    <Tarjeta key={p.url} titulo={p.titulo} precio={p.precio} />", "  ))}", "</ul>"], "ok": true, "sub": "key: un identificador estable",
+        "say": "Cada elemento de la lista necesita una key: un identificador único y estable, como la url del producto. Con ella React sabe qué tarjeta es cuál cuando la lista cambia.",
+        "en": "Each item in the list needs a key: a unique, stable identifier, like the product's url. With it, React knows which card is which when the list changes." },
+      { "k": "vs", "t": "¿Por qué no el índice?", "a": { "name": "key={i}", "lines": ["Si borras uno, todos se corren", "React confunde las tarjetas"] }, "b": { "name": "key={p.url}", "lines": ["Cada tarjeta tiene su nombre", "Funciona al filtrar u ordenar"] },
+        "say": "Usar la posición como key parece fácil, pero si filtras u ordenas, las posiciones cambian y React mezcla las tarjetas, incluso su estado. Usa un identificador del propio dato.",
+        "en": "Using the position as the key looks easy, but when you filter or sort, the positions change and React mixes up the cards, even their state. Use an identifier from the data itself." },
+      { "k": "code", "t": "Mostrar u ocultar", "lines": ["{cargando && <Spinner />}", "{productos.length === 0 ? <Vacio /> : <Lista />}"], "sub": "&& para mostrar · ?: para elegir",
+        "say": "Para mostrar algo solo a veces, usa el y lógico: si cargando es verdadero, aparece el spinner. Para elegir entre dos cosas, usa el operador ternario, con signo de interrogación y dos puntos.",
+        "en": "To show something only sometimes, use logical and: if loading is true, the spinner appears. To choose between two things, use the ternary operator, with a question mark and a colon." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["map convierte datos en componentes", "key estable, nunca el índice", "&& muestra, ?: elige"],
+        "say": "Resumen: map convierte datos en componentes, cada elemento necesita una key estable que no sea el índice, y usas el y lógico para mostrar y el ternario para elegir.",
+        "en": "To sum up: map turns data into components, each item needs a stable key that isn't the index, and you use logical and to show and the ternary to choose." }
+    ]
+  },
+  {
+    "id": "re-05-tailwind",
+    "title": "Estilos en piezas pequeñas",
+    "scenes": [
+      { "k": "hook", "t": "El CSS que nadie se atreve a borrar", "big": ".tarjeta-nueva-v2-final { ... }", "sub": "Archivos de estilos que solo crecen.",
+        "say": "En muchos proyectos, el CSS solo crece: nadie se atreve a borrar una clase porque no sabe dónde se usa. Tailwind ataca ese problema con clases pequeñas que usas directamente en el JSX.",
+        "en": "In many projects, the CSS only grows: nobody dares delete a class because they don't know where it's used. Tailwind tackles that with small classes you use directly in the JSX." },
+      { "k": "code", "t": "Clases de utilidad", "lines": ["<div className=\"rounded-xl bg-white p-4 shadow\">", "  <h2 className=\"text-lg font-bold\">Libro</h2>", "</div>"], "ok": true, "sub": "Cada clase hace una sola cosa",
+        "say": "Cada clase de Tailwind hace una sola cosa: p cuatro es relleno, rounded xl son esquinas redondeadas, font bold es negrita. Las combinas como bloques y ves el resultado sin salir del componente.",
+        "en": "Each Tailwind class does one thing: p-4 is padding, rounded-xl is rounded corners, font-bold is bold. You combine them like blocks and see the result without leaving the component." },
+      { "k": "code", "t": "Responsive y estados", "lines": ["<div className=\"grid grid-cols-1 md:grid-cols-3\">", "<button className=\"bg-teal-600 hover:bg-teal-700\">"], "sub": "md: desde pantallas medianas · hover: al pasar el mouse",
+        "say": "Los prefijos cambian el estilo según la situación: md dos puntos aplica desde pantallas medianas, y hover dos puntos al pasar el mouse. Primero diseñas para el teléfono y luego amplías.",
+        "en": "Prefixes change the style depending on the situation: md colon applies from medium screens up, and hover colon when the mouse is over it. You design for the phone first and then scale up." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Clases pequeñas, una cosa cada una", "Prefijos: md:, hover:", "Primero el teléfono, luego pantallas grandes"],
+        "say": "Resumen: Tailwind usa clases pequeñas que hacen una sola cosa, los prefijos como md y hover adaptan el estilo, y se diseña primero para el teléfono.",
+        "en": "To sum up: Tailwind uses small classes that each do one thing, prefixes like md and hover adapt the style, and you design for the phone first." }
+    ]
+  }
+]

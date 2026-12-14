@@ -1,0 +1,18 @@
+{
+  "units": [
+    { "id": "ts-base", "title": "TypeScript base", "dayId": "d01", "badge": "TS", "file": "01-ts-base" },
+    { "id": "ts-async", "title": "TS avanzado y async", "dayId": "d02", "badge": "TS", "file": "02-ts-async" },
+    { "id": "react", "title": "React y Tailwind", "dayId": "d03", "badge": "JSX", "file": "03-react" },
+    { "id": "hooks", "title": "Hooks y fetch", "dayId": "d04", "badge": "JSX", "file": "04-hooks" },
+    { "id": "tests", "title": "TanStack Query y tests", "dayId": "d05", "badge": "TEST", "file": "05-tests" },
+    { "id": "http-sql", "title": "HTTP y PostgreSQL", "dayId": "d06", "badge": "SQL", "file": "06-http-sql" },
+    { "id": "scraping", "title": "Scraping con Cheerio", "dayId": "d07", "badge": "WEB", "file": "07-scraping" },
+    { "id": "playwright", "title": "Playwright y bloqueos", "dayId": "d08", "badge": "WEB", "file": "08-playwright" },
+    { "id": "test-db", "title": "Mocks, fixtures y Postgres", "dayId": "d09", "badge": "TEST", "file": "09-test-db" },
+    { "id": "rust-1", "title": "Rust I: ownership", "dayId": "d10", "badge": "RS", "file": "10-rust-1" },
+    { "id": "rust-2", "title": "Rust II: errores, traits y serde", "dayId": "d11", "badge": "RS", "file": "11-rust-2" },
+    { "id": "axum", "title": "Axum, Tokio y sqlx", "dayId": "d12", "badge": "API", "file": "12-axum" },
+    { "id": "ops", "title": "Docker, logs, PRs, IA y nube", "dayId": "d13", "badge": "OPS", "file": "13-ops" },
+    { "id": "entrevista", "title": "La entrevista", "dayId": "d14", "badge": "TÚ", "file": "14-entrevista" }
+  ]
+}

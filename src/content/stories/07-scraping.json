@@ -1,0 +1,86 @@
+[
+  {
+    "id": "sc-01-dom",
+    "title": "El árbol del HTML",
+    "scenes": [
+      { "k": "hook", "t": "Una página es un árbol", "big": "<article class=\"product_pod\">", "sub": "Y los datos que quieres son sus hojas.",
+        "say": "Para tu navegador, una página no es texto plano: es un árbol. Cada etiqueta es una rama con otras etiquetas dentro. Los datos que quieres extraer, como títulos y precios, son las hojas.",
+        "en": "To your browser, a page isn't plain text: it's a tree. Each tag is a branch with other tags inside. The data you want to extract, like titles and prices, are the leaves." },
+      { "k": "code", "t": "Un producto de books.toscrape.com", "lines": ["<article class=\"product_pod\">", "  <h3><a href=\"catalogue/a-light...html\" title=\"A Light in the Attic\">A Light...</a></h3>", "  <p class=\"price_color\">£51.77</p>", "</article>"], "sub": "Elemento, atributos y texto",
+        "say": "Cada elemento tiene un nombre, como article o p, atributos, como class y href, y texto. Fíjate: el título completo está en el atributo title, porque el texto visible viene recortado.",
+        "en": "Each element has a name, like article or p, attributes, like class and href, and text. Notice: the full title is in the title attribute, because the visible text is truncated." },
+      { "k": "table", "t": "Selectores CSS: la dirección de los datos", "cols": ["Selector", "Encuentra"], "rows": [["article", "por etiqueta"], [".price_color", "por clase"], ["#principal", "por id"], ["h3 a", "un a dentro de un h3"], ["a[title]", "un a con atributo title"]], "hl": [1],
+        "say": "Para decir qué hoja quieres, usas selectores CSS, los mismos del diseño web. Punto para una clase, almohadilla para un id, un espacio para decir dentro de, y corchetes para atributos.",
+        "en": "To say which leaf you want, you use CSS selectors, the same ones from web design. A dot for a class, a hash for an id, a space to mean inside of, and square brackets for attributes." },
+      { "k": "code", "t": "Pruébalos en el navegador", "lines": ["document.querySelectorAll('article.product_pod').length", "// 20"], "ok": true, "sub": "DevTools → Console",
+        "say": "Antes de escribir tu crawler, prueba los selectores en la consola del navegador con querySelectorAll. Si devuelve veinte productos, tu selector es correcto.",
+        "en": "Before writing your crawler, test the selectors in the browser console with querySelectorAll. If it returns twenty products, your selector is right." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["El HTML es un árbol de elementos", "Selectores: etiqueta, .clase, #id, espacio, [atributo]", "Pruébalos primero en la consola"],
+        "say": "Resumen: el HTML es un árbol de elementos, los selectores CSS son la dirección de los datos, y siempre los pruebas primero en la consola del navegador.",
+        "en": "To sum up: HTML is a tree of elements, CSS selectors are the address of the data, and you always test them first in the browser console." }
+    ]
+  },
+  {
+    "id": "sc-02-cheerio",
+    "title": "Cheerio: el árbol sin navegador",
+    "scenes": [
+      { "k": "hook", "t": "Abrir Chrome para leer texto es caro", "big": "1 navegador = ~200 MB de memoria", "sub": "Si el HTML ya trae los datos, no lo necesitas.",
+        "say": "Un navegador completo consume mucha memoria. Si la página ya trae los datos en el HTML, no necesitas abrir uno: basta con descargar el HTML y recorrer el árbol. Para eso está Cheerio.",
+        "en": "A full browser uses a lot of memory. If the page already includes the data in its HTML, you don't need to open one: you just download the HTML and walk the tree. That's what Cheerio is for." },
+      { "k": "code", "t": "Cargar y seleccionar", "lines": ["import * as cheerio from 'cheerio';", "const html = await (await fetch(url)).text();", "const $ = cheerio.load(html);", "const precio = $('.price_color').first().text();"], "ok": true, "sub": "$ funciona como en jQuery",
+        "say": "Descargas el HTML como texto, lo cargas con cheerio punto load, y obtienes una función, normalmente llamada dólar, que busca con selectores CSS. Con punto text lees el texto.",
+        "en": "You download the HTML as text, load it with cheerio dot load, and get a function, usually called dollar, that searches with CSS selectors. With dot text you read the text." },
+      { "k": "code", "t": "De elementos a objetos", "lines": ["const libros = $('article.product_pod').map((_, el) => ({", "  titulo: $(el).find('h3 a').attr('title'),", "  precio: $(el).find('.price_color').text(),", "})).get();"], "ok": true, "sub": "attr lee atributos · get devuelve un arreglo",
+        "say": "El patrón clásico: seleccionas cada producto, y con map conviertes cada elemento en un objeto. find busca dentro del producto, attr lee un atributo, y get te devuelve un arreglo normal.",
+        "en": "The classic pattern: you select each product, and with map you turn each element into an object. find searches inside the product, attr reads an attribute, and get gives you back a regular array." },
+      { "k": "vs", "t": "Lo que Cheerio no hace", "a": { "name": "Cheerio", "lines": ["Lee el HTML que llegó", "No ejecuta JavaScript"] }, "b": { "name": "Navegador", "lines": ["Ejecuta JavaScript", "Ve lo que se dibuja después"] },
+        "say": "Ojo: Cheerio no ejecuta JavaScript. Si la página dibuja los productos con JavaScript después de cargar, Cheerio solo verá un contenedor vacío. Para esos casos necesitarás Playwright.",
+        "en": "Careful: Cheerio doesn't run JavaScript. If the page draws the products with JavaScript after loading, Cheerio will only see an empty container. For those cases you'll need Playwright." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["cheerio.load(html) y busca con $", "text() lee texto, attr() lee atributos", "No ejecuta JavaScript"],
+        "say": "Resumen: cargas el HTML con cheerio punto load y buscas con dólar, text lee texto y attr lee atributos, y recuerda que Cheerio no ejecuta JavaScript.",
+        "en": "To sum up: you load the HTML with cheerio dot load and search with dollar, text reads text and attr reads attributes, and remember that Cheerio doesn't run JavaScript." }
+    ]
+  },
+  {
+    "id": "sc-03-paginacion",
+    "title": "Página siguiente",
+    "scenes": [
+      { "k": "hook", "t": "20 libros de 1,000", "big": "page-1.html … page-50.html", "sub": "Los datos están repartidos en 50 páginas.",
+        "say": "La primera página tiene veinte libros, pero el sitio tiene mil. Están repartidos en cincuenta páginas. Tu crawler tiene que seguir el enlace de página siguiente hasta el final.",
+        "en": "The first page has twenty books, but the site has a thousand. They're spread across fifty pages. Your crawler has to follow the next-page link until the end." },
+      { "k": "code", "t": "Seguir el enlace hasta que no haya más", "lines": ["let url: string | null = inicio;", "while (url) {", "  const $ = cheerio.load(await descargar(url));", "  guardar(extraer($));", "  const sig = $('li.next a').attr('href');", "  url = sig ? new URL(sig, url).href : null;", "}"], "ok": true, "sub": "Sin enlace siguiente, se detiene",
+        "say": "El bucle: descargas la página, extraes los libros, buscas el enlace de siguiente, y repites. Cuando ya no hay enlace, la variable queda en null y el bucle termina solo.",
+        "en": "The loop: download the page, extract the books, look for the next link, and repeat. When there's no link left, the variable becomes null and the loop ends on its own." },
+      { "k": "vs", "t": "URLs relativas", "a": { "name": "href", "lines": ["page-2.html", "No sirve sola"] }, "b": { "name": "new URL(href, base)", "lines": ["https://…/catalogue/page-2.html", "Lista para descargar"] },
+        "say": "Los enlaces suelen ser relativos, como page dos punto html. Con new URL, pasando la dirección actual como base, obtienes la dirección completa. No intentes pegar textos a mano: es fácil equivocarse.",
+        "en": "Links are often relative, like page dash two dot html. With new URL, passing the current address as the base, you get the full address. Don't try gluing strings by hand: it's easy to get wrong." },
+      { "k": "steps", "t": "Ser buena visita", "steps": ["Espera entre páginas (por ejemplo 1 s)", "Pide una página a la vez", "Identifícate con un User-Agent claro", "Respeta robots.txt y los términos del sitio"],
+        "say": "Y sé una buena visita: espera un poco entre páginas, no pidas muchas a la vez, identifícate con un User-Agent claro, y respeta el archivo robots punto txt y los términos del sitio.",
+        "en": "And be a good guest: wait a little between pages, don't request many at once, identify yourself with a clear User-Agent, and respect the robots dot txt file and the site's terms." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Sigue «siguiente» hasta que no exista", "new URL(href, base) para URLs completas", "Ve despacio y respeta el sitio"],
+        "say": "Resumen: sigue el enlace siguiente hasta que no exista, usa new URL para obtener direcciones completas, y ve despacio respetando el sitio.",
+        "en": "To sum up: follow the next link until it no longer exists, use new URL to get full addresses, and go slowly while respecting the site." }
+    ]
+  },
+  {
+    "id": "sc-04-zod",
+    "title": "Revisar lo que extrajiste",
+    "scenes": [
+      { "k": "hook", "t": "El sitio cambió su HTML", "big": "{ titulo: undefined, precio: '' }", "sub": "Y tu base de datos se llenó de basura.",
+        "say": "Un día el sitio cambia su HTML. Tus selectores ya no encuentran nada, pero tu crawler sigue felizmente guardando títulos vacíos y precios en blanco. Necesitas una aduana a la salida.",
+        "en": "One day the site changes its HTML. Your selectors no longer find anything, but your crawler happily keeps saving empty titles and blank prices. You need a checkpoint on the way out." },
+      { "k": "code", "t": "Un esquema con zod", "lines": ["import { z } from 'zod';", "const Producto = z.object({", "  titulo: z.string().min(1),", "  precio: z.number().positive(),", "  url: z.string().url(),", "});", "type Producto = z.infer<typeof Producto>;"], "ok": true, "sub": "Un esquema que también es un tipo",
+        "say": "zod te deja describir cómo debe ser un producto válido: un título no vacío, un precio positivo, una url real. Y de ese mismo esquema sacas el tipo de TypeScript con z punto infer.",
+        "en": "zod lets you describe what a valid product looks like: a non-empty title, a positive price, a real url. And from that same schema you get the TypeScript type with z dot infer." },
+      { "k": "vs", "t": "TypeScript contra zod", "a": { "name": "TypeScript", "lines": ["Revisa tu código", "Antes de ejecutar"] }, "b": { "name": "zod", "lines": ["Revisa datos de afuera", "Mientras se ejecuta"] },
+        "say": "La diferencia importa: TypeScript revisa tu código antes de ejecutar, pero los datos que llegan de internet no tienen tipos. zod los revisa mientras el programa corre.",
+        "en": "The difference matters: TypeScript checks your code before it runs, but data coming from the internet has no types. zod checks it while the program is running." },
+      { "k": "code", "t": "safeParse no lanza errores", "lines": ["const r = Producto.safeParse(crudo);", "if (r.success) guardar(r.data);", "else log.warn('producto inválido', r.error.issues);"], "ok": true, "sub": "Separa los válidos y avisa de los demás",
+        "say": "safeParse no lanza errores: te dice si el dato es válido y, si no, qué falló. Guardas los válidos y registras los inválidos. Si de pronto todos fallan, sabes que el sitio cambió.",
+        "en": "safeParse doesn't throw errors: it tells you whether the data is valid and, if not, what failed. You save the valid ones and log the invalid ones. If suddenly they all fail, you know the site changed." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["zod valida datos mientras se ejecuta", "z.infer saca el tipo del esquema", "safeParse separa válidos de inválidos"],
+        "say": "Resumen: zod valida datos de afuera mientras el programa corre, z punto infer saca el tipo del esquema, y safeParse separa los datos válidos de los inválidos.",
+        "en": "To sum up: zod validates outside data while the program runs, z dot infer gets the type from the schema, and safeParse separates valid data from invalid data." }
+    ]
+  }
+]

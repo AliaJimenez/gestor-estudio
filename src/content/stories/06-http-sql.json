@@ -1,0 +1,131 @@
+[
+  {
+    "id": "hs-01-http",
+    "title": "Una conversación con el servidor",
+    "scenes": [
+      { "k": "hook", "t": "¿Qué pasa al abrir una página?", "big": "https://books.toscrape.com", "sub": "En menos de un segundo hay toda una conversación.",
+        "say": "Escribes una dirección y, en menos de un segundo, aparece la página. En ese tiempo tu navegador tuvo una conversación completa con un servidor. Esa conversación se llama HTTP.",
+        "en": "You type an address and, in less than a second, the page appears. In that time your browser had a whole conversation with a server. That conversation is called HTTP." },
+      { "k": "chat", "t": "Petición y respuesta", "msgs": [["Navegador", "GET /catalogue/page-2.html"], ["Servidor", "200 OK · aquí tienes el HTML"], ["Navegador", "GET /media/libro.jpg"], ["Servidor", "200 OK · aquí va la imagen"]],
+        "say": "Siempre es igual: el cliente hace una petición, con un método y una ruta, y el servidor responde con un código de estado y un cuerpo, que puede ser HTML, JSON o una imagen.",
+        "en": "It's always the same: the client makes a request, with a method and a path, and the server answers with a status code and a body, which can be HTML, JSON or an image." },
+      { "k": "table", "t": "Los métodos", "cols": ["Método", "Para qué"], "rows": [["GET", "leer, sin cambiar nada"], ["POST", "crear algo nuevo"], ["PUT / PATCH", "reemplazar o modificar"], ["DELETE", "borrar"]], "hl": [0],
+        "say": "El método dice qué quieres hacer. GET lee sin cambiar nada, que es casi todo lo que hace un crawler. POST crea, PUT o PATCH modifican, y DELETE borra.",
+        "en": "The method says what you want to do. GET reads without changing anything, which is almost everything a crawler does. POST creates, PUT or PATCH modify, and DELETE removes." },
+      { "k": "table", "t": "Los códigos de estado", "cols": ["Código", "Significa"], "rows": [["2xx", "todo bien (200 OK, 201 Created)"], ["3xx", "ve a otro lado (301, 302)"], ["4xx", "error tuyo (400, 401, 403, 404, 429)"], ["5xx", "error del servidor (500, 503)"]], "hl": [2],
+        "say": "El código de estado resume la respuesta. Los doscientos son éxito, los trescientos redirigen, los cuatrocientos son errores del cliente, como cuatrocientos cuatro, no encontrado, o cuatrocientos veintinueve, demasiadas peticiones. Los quinientos son errores del servidor.",
+        "en": "The status code sums up the response. Two hundreds are success, three hundreds redirect, four hundreds are client errors, like four oh four, not found, or four twenty-nine, too many requests. Five hundreds are server errors." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["HTTP: petición y respuesta", "El método dice qué quieres hacer", "El código de estado resume el resultado"],
+        "say": "Resumen: HTTP es petición y respuesta, el método dice qué quieres hacer, y el código de estado resume cómo salió.",
+        "en": "To sum up: HTTP is request and response, the method says what you want to do, and the status code sums up how it went." }
+    ]
+  },
+  {
+    "id": "hs-02-cabeceras",
+    "title": "Las etiquetas del sobre",
+    "scenes": [
+      { "k": "hook", "t": "La misma URL, respuestas distintas", "big": "GET /productos", "result": "HTML · JSON · 403", "sub": "Depende de lo que diga el sobre.",
+        "say": "Pides la misma dirección y a veces recibes HTML, a veces JSON, y a veces un error cuatrocientos tres. La diferencia está en las cabeceras: las etiquetas del sobre.",
+        "en": "You request the same address and sometimes you get HTML, sometimes JSON, and sometimes a four oh three error. The difference is in the headers: the labels on the envelope." },
+      { "k": "table", "t": "Cabeceras de la petición", "cols": ["Cabecera", "Dice"], "rows": [["User-Agent", "quién pide (navegador, bot)"], ["Accept", "qué formato prefieres"], ["Cookie", "tu sesión"], ["Accept-Language", "tu idioma"]], "hl": [0],
+        "say": "En la petición, User-Agent dice quién pide, Accept qué formato prefieres, Cookie lleva tu sesión, y Accept-Language tu idioma. Muchos sitios bloquean peticiones sin un User-Agent creíble.",
+        "en": "In the request, User-Agent says who's asking, Accept which format you prefer, Cookie carries your session, and Accept-Language your language. Many sites block requests without a believable User-Agent." },
+      { "k": "table", "t": "Cabeceras de la respuesta", "cols": ["Cabecera", "Dice"], "rows": [["Content-Type", "qué viene: text/html, application/json"], ["Set-Cookie", "guarda esta cookie"], ["Cache-Control", "cuánto tiempo guardarla"], ["Retry-After", "espera antes de reintentar"]], "hl": [3],
+        "say": "En la respuesta, Content-Type dice qué viene, Set-Cookie te pide guardar una cookie, Cache-Control cuánto tiempo conservarla, y Retry-After, junto a un cuatrocientos veintinueve, cuánto esperar antes de volver a intentar.",
+        "en": "In the response, Content-Type says what's coming, Set-Cookie asks you to store a cookie, Cache-Control how long to keep it, and Retry-After, along with a four twenty-nine, how long to wait before trying again." },
+      { "k": "code", "t": "Verlas tú misma", "lines": ["curl -I https://books.toscrape.com", "// o: DevTools → Network → una petición → Headers"], "sub": "Hoy anotarás las de una página real",
+        "say": "Para verlas, usa curl con la opción mayúscula i, o abre las herramientas del navegador, pestaña Network, y toca cualquier petición. Ese es tu repaso de hoy: anotar qué cabeceras envía una página real.",
+        "en": "To see them, use curl with the capital i option, or open the browser's developer tools, Network tab, and click any request. That's today's review: write down which headers a real page sends." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Las cabeceras son las etiquetas del sobre", "User-Agent, Accept, Cookie al pedir", "Content-Type y Retry-After al responder"],
+        "say": "Resumen: las cabeceras son las etiquetas del sobre; al pedir importan User-Agent, Accept y Cookie; y al responder, Content-Type y Retry-After.",
+        "en": "To sum up: headers are the labels on the envelope; when asking, User-Agent, Accept and Cookie matter; and when answering, Content-Type and Retry-After." }
+    ]
+  },
+  {
+    "id": "hs-03-select",
+    "title": "Preguntarle a la tabla",
+    "scenes": [
+      { "k": "hook", "t": "50,000 productos en una tabla", "big": "SELECT ... FROM productos", "sub": "¿Cómo encuentras los 5 que te importan?",
+        "say": "Tu crawler guardó cincuenta mil productos en PostgreSQL. ¿Cómo encuentras los cinco libros más baratos de una categoría? Se lo preguntas a la base de datos en SQL.",
+        "en": "Your crawler saved fifty thousand products in PostgreSQL. How do you find the five cheapest books in a category? You ask the database in SQL." },
+      { "k": "table", "t": "Una tabla es una hoja de cálculo estricta", "cols": ["titulo", "precio", "categoria"], "rows": [["A Light in the Attic", "51.77", "Poetry"], ["Tipping the Velvet", "53.74", "Historical Fiction"], ["Soumission", "50.10", "Fiction"], ["Sharp Objects", "47.82", "Mystery"]],
+        "say": "Una tabla es como una hoja de cálculo estricta: cada columna tiene un nombre y un tipo, y cada fila es un registro. No puedes meter texto en una columna de números.",
+        "en": "A table is like a strict spreadsheet: each column has a name and a type, and each row is a record. You can't put text in a numeric column." },
+      { "k": "code", "t": "SELECT y WHERE", "lines": ["SELECT titulo, precio", "FROM productos", "WHERE precio < 50;"], "ok": true, "sub": "Elige columnas · filtra filas",
+        "say": "SELECT elige las columnas que quieres ver, FROM dice de qué tabla, y WHERE filtra las filas que cumplen una condición. Aquí, los productos que cuestan menos de cincuenta.",
+        "en": "SELECT picks the columns you want to see, FROM says which table, and WHERE filters the rows that meet a condition. Here, the products that cost less than fifty." },
+      { "k": "table", "t": "El resultado", "cols": ["titulo", "precio"], "rows": [["Sharp Objects", "47.82"]], "hl": [0],
+        "say": "El resultado también es una tabla, solo con las columnas y filas que pediste. Esa es la idea de SQL: describes qué quieres, no cómo buscarlo.",
+        "en": "The result is also a table, with only the columns and rows you asked for. That's the idea behind SQL: you describe what you want, not how to look for it." },
+      { "k": "code", "t": "Ordenar y limitar", "lines": ["SELECT titulo, precio FROM productos", "ORDER BY precio ASC", "LIMIT 5;"], "ok": true, "sub": "Los 5 más baratos",
+        "say": "ORDER BY ordena, ascendente o descendente, y LIMIT corta el resultado. Juntos responden preguntas como: los cinco productos más baratos.",
+        "en": "ORDER BY sorts, ascending or descending, and LIMIT cuts the result short. Together they answer questions like: the five cheapest products." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["SELECT elige columnas, FROM la tabla", "WHERE filtra filas", "ORDER BY ordena, LIMIT corta"],
+        "say": "Resumen: SELECT elige columnas y FROM la tabla, WHERE filtra filas, y ORDER BY y LIMIT ordenan y cortan el resultado.",
+        "en": "To sum up: SELECT picks columns and FROM the table, WHERE filters rows, and ORDER BY and LIMIT sort and trim the result." }
+    ]
+  },
+  {
+    "id": "hs-04-joins",
+    "title": "Unir tablas",
+    "scenes": [
+      { "k": "hook", "t": "El nombre de la categoría está en otra tabla", "big": "productos.categoria_id = 3", "result": "¿3 es qué?", "sub": "Los datos se guardan una vez y se enlazan.",
+        "say": "En tu tabla de productos, la categoría aparece como un número: tres. El nombre está en otra tabla. Las bases de datos guardan cada dato una sola vez y lo enlazan con un identificador.",
+        "en": "In your products table, the category appears as a number: three. The name is in another table. Databases store each piece of data once and link it with an identifier." },
+      { "k": "code", "t": "INNER JOIN: solo lo que coincide", "lines": ["SELECT p.titulo, c.nombre", "FROM productos p", "JOIN categorias c ON c.id = p.categoria_id;"], "ok": true, "sub": "ON dice cómo se enlazan",
+        "say": "JOIN une dos tablas usando la condición que escribes después de ON. El JOIN normal, o INNER JOIN, devuelve solo las filas que tienen pareja en las dos tablas.",
+        "en": "JOIN combines two tables using the condition you write after ON. The regular JOIN, or INNER JOIN, returns only the rows that have a match in both tables." },
+      { "k": "vs", "t": "INNER contra LEFT", "a": { "name": "INNER JOIN", "lines": ["Solo filas con pareja", "Un producto sin categoría desaparece"] }, "b": { "name": "LEFT JOIN", "lines": ["Todas las filas de la izquierda", "Sin pareja: columnas en NULL"] },
+        "say": "La diferencia clave: con INNER JOIN, un producto sin categoría desaparece del resultado. Con LEFT JOIN, conservas todos los productos, y donde no hay categoría ves NULL.",
+        "en": "The key difference: with INNER JOIN, a product without a category disappears from the result. With LEFT JOIN, you keep every product, and where there's no category you see NULL." },
+      { "k": "table", "t": "LEFT JOIN en acción", "cols": ["titulo", "categoria"], "rows": [["A Light in the Attic", "Poetry"], ["Sharp Objects", "Mystery"], ["Libro sin clasificar", "NULL"]], "hl": [2],
+        "say": "Fíjate en la última fila: el libro sin clasificar aparece, con NULL en la categoría. Esto es útil para encontrar datos incompletos, por ejemplo productos que tu crawler no logró categorizar.",
+        "en": "Look at the last row: the unclassified book shows up, with NULL in the category. This is handy for finding incomplete data, like products your crawler couldn't categorize." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["JOIN une tablas con ON", "INNER: solo filas con pareja", "LEFT: todas las de la izquierda, NULL si falta"],
+        "say": "Resumen: JOIN une tablas con la condición de ON, INNER devuelve solo filas con pareja, y LEFT conserva todas las de la izquierda, con NULL donde falta.",
+        "en": "To sum up: JOIN combines tables with the ON condition, INNER returns only rows with a match, and LEFT keeps every row on the left, with NULL where something's missing." }
+    ]
+  },
+  {
+    "id": "hs-05-agregados",
+    "title": "Resumir montones de filas",
+    "scenes": [
+      { "k": "hook", "t": "¿Cuántos libros hay por categoría?", "big": "1,000 filas", "result": "50 respuestas", "sub": "No quieres leerlas: quieres el resumen.",
+        "say": "Tienes mil libros y te preguntan cuántos hay en cada categoría y cuál es su precio promedio. No vas a contarlos a mano: le pides un resumen a la base de datos.",
+        "en": "You have a thousand books and someone asks how many there are in each category and their average price. You're not going to count them by hand: you ask the database for a summary." },
+      { "k": "table", "t": "Funciones de agregado", "cols": ["Función", "Calcula"], "rows": [["COUNT(*)", "cuántas filas"], ["AVG(precio)", "el promedio"], ["MIN / MAX", "el menor y el mayor"], ["SUM(precio)", "la suma"]],
+        "say": "Las funciones de agregado convierten muchas filas en un solo número: COUNT cuenta, AVG promedia, MIN y MAX buscan el extremo, y SUM suma.",
+        "en": "Aggregate functions turn many rows into a single number: COUNT counts, AVG averages, MIN and MAX find the extremes, and SUM adds up." },
+      { "k": "code", "t": "GROUP BY: un resumen por grupo", "lines": ["SELECT categoria, COUNT(*) AS libros, AVG(precio) AS promedio", "FROM productos", "GROUP BY categoria;"], "ok": true, "sub": "Una fila por categoría",
+        "say": "GROUP BY separa las filas en montones, uno por categoría, y calcula el agregado en cada montón. El resultado tiene una fila por categoría.",
+        "en": "GROUP BY splits the rows into piles, one per category, and calculates the aggregate for each pile. The result has one row per category." },
+      { "k": "vs", "t": "WHERE contra HAVING", "a": { "name": "WHERE", "lines": ["Filtra filas", "Antes de agrupar"] }, "b": { "name": "HAVING", "lines": ["Filtra grupos", "Después de agrupar"] },
+        "say": "Para filtrar hay dos momentos: WHERE filtra filas antes de agrupar, y HAVING filtra grupos después. Por ejemplo, HAVING COUNT mayor que veinte deja solo las categorías grandes.",
+        "en": "There are two moments to filter: WHERE filters rows before grouping, and HAVING filters groups afterwards. For example, HAVING COUNT greater than twenty keeps only the big categories." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["COUNT, AVG, MIN, MAX, SUM", "GROUP BY: una fila por grupo", "WHERE antes, HAVING después de agrupar"],
+        "say": "Resumen: COUNT, AVG, MIN, MAX y SUM resumen filas, GROUP BY da una fila por grupo, y WHERE filtra antes mientras HAVING filtra después de agrupar.",
+        "en": "To sum up: COUNT, AVG, MIN, MAX and SUM summarize rows, GROUP BY gives one row per group, and WHERE filters before while HAVING filters after grouping." }
+    ]
+  },
+  {
+    "id": "hs-06-restricciones",
+    "title": "Las reglas de la tabla",
+    "scenes": [
+      { "k": "hook", "t": "El mismo libro, tres veces", "big": "3 × 'A Light in the Attic'", "sub": "El crawler pasó tres días seguidos.",
+        "say": "Tu crawler corre tres días seguidos y guarda el mismo libro tres veces. Ahora tus promedios están mal. La tabla necesita reglas que impidan datos duplicados.",
+        "en": "Your crawler runs three days in a row and saves the same book three times. Now your averages are wrong. The table needs rules that prevent duplicate data." },
+      { "k": "code", "t": "schema.sql", "lines": ["CREATE TABLE productos (", "  id SERIAL PRIMARY KEY,", "  url TEXT NOT NULL UNIQUE,", "  titulo TEXT NOT NULL,", "  precio NUMERIC(10, 2)", ");"], "ok": true, "sub": "Las reglas viven en la tabla",
+        "say": "Las restricciones son reglas que la base de datos hace cumplir siempre. PRIMARY KEY da un identificador único a cada fila, NOT NULL obliga a que el campo exista, y UNIQUE impide repetir un valor.",
+        "en": "Constraints are rules the database always enforces. PRIMARY KEY gives each row a unique identifier, NOT NULL requires the field to be present, and UNIQUE prevents a value from repeating." },
+      { "k": "boxes", "t": "UNIQUE(url) en acción", "boxes": [["url única", "/libro-1"], ["url única", "/libro-1"]], "stamp": "no",
+        "say": "Con UNIQUE en la url, si intentas guardar el mismo libro otra vez, PostgreSQL rechaza la inserción. La regla vive en la base de datos, así que se cumple aunque haya un error en tu código.",
+        "en": "With UNIQUE on the url, if you try to save the same book again, PostgreSQL rejects the insert. The rule lives in the database, so it holds even if your code has a bug." },
+      { "k": "vs", "t": "¿Por qué no solo en el código?", "a": { "name": "Solo en el código", "lines": ["Dos procesos a la vez", "Ambos creen que no existe"] }, "b": { "name": "En la base de datos", "lines": ["Una sola fuente de verdad", "Siempre se cumple"] },
+        "say": "Podrías revisar en el código si el libro ya existe, pero si dos procesos guardan a la vez, ambos creen que no existe. La restricción en la base de datos no tiene ese problema.",
+        "en": "You could check in code whether the book already exists, but if two processes save at the same time, both think it doesn't. A constraint in the database doesn't have that problem." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["PRIMARY KEY identifica cada fila", "NOT NULL y UNIQUE protegen los datos", "Las reglas en la base siempre se cumplen"],
+        "say": "Resumen: PRIMARY KEY identifica cada fila, NOT NULL y UNIQUE protegen los datos, y las reglas en la base de datos se cumplen siempre, incluso con errores en el código.",
+        "en": "To sum up: PRIMARY KEY identifies each row, NOT NULL and UNIQUE protect the data, and rules in the database always hold, even when the code has bugs." }
+    ]
+  }
+]

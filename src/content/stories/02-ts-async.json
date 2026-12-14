@@ -1,0 +1,89 @@
+[
+  {
+    "id": "ts-05-narrowing",
+    "title": "El detective de tipos",
+    "scenes": [
+      { "k": "hook", "t": "Te llega algo desconocido", "big": "const dato: unknown = await res.json();", "sub": "¿Es un objeto? ¿Un arreglo? ¿Un error?",
+        "say": "Una API te responde y no sabes qué trae: puede ser un producto, una lista o un mensaje de error. Para TypeScript es unknown, y no te deja usarlo todavía.",
+        "en": "An API answers and you don't know what it contains: it could be a product, a list or an error message. To TypeScript it's unknown, and it won't let you use it yet." },
+      { "k": "steps", "t": "Narrowing: ir descartando", "steps": ["typeof x === 'string'", "Array.isArray(x)", "'precio' in x", "x instanceof Error"],
+        "say": "Narrowing significa estrechar: haces preguntas y en cada respuesta TypeScript descarta posibilidades. typeof para tipos simples, Array punto isArray para listas, in para buscar un campo, instanceof para clases.",
+        "en": "Narrowing means shrinking: you ask questions and with each answer TypeScript rules out possibilities. typeof for simple types, Array dot isArray for lists, in to look for a field, instanceof for classes." },
+      { "k": "code", "t": "Dentro del if, ya lo sabe", "lines": ["if (typeof dato === 'string') {", "  dato.toUpperCase(); // bien: es string", "}", "dato.toUpperCase(); // error: aquí no"], "sub": "El tipo cambia según la rama",
+        "say": "Dentro del if, TypeScript sabe que dato es un string y te deja usar sus métodos. Fuera del if, sigue siendo desconocido. El tipo depende de dónde estés en el código.",
+        "en": "Inside the if, TypeScript knows dato is a string and lets you use its methods. Outside the if, it's still unknown. The type depends on where you are in the code." },
+      { "k": "code", "t": "Uniones discriminadas", "lines": ["type Resultado =", "  | { ok: true; datos: Producto[] }", "  | { ok: false; error: string };", "if (r.ok) r.datos; else r.error;"], "ok": true, "sub": "Un campo común decide la forma",
+        "say": "El truco favorito: un campo común, como ok, decide la forma del objeto. Si ok es verdadero hay datos; si es falso hay un error. Preguntas por ok y TypeScript sabe el resto.",
+        "en": "The favorite trick: a shared field, like ok, decides the object's shape. If ok is true there's data; if it's false there's an error. You check ok and TypeScript figures out the rest." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Narrowing es preguntar para descartar tipos", "typeof, in, instanceof, Array.isArray", "Un campo discriminante decide la forma"],
+        "say": "Resumen: hacer narrowing es preguntar para descartar tipos, tus herramientas son typeof, in, instanceof y Array punto isArray, y un campo discriminante decide la forma del objeto.",
+        "en": "To sum up: narrowing means asking questions to rule out types, your tools are typeof, in, instanceof and Array dot isArray, and a discriminant field decides the object's shape." }
+    ]
+  },
+  {
+    "id": "ts-06-genericos",
+    "title": "Cajas con hueco",
+    "scenes": [
+      { "k": "hook", "t": "La misma función, mil tipos", "big": "primero([1, 2, 3])  primero(['a', 'b'])", "sub": "¿Qué tipo devuelve?",
+        "say": "Quieres una función que devuelva el primer elemento de cualquier lista: de números, de textos, de productos. ¿Qué tipo le pones al resultado?",
+        "en": "You want a function that returns the first item of any list: of numbers, of strings, of products. What type do you give the result?" },
+      { "k": "vs", "t": "any pierde la información", "a": { "name": "any", "lines": ["Acepta todo", "Pero devuelve any: pierdes el tipo"] }, "b": { "name": "<T>", "lines": ["Acepta todo", "Y recuerda qué tipo entró"] },
+        "say": "Con any funciona, pero pierdes la información: lo que sale ya no tiene tipo. Un genérico es una caja con un hueco que se rellena con el tipo que entra, y lo recuerda a la salida.",
+        "en": "With any it works, but you lose information: what comes out no longer has a type. A generic is a box with a slot that gets filled with the incoming type, and it remembers it on the way out." },
+      { "k": "code", "t": "T es una variable de tipo", "lines": ["function primero<T>(lista: T[]): T {", "  return lista[0];", "}", "const n = primero([1, 2, 3]); // n: number"], "ok": true,
+        "say": "La T entre ángulos es una variable, pero de tipo. Cuando llamas a primero con números, T vale number y el resultado es number. Con textos, T vale string.",
+        "en": "The T in angle brackets is a variable, but for types. When you call first with numbers, T becomes number and the result is a number. With strings, T becomes string." },
+      { "k": "code", "t": "Ya los usas sin saberlo", "lines": ["const precios: Array<number> = [];", "const p: Promise<Producto> = buscar();", "useState<string>('')"], "sub": "Array, Promise y useState son genéricos",
+        "say": "Ya usas genéricos todo el tiempo: Array de number, Promise de Producto, o useState de string en React. El tipo entre ángulos rellena el hueco.",
+        "en": "You already use generics all the time: Array of number, Promise of Product, or useState of string in React. The type in angle brackets fills the slot." },
+      { "k": "code", "t": "Tu fetchJson<T>", "lines": ["async function fetchJson<T>(url: string): Promise<T> {", "  const res = await fetch(url);", "  return (await res.json()) as T;", "}", "const libros = await fetchJson<Libro[]>('/api/libros');"], "sub": "Quien llama decide el tipo",
+        "say": "Esto es lo que vas a construir hoy: fetchJson de T. Quien la llama decide el tipo esperado, como una lista de libros, y el resto del código ya trabaja con libros tipados. Ojo: el as T es una promesa tuya, no una verificación; validar de verdad lo verás con zod.",
+        "en": "This is what you'll build today: fetchJson of T. The caller decides the expected type, like a list of books, and the rest of the code works with typed books. Careful: as T is your promise, not a check; real validation comes later with zod." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Un genérico es un hueco para un tipo", "T se rellena al llamar la función", "as T no valida: es una promesa tuya"],
+        "say": "Resumen: un genérico es un hueco para un tipo, ese hueco se rellena cuando llamas a la función, y as T no valida nada: es una promesa que tú haces.",
+        "en": "To sum up: a generic is a slot for a type, the slot gets filled when you call the function, and as T doesn't validate anything: it's a promise you make." }
+    ]
+  },
+  {
+    "id": "ts-07-promesas",
+    "title": "El restaurante de las promesas",
+    "scenes": [
+      { "k": "hook", "t": "Pedir datos tarda", "big": "fetch('https://books.toscrape.com')", "result": "800 ms esperando", "sub": "¿Y tu programa se queda congelado esperando?",
+        "say": "Pedir una página web tarda, a veces casi un segundo. Si tu programa se congelara esperando, no podría hacer nada más. JavaScript resuelve esto con promesas.",
+        "en": "Requesting a web page takes time, sometimes almost a second. If your program froze while waiting, it couldn't do anything else. JavaScript solves this with promises." },
+      { "k": "chat", "t": "Una promesa es un ticket", "msgs": [["Tú", "Quiero la página de libros"], ["JavaScript", "Toma este ticket: es una Promise"], ["Tú", "Mientras tanto, sigo trabajando"], ["JavaScript", "¡Listo! Tu ticket se cumplió"]],
+        "say": "Una promesa es como el ticket de un restaurante de comida rápida. Pides, te dan el ticket y sigues con lo tuyo. Cuando la comida está lista, el ticket se cumple. O falla, si se acabó.",
+        "en": "A promise is like a ticket at a fast-food restaurant. You order, you get the ticket, and you carry on with your stuff. When the food is ready, the ticket is fulfilled. Or it fails, if they ran out." },
+      { "k": "code", "t": "await: esperar el ticket", "lines": ["async function titulo(url: string) {", "  const res = await fetch(url);", "  const html = await res.text();", "  return html.length;", "}"], "ok": true, "sub": "await solo funciona dentro de async",
+        "say": "await significa: espera a que se cumpla este ticket y dame el resultado. Solo puedes usarlo dentro de una función marcada como async, y esa función también devuelve una promesa.",
+        "en": "await means: wait for this ticket to be fulfilled and give me the result. You can only use it inside a function marked async, and that function also returns a promise." },
+      { "k": "vs", "t": "Uno por uno o todos a la vez", "a": { "name": "await en un for", "lines": ["Pide una página", "Espera, y pide la siguiente"] }, "b": { "name": "Promise.all", "lines": ["Pide varias a la vez", "Espera a que lleguen todas"] },
+        "say": "Si pides diez páginas con await dentro de un for, van una por una. Con Promise punto all las pides a la vez y esperas todas juntas. Para scraping, a veces conviene ir despacio para no saturar el sitio.",
+        "en": "If you request ten pages with await inside a for loop, they go one by one. With Promise dot all you request them at once and wait for all of them together. For scraping, sometimes going slowly is better so you don't overload the site." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Una Promise es un ticket de algo que llegará", "await espera el resultado dentro de async", "Promise.all espera varias a la vez"],
+        "say": "Resumen: una promesa es un ticket de algo que llegará, await espera el resultado dentro de una función async, y Promise punto all espera varias a la vez.",
+        "en": "To sum up: a promise is a ticket for something that will arrive, await waits for the result inside an async function, and Promise dot all waits for several at once." }
+    ]
+  },
+  {
+    "id": "ts-08-errores",
+    "title": "Cuando algo sale mal",
+    "scenes": [
+      { "k": "hook", "t": "fetch no falla con un 404", "big": "await fetch('/no-existe')", "result": "res.ok === false", "sub": "La promesa se cumple igual.",
+        "say": "Sorpresa: si pides una página que no existe, fetch no lanza un error. La promesa se cumple con un estado 404. Si no revisas, tu código sigue como si todo estuviera bien.",
+        "en": "Surprise: if you request a page that doesn't exist, fetch doesn't throw an error. The promise is fulfilled with a 404 status. If you don't check, your code keeps going as if everything were fine." },
+      { "k": "code", "t": "Revisa res.ok", "lines": ["const res = await fetch(url);", "if (!res.ok) {", "  throw new Error('HTTP ' + res.status);", "}"], "ok": true, "sub": "fetch solo falla si no hay red",
+        "say": "La regla: después de fetch, revisa res punto ok. Es verdadero para respuestas entre doscientos y doscientos noventa y nueve. Si no, lanza tu propio error con el código de estado.",
+        "en": "The rule: after fetch, check res dot ok. It's true for responses between two hundred and two hundred ninety-nine. If not, throw your own error with the status code." },
+      { "k": "code", "t": "En el catch, el error es unknown", "lines": ["try {", "  await fetchJson(url);", "} catch (e) {", "  const msg = e instanceof Error ? e.message : String(e);", "}"], "sub": "Cualquier cosa puede lanzarse",
+        "say": "En JavaScript se puede lanzar cualquier cosa, no solo errores. Por eso, en el catch, TypeScript trata el error como unknown. Pregunta con instanceof Error antes de leer su mensaje.",
+        "en": "In JavaScript you can throw anything, not just errors. That's why, in the catch block, TypeScript treats the error as unknown. Check with instanceof Error before reading its message." },
+      { "k": "code", "t": "Errores tipados sin excepciones", "lines": ["type Res<T> =", "  | { ok: true; data: T }", "  | { ok: false; error: 'red' | 'http' | 'json' };"], "ok": true, "sub": "El error es parte del tipo",
+        "say": "Otra opción es devolver el error en vez de lanzarlo: un objeto con ok verdadero y datos, u ok falso y el tipo de error. Así quien llama está obligado a manejar los dos casos. Es la idea del Result de Rust.",
+        "en": "Another option is to return the error instead of throwing it: an object with ok true and data, or ok false and the kind of error. That way the caller is forced to handle both cases. It's the idea behind Rust's Result." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["fetch no falla con 404: revisa res.ok", "En catch, el error es unknown", "Devolver el error lo vuelve parte del tipo"],
+        "say": "Resumen: fetch no falla con un cuatrocientos cuatro, así que revisa res punto ok; en el catch el error es unknown; y devolver el error en vez de lanzarlo lo vuelve parte del tipo.",
+        "en": "To sum up: fetch doesn't fail on a four hundred four, so check res dot ok; in the catch block the error is unknown; and returning the error instead of throwing it makes it part of the type." }
+    ]
+  }
+]

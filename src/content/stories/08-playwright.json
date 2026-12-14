@@ -1,0 +1,101 @@
+[
+  {
+    "id": "pw-01-navegador",
+    "title": "Cuando hace falta un navegador",
+    "scenes": [
+      { "k": "hook", "t": "El HTML llegó vacío", "big": "<div id=\"app\"></div>", "sub": "Los productos los dibuja JavaScript después.",
+        "say": "Descargas una tienda y el HTML solo trae un div vacío. Los productos aparecen después, cuando el JavaScript de la página pide los datos y los dibuja. Cheerio nunca los verá.",
+        "en": "You download a store and the HTML only contains an empty div. The products show up later, when the page's JavaScript fetches the data and draws it. Cheerio will never see them." },
+      { "k": "flow", "t": "Lo que hace un navegador", "nodes": ["Descarga HTML", "Ejecuta JavaScript", "Pide datos", "Dibuja la página"],
+        "say": "Un navegador hace mucho más que descargar: ejecuta el JavaScript, que pide más datos, y dibuja el resultado. Playwright controla un navegador real desde tu código, para ver lo mismo que una persona.",
+        "en": "A browser does much more than download: it runs the JavaScript, which requests more data, and draws the result. Playwright controls a real browser from your code, so you see the same thing a person would." },
+      { "k": "code", "t": "Playwright en 4 líneas", "lines": ["const browser = await chromium.launch();", "const page = await browser.newPage();", "await page.goto(url);", "const titulos = await page.locator('h3 a').allTextContents();"], "ok": true, "sub": "locator busca como un selector CSS",
+        "say": "Lanzas Chromium, abres una pestaña, vas a la dirección y buscas con locator, que acepta selectores CSS. Ahora sí ves los productos que dibujó JavaScript.",
+        "en": "You launch Chromium, open a tab, go to the address and search with locator, which accepts CSS selectors. Now you do see the products JavaScript drew." },
+      { "k": "vs", "t": "Cheerio o Playwright", "a": { "name": "Cheerio", "lines": ["Rápido y ligero", "Si el HTML ya trae los datos"] }, "b": { "name": "Playwright", "lines": ["Lento y pesado", "Si JavaScript dibuja los datos"] },
+        "say": "La decisión: si el HTML ya trae los datos, usa Cheerio, que es cien veces más ligero. Usa Playwright solo cuando JavaScript dibuja el contenido, o cuando tienes que hacer clic o iniciar sesión.",
+        "en": "The decision: if the HTML already contains the data, use Cheerio, which is a hundred times lighter. Use Playwright only when JavaScript draws the content, or when you need to click or log in." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Cheerio no ve lo que dibuja JavaScript", "Playwright controla un navegador real", "Usa el navegador solo cuando haga falta"],
+        "say": "Resumen: Cheerio no ve lo que dibuja JavaScript, Playwright controla un navegador real, y el navegador se usa solo cuando de verdad hace falta.",
+        "en": "To sum up: Cheerio can't see what JavaScript draws, Playwright controls a real browser, and you only use the browser when you really need it." }
+    ]
+  },
+  {
+    "id": "pw-02-esperas",
+    "title": "Esperar lo justo",
+    "scenes": [
+      { "k": "hook", "t": "El test que falla a veces", "big": "await page.waitForTimeout(3000)", "sub": "A veces 3 segundos no alcanzan. A veces sobran.",
+        "say": "Tu crawler espera tres segundos fijos a que carguen los productos. En tu internet sobran; en el servidor a veces no alcanzan, y falla al azar. Las esperas fijas son una trampa.",
+        "en": "Your crawler waits a fixed three seconds for the products to load. On your connection that's plenty; on the server it sometimes isn't enough, and it fails at random. Fixed waits are a trap." },
+      { "k": "vs", "t": "Esperar tiempo o esperar algo", "a": { "name": "Esperar 3 s", "lines": ["Lento cuando sobra", "Falla cuando no alcanza"] }, "b": { "name": "Esperar al selector", "lines": ["Sigue apenas aparece", "Falla solo si nunca aparece"] },
+        "say": "La alternativa es esperar algo concreto, no tiempo: que aparezca el selector de los productos. Así sigues apenas está listo, y solo fallas si de verdad nunca llega.",
+        "en": "The alternative is to wait for something specific, not for time: for the product selector to appear. That way you continue as soon as it's ready, and you only fail if it truly never arrives." },
+      { "k": "code", "t": "Esperas por selector", "lines": ["await page.waitForSelector('article.product_pod');", "// o, con locators (esperan solos):", "await page.locator('.price_color').first().textContent();"], "ok": true, "sub": "Los locators ya esperan automáticamente",
+        "say": "Con waitForSelector esperas a que exista un elemento. Y los locators de Playwright ya esperan automáticamente antes de leer o hacer clic, hasta un tiempo máximo que tú configuras.",
+        "en": "With waitForSelector you wait for an element to exist. And Playwright locators already wait automatically before reading or clicking, up to a maximum time you configure." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Las esperas fijas fallan al azar", "Espera a que aparezca el selector", "Los locators esperan solos"],
+        "say": "Resumen: las esperas fijas fallan al azar, espera a que aparezca el selector, y recuerda que los locators de Playwright ya esperan solos.",
+        "en": "To sum up: fixed waits fail at random, wait for the selector to appear, and remember that Playwright locators already wait on their own." }
+    ]
+  },
+  {
+    "id": "pw-03-reintentos",
+    "title": "Volver a intentar, con calma",
+    "scenes": [
+      { "k": "hook", "t": "Error 503 a las 3 de la mañana", "big": "503 Service Unavailable", "sub": "El servidor estaba ocupado un momento.",
+        "say": "Tu crawler recibe un error quinientos tres: el servidor estaba ocupado un momento. Si te rindes, pierdes la página. Si reintentas al instante cien veces, lo empeoras todo.",
+        "en": "Your crawler gets a five oh three error: the server was busy for a moment. If you give up, you lose the page. If you retry instantly a hundred times, you make everything worse." },
+      { "k": "table", "t": "Backoff exponencial", "cols": ["Intento", "Espera"], "rows": [["1", "1 s"], ["2", "2 s"], ["3", "4 s"], ["4", "8 s"], ["5", "me rindo y lo registro"]], "hl": [4],
+        "say": "La técnica es el backoff exponencial: cada reintento espera el doble que el anterior. Uno, dos, cuatro, ocho segundos. Y después de unos cuantos intentos, te rindes y lo registras.",
+        "en": "The technique is exponential backoff: each retry waits twice as long as the previous one. One, two, four, eight seconds. And after a few attempts, you give up and log it." },
+      { "k": "code", "t": "Reintentar lo que vale la pena", "lines": ["const reintentar = [429, 500, 502, 503, 504];", "if (reintentar.includes(res.status)) {", "  await dormir(base * 2 ** intento + azar());", "}"], "ok": true, "sub": "Un 404 no mejora reintentando",
+        "say": "Solo reintentas errores temporales: cuatrocientos veintinueve, demasiadas peticiones, y los quinientos. Un cuatrocientos cuatro no mejora por más que insistas. Y suma un poco de azar a la espera, para que varios crawlers no reintenten justo a la vez.",
+        "en": "You only retry temporary errors: four twenty-nine, too many requests, and the five hundreds. A four oh four won't get better no matter how much you insist. And add a bit of randomness to the wait, so several crawlers don't retry at exactly the same time." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Cada reintento espera el doble", "Solo errores temporales: 429 y 5xx", "Suma azar y ponle un límite"],
+        "say": "Resumen: con backoff exponencial cada reintento espera el doble, solo se reintentan errores temporales como cuatrocientos veintinueve y quinientos, y siempre sumas azar y un límite de intentos.",
+        "en": "To sum up: with exponential backoff each retry waits twice as long, you only retry temporary errors like four twenty-nine and five hundreds, and you always add randomness and a limit on attempts." }
+    ]
+  },
+  {
+    "id": "pw-04-bloqueos",
+    "title": "Por qué te bloquean",
+    "scenes": [
+      { "k": "hook", "t": "403 Forbidden", "big": "Access denied", "sub": "El sitio decidió que eras un bot.",
+        "say": "Después de cien páginas, el sitio te responde cuatrocientos tres: acceso denegado. Decidió que eras un bot. Para hacer scraping de forma profesional, tienes que entender cómo lo detectó.",
+        "en": "After a hundred pages, the site answers four oh three: access denied. It decided you were a bot. To scrape professionally, you have to understand how it found out." },
+      { "k": "table", "t": "Señales que te delatan", "cols": ["Señal", "Qué ve el sitio"], "rows": [["Ritmo", "muchas peticiones por segundo"], ["Cabeceras", "User-Agent raro o vacío"], ["Huella", "navegador automatizado detectable"], ["IP", "muchas visitas desde la misma dirección"]], "hl": [0],
+        "say": "Las señales más comunes: el ritmo, demasiadas peticiones por segundo; las cabeceras, un User-Agent extraño; la huella del navegador, que delata la automatización; y la IP, demasiadas visitas desde la misma dirección.",
+        "en": "The most common signals: the pace, too many requests per second; the headers, an odd User-Agent; the browser fingerprint, which gives away automation; and the IP, too many visits from the same address." },
+      { "k": "steps", "t": "Mitigar de forma responsable", "steps": ["Baja el ritmo y respeta Retry-After", "Usa cabeceras realistas y coherentes", "Reutiliza sesiones y cookies", "Proxies solo si los términos lo permiten"],
+        "say": "Para mitigar: baja el ritmo y respeta Retry-After, usa cabeceras realistas y coherentes, reutiliza la sesión, y considera proxies rotativos solo cuando el uso está permitido. La Academia de Apify lo explica a fondo.",
+        "en": "To mitigate: slow down and respect Retry-After, use realistic and consistent headers, reuse your session, and only consider rotating proxies when the use is allowed. The Apify Academy covers it in depth." },
+      { "k": "vs", "t": "La línea ética", "a": { "name": "Bien", "lines": ["Datos públicos", "Ritmo amable, robots.txt"] }, "b": { "name": "Mal", "lines": ["Saltar logins o pagos", "Saturar el servidor"] },
+        "say": "Y la línea ética importa en una entrevista: datos públicos, ritmo amable, respetar robots punto txt y los términos. Nunca saltarse inicios de sesión ni saturar un servidor ajeno.",
+        "en": "And the ethical line matters in an interview: public data, a gentle pace, respecting robots dot txt and the terms. Never bypassing logins or overloading someone else's server." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Ritmo, cabeceras, huella e IP te delatan", "Baja el ritmo y sé coherente", "Respeta los términos y robots.txt"],
+        "say": "Resumen: el ritmo, las cabeceras, la huella y la IP te delatan; bajar el ritmo y ser coherente evita la mayoría de bloqueos; y siempre respetas los términos y robots punto txt.",
+        "en": "To sum up: pace, headers, fingerprint and IP give you away; slowing down and being consistent avoids most blocks; and you always respect the terms and robots dot txt." }
+    ]
+  },
+  {
+    "id": "pw-05-crawlee",
+    "title": "Crawlee: el crawler ordenado",
+    "scenes": [
+      { "k": "hook", "t": "Tu crawler casero creció", "big": "cola · reintentos · concurrencia · guardado", "sub": "Todo eso ya existe en una librería.",
+        "say": "Tu crawler casero ya tiene cola de URLs, reintentos, control de concurrencia y guardado de resultados. Todo eso ya existe, probado, en una librería: Crawlee.",
+        "en": "Your homemade crawler now has a URL queue, retries, concurrency control and result storage. All of that already exists, battle-tested, in a library: Crawlee." },
+      { "k": "flow", "t": "Cómo trabaja Crawlee", "nodes": ["Cola de peticiones", "Tu handler", "Dataset"],
+        "say": "La idea: una cola de peticiones alimenta a tu función, el handler, que extrae los datos y puede añadir más enlaces a la cola. Los resultados se guardan en un dataset.",
+        "en": "The idea: a request queue feeds your function, the handler, which extracts the data and can add more links to the queue. The results are saved in a dataset." },
+      { "k": "code", "t": "PlaywrightCrawler", "lines": ["const crawler = new PlaywrightCrawler({", "  async requestHandler({ page, enqueueLinks, pushData }) {", "    await pushData({ titulo: await page.title() });", "    await enqueueLinks({ selector: 'li.next a' });", "  },", "});", "await crawler.run([inicio]);"], "ok": true, "sub": "enqueueLinks sigue la paginación por ti",
+        "say": "Con PlaywrightCrawler escribes solo el handler: extraes con page, guardas con pushData y sigues enlaces con enqueueLinks. Los reintentos y la concurrencia ya vienen incluidos.",
+        "en": "With PlaywrightCrawler you only write the handler: you extract with page, save with pushData, and follow links with enqueueLinks. Retries and concurrency are already built in." },
+      { "k": "vs", "t": "Dos sabores", "a": { "name": "CheerioCrawler", "lines": ["HTML sin JavaScript", "Muy rápido"] }, "b": { "name": "PlaywrightCrawler", "lines": ["Navegador real", "Para páginas con JavaScript"] },
+        "say": "Crawlee tiene dos sabores principales con la misma forma de trabajar: CheerioCrawler, rápido para HTML estático, y PlaywrightCrawler para páginas que necesitan un navegador.",
+        "en": "Crawlee has two main flavors that work the same way: CheerioCrawler, fast for static HTML, and PlaywrightCrawler for pages that need a browser." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Cola → handler → dataset", "enqueueLinks sigue enlaces, pushData guarda", "Cheerio o Playwright, misma forma"],
+        "say": "Resumen: Crawlee funciona con cola, handler y dataset; enqueueLinks sigue enlaces y pushData guarda; y tiene versión Cheerio y versión Playwright con la misma forma de trabajar.",
+        "en": "To sum up: Crawlee works with a queue, a handler and a dataset; enqueueLinks follows links and pushData saves; and it comes in a Cheerio version and a Playwright version that work the same way." }
+    ]
+  }
+]

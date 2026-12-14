@@ -1,0 +1,56 @@
+[
+  {
+    "id": "tb-01-parser-puro",
+    "title": "Separar la red del análisis",
+    "scenes": [
+      { "k": "hook", "t": "Probar tu crawler tarda 2 minutos", "big": "npm test → descarga 50 páginas", "sub": "Y falla si el sitio está caído.",
+        "say": "Para probar tu crawler, el test descarga cincuenta páginas reales. Tarda dos minutos y falla si el sitio está caído. El problema: la red y el análisis están mezclados en la misma función.",
+        "en": "To test your crawler, the test downloads fifty real pages. It takes two minutes and fails if the site is down. The problem: networking and parsing are mixed in the same function." },
+      { "k": "vs", "t": "Dos responsabilidades", "a": { "name": "descargar(url)", "lines": ["Habla con internet", "Lento e impredecible"] }, "b": { "name": "parsear(html)", "lines": ["Función pura: texto → objetos", "Rápida y predecible"] },
+        "say": "La solución es separar: una función descarga, y otra, el parser, solo convierte texto HTML en objetos. El parser es una función pura: la misma entrada siempre da la misma salida.",
+        "en": "The fix is to separate them: one function downloads, and another, the parser, only turns HTML text into objects. The parser is a pure function: the same input always gives the same output." },
+      { "k": "code", "t": "Fixtures: HTML guardado", "lines": ["// tests/fixtures/pagina-1.html (copia real del sitio)", "const html = readFileSync('tests/fixtures/pagina-1.html', 'utf8');", "expect(parsear(html)).toHaveLength(20);"], "ok": true, "sub": "Sin red: milisegundos",
+        "say": "Guardas una copia real de la página en un archivo, llamado fixture, y tus tests le pasan ese HTML al parser. Sin red, el test tarda milisegundos y siempre da el mismo resultado.",
+        "en": "You save a real copy of the page in a file, called a fixture, and your tests pass that HTML to the parser. Without the network, the test takes milliseconds and always gives the same result." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Separa descargar de parsear", "El parser es una función pura", "Prueba con HTML guardado"],
+        "say": "Resumen: separa la descarga del análisis, haz que el parser sea una función pura, y pruébalo con HTML guardado en fixtures.",
+        "en": "To sum up: separate downloading from parsing, make the parser a pure function, and test it with HTML saved in fixtures." }
+    ]
+  },
+  {
+    "id": "tb-02-casos-borde",
+    "title": "Los casos raros",
+    "scenes": [
+      { "k": "hook", "t": "El producto sin precio", "big": "<p class=\"price_color\"></p>", "result": "precio: NaN", "sub": "Uno de cada mil productos rompe el parser.",
+        "say": "De mil productos, uno viene sin precio. Tu parser devuelve NaN y ese dato llega hasta la pantalla. Los errores reales casi siempre viven en los casos raros, no en el caso normal.",
+        "en": "Out of a thousand products, one has no price. Your parser returns NaN and that value makes it all the way to the screen. Real bugs almost always live in the edge cases, not the normal case." },
+      { "k": "table", "t": "Lista de casos borde", "cols": ["Caso", "Qué debería pasar"], "rows": [["Precio ausente", "precio: null, no NaN"], ["Título vacío", "se descarta y se registra"], ["Página sin resultados", "arreglo vacío, sin error"], ["Precio con coma: 1.299,00", "se interpreta bien"]],
+        "say": "Antes de programar, escribe la lista de casos raros y decide qué debería pasar en cada uno. Precio ausente, título vacío, página sin resultados. Esa lista se convierte en tus tests.",
+        "en": "Before coding, write down the list of edge cases and decide what should happen in each. Missing price, empty title, a page with no results. That list becomes your tests." },
+      { "k": "code", "t": "Un test por caso", "lines": ["test('precio ausente devuelve null', () => {", "  const html = '<article class=\"product_pod\"><h3><a title=\"X\"></a></h3></article>';", "  expect(parsear(html)[0].precio).toBeNull();", "});"], "ok": true, "sub": "Fixtures pequeñas, escritas a mano",
+        "say": "Para cada caso escribes una fixture pequeña a mano, con solo el HTML necesario, y un test que comprueba la decisión que tomaste. Primero en rojo, luego en verde.",
+        "en": "For each case you write a small fixture by hand, with only the HTML you need, and a test that checks the decision you made. First red, then green." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Los bugs viven en los casos raros", "Decide qué pasa en cada caso", "Un test y una fixture pequeña por caso"],
+        "say": "Resumen: los errores viven en los casos raros, decide de antemano qué pasa en cada uno, y escribe un test con una fixture pequeña por caso.",
+        "en": "To sum up: bugs live in the edge cases, decide ahead of time what happens in each one, and write one test with a small fixture per case." }
+    ]
+  },
+  {
+    "id": "tb-03-upsert",
+    "title": "Insertar o actualizar",
+    "scenes": [
+      { "k": "hook", "t": "UNIQUE te protege… y te frena", "big": "ERROR: duplicate key value violates unique constraint", "sub": "El libro ya existía, pero cambió de precio.",
+        "say": "Gracias a UNIQUE en la url, ya no guardas libros repetidos. Pero ahora, cuando un libro cambia de precio, el insert falla con un error de clave duplicada. Quieres actualizarlo, no fallar.",
+        "en": "Thanks to UNIQUE on the url, you no longer save duplicate books. But now, when a book changes price, the insert fails with a duplicate key error. You want to update it, not fail." },
+      { "k": "code", "t": "ON CONFLICT DO UPDATE", "lines": ["INSERT INTO productos (url, titulo, precio)", "VALUES ($1, $2, $3)", "ON CONFLICT (url) DO UPDATE", "SET precio = EXCLUDED.precio,", "    titulo = EXCLUDED.titulo;"], "ok": true, "sub": "EXCLUDED = la fila que intentabas insertar",
+        "say": "La solución es un upsert: insertar, o actualizar si ya existe. ON CONFLICT con la url dice qué hacer si choca con UNIQUE. EXCLUDED es la fila que intentabas insertar, con los datos nuevos.",
+        "en": "The fix is an upsert: insert, or update if it already exists. ON CONFLICT on the url says what to do if it collides with UNIQUE. EXCLUDED is the row you were trying to insert, with the new data." },
+      { "k": "vs", "t": "Parámetros, nunca texto pegado", "a": { "name": "Texto pegado", "lines": ["'... VALUES (' + titulo + ')'", "Inyección SQL"] }, "b": { "name": "$1, $2, $3", "lines": ["Los valores van aparte", "Seguro"] },
+        "say": "Fíjate en los signos de dólar con número: son parámetros. Los valores viajan aparte de la consulta. Nunca pegues texto del scraping dentro del SQL: un título malicioso podría inyectar comandos.",
+        "en": "Notice the dollar signs with numbers: they're parameters. The values travel separately from the query. Never paste scraped text into the SQL: a malicious title could inject commands." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Upsert: insertar o actualizar", "ON CONFLICT (url) DO UPDATE", "Siempre parámetros $1, $2"],
+        "say": "Resumen: un upsert inserta o actualiza, se escribe con ON CONFLICT y DO UPDATE usando EXCLUDED, y los valores siempre van como parámetros.",
+        "en": "To sum up: an upsert inserts or updates, it's written with ON CONFLICT and DO UPDATE using EXCLUDED, and the values always go in as parameters." }
+    ]
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "te-01-tanstack",
+    "title": "Un asistente para tus datos",
+    "scenes": [
+      { "k": "hook", "t": "Tu hook de fetch crece y crece", "big": "cargando · error · reintentar · caché · refrescar", "sub": "Todo eso a mano, en cada pantalla.",
+        "say": "Tu hook de carga empezó simple, pero ahora necesitas caché, reintentos, refrescar al volver a la pestaña… Escribir todo eso a mano es mucho trabajo. TanStack Query lo hace por ti.",
+        "en": "Your loading hook started simple, but now you need caching, retries, refreshing when you come back to the tab… Writing all that by hand is a lot of work. TanStack Query does it for you." },
+      { "k": "vs", "t": "Dos tipos de estado", "a": { "name": "Estado de la UI", "lines": ["¿Está abierto el menú?", "useState"] }, "b": { "name": "Estado del servidor", "lines": ["Los productos de la API", "TanStack Query"] },
+        "say": "La clave es separar dos tipos de estado. El de la interfaz, como si un menú está abierto, vive en useState. El del servidor, como los productos, es una copia de datos ajenos: de eso se encarga TanStack Query.",
+        "en": "The key is separating two kinds of state. UI state, like whether a menu is open, lives in useState. Server state, like the products, is a copy of someone else's data: that's TanStack Query's job." },
+      { "k": "code", "t": "useQuery", "lines": ["const { data, isPending, error } = useQuery({", "  queryKey: ['productos', q],", "  queryFn: () => fetchJson<Producto[]>(`/api/productos?q=${q}`),", "});"], "ok": true, "sub": "queryKey es el nombre en la caché",
+        "say": "useQuery recibe una clave y una función que trae los datos. Te devuelve data, isPending y error: los estados que antes manejabas a mano. La clave identifica los datos en la caché.",
+        "en": "useQuery takes a key and a function that fetches the data. It gives you back data, isPending and error: the states you used to handle by hand. The key identifies the data in the cache." },
+      { "k": "flow", "t": "La caché", "nodes": ["Pantalla A pide", "Caché guarda", "Pantalla B reutiliza"],
+        "say": "Si dos pantallas piden la misma clave, la segunda recibe los datos al instante desde la caché, y TanStack Query los refresca en segundo plano. Menos esperas, menos peticiones.",
+        "en": "If two screens ask for the same key, the second gets the data instantly from the cache, and TanStack Query refreshes it in the background. Less waiting, fewer requests." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Estado del servidor ≠ estado de la UI", "useQuery: data, isPending, error", "queryKey identifica los datos en caché"],
+        "say": "Resumen: el estado del servidor no es como el de la interfaz, useQuery te da data, isPending y error, y la queryKey identifica los datos en la caché.",
+        "en": "To sum up: server state isn't like UI state, useQuery gives you data, isPending and error, and the queryKey identifies the data in the cache." }
+    ]
+  },
+  {
+    "id": "te-02-vitest",
+    "title": "Rojo, verde, mejor",
+    "scenes": [
+      { "k": "hook", "t": "«Funcionaba ayer»", "big": "parsePrice('£51.77')", "result": "NaN", "sub": "Alguien cambió una línea y nadie lo notó.",
+        "say": "Tu función que convierte precios funcionaba ayer. Hoy alguien cambió una línea y devuelve NaN. Sin tests, te enteras cuando un cliente se queja.",
+        "en": "Your price-parsing function worked yesterday. Today someone changed one line and it returns NaN. Without tests, you find out when a customer complains." },
+      { "k": "code", "t": "Un test es un ejemplo que se comprueba solo", "lines": ["import { test, expect } from 'vitest';", "test('convierte libras a número', () => {", "  expect(parsePrice('£51.77')).toBe(51.77);", "});"], "ok": true, "sub": "npm test lo ejecuta",
+        "say": "Un test es un ejemplo de uso que se comprueba solo. Le das una entrada, dices qué esperas con expect, y Vitest te avisa si el resultado no coincide.",
+        "en": "A test is an example of usage that checks itself. You give it an input, say what you expect with expect, and Vitest tells you if the result doesn't match." },
+      { "k": "steps", "t": "Organizar · Actuar · Comprobar", "steps": ["Organizar: prepara los datos", "Actuar: llama a la función", "Comprobar: expect del resultado"],
+        "say": "Casi todos los tests siguen tres pasos: organizar los datos, actuar llamando a lo que pruebas, y comprobar el resultado. En inglés lo verás como Arrange, Act, Assert.",
+        "en": "Almost every test follows three steps: arrange the data, act by calling what you're testing, and assert on the result. Arrange, Act, Assert." },
+      { "k": "flow", "t": "El ciclo rojo-verde", "nodes": ["Rojo: test que falla", "Verde: lo mínimo", "Mejorar el código"],
+        "say": "El ciclo de TDD: primero escribes un test que falla, en rojo. Luego escribes lo mínimo para que pase, en verde. Y después mejoras el código, con el test cuidándote la espalda.",
+        "en": "The TDD cycle: first you write a failing test, in red. Then you write the minimum to make it pass, in green. And then you improve the code, with the test watching your back." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Un test es un ejemplo que se comprueba solo", "Organizar, actuar, comprobar", "Rojo, verde, mejorar"],
+        "say": "Resumen: un test es un ejemplo que se comprueba solo, sigue los pasos organizar, actuar y comprobar, y el ciclo es rojo, verde y mejorar.",
+        "en": "To sum up: a test is an example that checks itself, it follows the steps arrange, act and assert, and the cycle is red, green, refactor." }
+    ]
+  },
+  {
+    "id": "te-03-rtl",
+    "title": "Probar como una persona",
+    "scenes": [
+      { "k": "hook", "t": "Un test que se rompe al cambiar una clase", "big": "container.querySelector('.btn-azul')", "result": "null", "sub": "Cambiaste el color y el test falló.",
+        "say": "Cambias el color de un botón, y un test falla aunque la app funciona perfecto. El test buscaba la clase CSS, un detalle que a la persona usuaria no le importa.",
+        "en": "You change a button's color, and a test fails even though the app works perfectly. The test was looking for the CSS class, a detail the user doesn't care about." },
+      { "k": "code", "t": "Buscar lo que la persona ve", "lines": ["render(<Buscador />);", "const caja = screen.getByRole('searchbox');", "const boton = screen.getByRole('button', { name: 'Buscar' });"], "ok": true, "sub": "Por rol y por texto, como un lector de pantalla",
+        "say": "Testing Library te empuja a buscar elementos como los encuentra una persona: por su rol, como botón o caja de búsqueda, y por su texto visible. Si el test los encuentra, un lector de pantalla también.",
+        "en": "Testing Library pushes you to find elements the way a person does: by their role, like button or search box, and by their visible text. If the test can find them, so can a screen reader." },
+      { "k": "code", "t": "Actuar como una persona", "lines": ["await userEvent.type(caja, 'rust');", "await userEvent.click(boton);", "expect(await screen.findByText('The Rust Book')).toBeInTheDocument();"], "ok": true, "sub": "findBy espera a que aparezca",
+        "say": "Luego actúas como una persona: escribes y haces clic con userEvent. Y compruebas lo que debería ver. findByText espera a que aparezca, ideal cuando los datos llegan después.",
+        "en": "Then you act like a person: you type and click with userEvent. And you check what they should see. findByText waits for it to appear, perfect when data arrives later." },
+      { "k": "table", "t": "getBy, queryBy, findBy", "cols": ["Consulta", "Si no existe"], "rows": [["getBy", "falla al instante"], ["queryBy", "devuelve null"], ["findBy", "espera y luego falla"]], "hl": [2],
+        "say": "Tres familias de consultas: getBy falla si no encuentra el elemento, queryBy devuelve null para comprobar que algo no está, y findBy espera un rato, para contenido que llega tarde.",
+        "en": "Three families of queries: getBy fails if it can't find the element, queryBy returns null so you can check something isn't there, and findBy waits a while, for content that arrives late." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Busca por rol y texto visible", "Actúa con userEvent", "findBy para lo que llega después"],
+        "say": "Resumen: busca elementos por rol y texto visible, actúa con userEvent como lo haría una persona, y usa findBy para lo que aparece después.",
+        "en": "To sum up: find elements by role and visible text, act with userEvent the way a person would, and use findBy for whatever shows up later." }
+    ]
+  },
+  {
+    "id": "te-04-mocks",
+    "title": "Dobles de acción",
+    "scenes": [
+      { "k": "hook", "t": "Tests que fallan cuando se cae internet", "big": "fetch('https://api.real.com')", "result": "timeout", "sub": "Tu test depende de algo que no controlas.",
+        "say": "Tu test llama a una API real. Un día la API está lenta, o se cae, y tu test falla aunque tu código está bien. Un buen test no depende de cosas que no controlas.",
+        "en": "Your test calls a real API. One day the API is slow, or it goes down, and your test fails even though your code is fine. A good test doesn't depend on things you don't control." },
+      { "k": "chat", "t": "El doble de acción", "msgs": [["Tu código", "fetch, ¿me das los productos?"], ["Doble (mock)", "Claro: aquí van 2 productos de prueba"], ["Tu código", "Perfecto, los muestro"], ["Test", "Comprobado: se ven 2 tarjetas"]],
+        "say": "Un mock es como el doble de acción de una película: reemplaza a la pieza real durante el test y responde lo que tú decides. Tu código no nota la diferencia.",
+        "en": "A mock is like a stunt double in a movie: it replaces the real piece during the test and answers whatever you decide. Your code can't tell the difference." },
+      { "k": "code", "t": "vi.fn y vi.stubGlobal", "lines": ["const falso = vi.fn().mockResolvedValue(", "  new Response(JSON.stringify([libro]))", ");", "vi.stubGlobal('fetch', falso);", "expect(falso).toHaveBeenCalledWith('/api/libros');"], "ok": true, "sub": "Controlas la respuesta y espías la llamada",
+        "say": "Con vi punto fn creas una función falsa que devuelve lo que quieras, y con stubGlobal reemplazas fetch. Además puedes comprobar cómo la llamaron, por ejemplo con qué url.",
+        "en": "With vi dot fn you create a fake function that returns whatever you want, and with stubGlobal you replace fetch. You can also check how it was called, for example with which url." },
+      { "k": "code", "t": "Probar el caso de error", "lines": ["vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('sin red')));", "render(<Libros />);", "expect(await screen.findByText(/No se pudo cargar/)).toBeInTheDocument();"], "ok": true, "sub": "Los errores también se prueban",
+        "say": "Lo mejor de los mocks: puedes simular errores que en la vida real son difíciles de provocar, como quedarte sin red, y comprobar que tu pantalla los explica bien.",
+        "en": "The best part of mocks: you can simulate errors that are hard to trigger in real life, like losing the network, and check that your screen explains them well." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Un mock reemplaza a la pieza real", "vi.fn controla la respuesta", "Simula errores difíciles de provocar"],
+        "say": "Resumen: un mock reemplaza a la pieza real durante el test, vi punto fn controla qué responde, y con mocks pruebas errores difíciles de provocar.",
+        "en": "To sum up: a mock replaces the real piece during the test, vi dot fn controls what it answers, and with mocks you can test errors that are hard to trigger." }
+    ]
+  }
+]

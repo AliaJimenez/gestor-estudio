@@ -1,0 +1,86 @@
+[
+  {
+    "id": "ho-01-efectos",
+    "title": "Efectos secundarios",
+    "scenes": [
+      { "k": "hook", "t": "Dibujar no es lo único", "big": "pedir datos · temporizadores · suscripciones", "sub": "Cosas que pasan fuera de React.",
+        "say": "Tu componente dibuja la pantalla. Pero a veces tiene que hacer algo más: pedir datos a una API, poner un temporizador o escuchar un evento. Eso se llama un efecto.",
+        "en": "Your component draws the screen. But sometimes it has to do something else: fetch data from an API, set a timer or listen for an event. That's called an effect." },
+      { "k": "code", "t": "useEffect corre después de dibujar", "lines": ["useEffect(() => {", "  document.title = `${n} productos`;", "}, [n]);"], "ok": true, "sub": "Se ejecuta cuando n cambia",
+        "say": "useEffect recibe una función y una lista de dependencias. React primero dibuja la pantalla y después ejecuta tu efecto. Y lo vuelve a ejecutar solo cuando algo de la lista cambia.",
+        "en": "useEffect takes a function and a list of dependencies. React draws the screen first and then runs your effect. And it runs it again only when something in the list changes." },
+      { "k": "table", "t": "El arreglo de dependencias", "cols": ["Escribes", "Se ejecuta"], "rows": [["sin arreglo", "después de cada dibujo"], ["[]", "una vez, al aparecer"], ["[n]", "al aparecer y cuando n cambia"]], "hl": [2],
+        "say": "El segundo argumento lo decide todo. Sin arreglo, el efecto corre en cada dibujo. Con un arreglo vacío, corre una sola vez. Con n dentro, corre cuando n cambia.",
+        "en": "The second argument decides everything. With no array, the effect runs on every render. With an empty array, it runs only once. With n inside, it runs whenever n changes." },
+      { "k": "code", "t": "Limpiar al salir", "lines": ["useEffect(() => {", "  const id = setInterval(tick, 1000);", "  return () => clearInterval(id);", "}, []);"], "ok": true, "sub": "La función que devuelves limpia",
+        "say": "Si tu efecto deja algo encendido, como un temporizador, devuelve una función de limpieza. React la llama cuando el componente desaparece, o antes de repetir el efecto.",
+        "en": "If your effect leaves something running, like a timer, return a cleanup function. React calls it when the component goes away, or before running the effect again." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["useEffect corre después de dibujar", "Las dependencias deciden cuándo se repite", "Devuelve una función para limpiar"],
+        "say": "Resumen: useEffect corre después de dibujar, el arreglo de dependencias decide cuándo se repite, y devuelves una función para limpiar lo que dejaste encendido.",
+        "en": "To sum up: useEffect runs after rendering, the dependency array decides when it repeats, and you return a function to clean up whatever you left running." }
+    ]
+  },
+  {
+    "id": "ho-02-dependencias",
+    "title": "Las trampas de las dependencias",
+    "scenes": [
+      { "k": "hook", "t": "Buscas «react» y ves resultados de «vue»", "big": "useEffect(() => buscar(q), [])", "sub": "El efecto se quedó con el valor viejo.",
+        "say": "Escribes react en el buscador, pero la lista muestra resultados de lo que buscaste antes. El efecto usa la variable q, pero olvidaste ponerla en las dependencias.",
+        "en": "You type react in the search box, but the list shows results for what you searched before. The effect uses the variable q, but you forgot to put it in the dependencies." },
+      { "k": "code", "t": "Trampa 1: olvidar una dependencia", "lines": ["useEffect(() => {", "  buscar(q);", "}, []); // falta q"], "ok": false, "sub": "Se ejecuta una vez, con el q del inicio",
+        "say": "Con el arreglo vacío, el efecto se ejecutó una sola vez, con el valor de q del principio. Regla: todo lo que el efecto lee del componente va en el arreglo.",
+        "en": "With the empty array, the effect ran only once, with the starting value of q. Rule: everything the effect reads from the component goes in the array." },
+      { "k": "code", "t": "Trampa 2: el bucle infinito", "lines": ["const filtros = { q };", "useEffect(() => {", "  buscar(filtros);", "}, [filtros]); // objeto nuevo en cada dibujo"], "ok": false, "sub": "Cada dibujo crea un objeto distinto",
+        "say": "La trampa contraria: pones un objeto creado en cada dibujo. Para React es un objeto nuevo cada vez, así que el efecto corre siempre. Si además cambia el estado, tienes un bucle infinito.",
+        "en": "The opposite trap: you list an object created on every render. To React it's a new object each time, so the effect always runs. If it also changes state, you get an infinite loop." },
+      { "k": "steps", "t": "Cómo salir de la trampa", "steps": ["Pon valores simples: [q] en vez de [filtros]", "Crea el objeto dentro del efecto", "O memorízalo con useMemo", "Deja que el linter de hooks te avise"],
+        "say": "Las salidas: depende de valores simples en lugar de objetos, crea el objeto dentro del efecto, o memorízalo con useMemo. Y activa la regla del linter de hooks: te avisa de ambas trampas.",
+        "en": "The ways out: depend on simple values instead of objects, create the object inside the effect, or memoize it with useMemo. And turn on the hooks linter rule: it warns you about both traps." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Lo que el efecto lee va en las dependencias", "Objetos nuevos en cada dibujo = bucles", "El linter de hooks es tu aliado"],
+        "say": "Resumen: todo lo que el efecto lee va en las dependencias, los objetos creados en cada dibujo provocan bucles, y el linter de hooks es tu aliado.",
+        "en": "To sum up: everything the effect reads goes in the dependencies, objects created on every render cause loops, and the hooks linter is your ally." }
+    ]
+  },
+  {
+    "id": "ho-03-fetch",
+    "title": "Cargando, error o vacío",
+    "scenes": [
+      { "k": "hook", "t": "Pantalla en blanco", "big": "productos.map(...)", "result": "TypeError: undefined", "sub": "Los datos todavía no habían llegado.",
+        "say": "Tu pantalla se queda en blanco con un error. Intentaste recorrer los productos antes de que llegaran de la API. Toda pantalla que pide datos tiene que manejar la espera.",
+        "en": "Your screen goes blank with an error. You tried to loop over the products before they arrived from the API. Every screen that fetches data has to handle the wait." },
+      { "k": "steps", "t": "Cuatro estados, no uno", "steps": ["Cargando: muestra un spinner", "Error: explica qué pasó y ofrece reintentar", "Vacío: «No hay resultados»", "Datos: la lista"],
+        "say": "Una pantalla con datos tiene cuatro estados, no uno: cargando, error, vacío y con datos. Diseñar los cuatro es lo que distingue una app profesional.",
+        "en": "A data screen has four states, not one: loading, error, empty and with data. Designing all four is what sets a professional app apart." },
+      { "k": "code", "t": "fetch dentro del efecto", "lines": ["useEffect(() => {", "  const ctrl = new AbortController();", "  fetch(url, { signal: ctrl.signal })", "    .then((r) => r.json()).then(setDatos)", "    .catch(setError);", "  return () => ctrl.abort();", "}, [url]);"], "ok": true, "sub": "abort cancela la petición vieja",
+        "say": "El patrón: pides los datos dentro del efecto, guardas el resultado o el error en el estado, y en la limpieza cancelas la petición con un AbortController. Así, si el usuario cambia de búsqueda rápido, no te llega una respuesta vieja.",
+        "en": "The pattern: you fetch inside the effect, store the result or the error in state, and in the cleanup you cancel the request with an AbortController. That way, if the user changes the search quickly, an old response doesn't come back to haunt you." },
+      { "k": "code", "t": "Debounce: esperar a que dejes de escribir", "lines": ["const [q, setQ] = useState('');", "const qLenta = useDebounce(q, 300);", "// buscar solo con qLenta"], "sub": "Una búsqueda, no una por letra",
+        "say": "Si buscas con cada letra, haces diez peticiones para una palabra. El debounce espera a que dejes de escribir, por ejemplo trescientos milisegundos, y entonces busca una sola vez.",
+        "en": "If you search on every keystroke, you make ten requests for one word. Debouncing waits until you stop typing, say three hundred milliseconds, and then searches just once." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Cargando, error, vacío y datos", "Cancela la petición vieja con abort", "Debounce: una búsqueda al dejar de escribir"],
+        "say": "Resumen: diseña los cuatro estados, cancela las peticiones viejas con abort, y usa debounce para buscar una sola vez cuando dejas de escribir.",
+        "en": "To sum up: design all four states, cancel old requests with abort, and use debouncing to search just once when you stop typing." }
+    ]
+  },
+  {
+    "id": "ho-04-hooks-propios",
+    "title": "Tus propios hooks",
+    "scenes": [
+      { "k": "hook", "t": "El mismo código en tres pantallas", "big": "useState + useEffect + fetch", "result": "copiado 3 veces", "sub": "Si cambias uno, olvidas los otros.",
+        "say": "Tienes la misma lógica de carga en tres pantallas: estado, efecto y fetch, copiados y pegados. El día que encuentras un error, lo arreglas en una y olvidas las otras dos.",
+        "en": "You have the same loading logic on three screens: state, effect and fetch, copied and pasted. The day you find a bug, you fix it in one and forget the other two." },
+      { "k": "code", "t": "Un hook es una función que usa hooks", "lines": ["function useProductos(url: string) {", "  const [datos, setDatos] = useState<Producto[]>([]);", "  const [error, setError] = useState<string | null>(null);", "  // ...efecto con fetch", "  return { datos, error };", "}"], "ok": true, "sub": "Su nombre empieza con use",
+        "say": "Un hook propio es simplemente una función cuyo nombre empieza con use y que usa otros hooks por dentro. Encierras la lógica una vez y la reutilizas donde quieras.",
+        "en": "A custom hook is just a function whose name starts with use and that uses other hooks inside. You wrap the logic once and reuse it wherever you want." },
+      { "k": "code", "t": "La pantalla queda limpia", "lines": ["function Libros() {", "  const { datos, error } = useProductos('/api/libros');", "  if (error) return <Error msg={error} />;", "  return <Lista items={datos} />;", "}"], "ok": true,
+        "say": "La pantalla ahora solo describe qué mostrar. Cómo se cargan los datos vive en el hook. Y puedes probar el hook por separado.",
+        "en": "Now the screen only describes what to show. How the data is loaded lives in the hook. And you can test the hook on its own." },
+      { "k": "steps", "t": "Las reglas de los hooks", "steps": ["Llámalos en el nivel superior del componente", "Nunca dentro de if, for o funciones anidadas", "Solo en componentes o en otros hooks", "Su nombre siempre empieza con use"],
+        "say": "Las reglas: llama a los hooks siempre en el nivel superior, nunca dentro de un if o un bucle, y solo desde componentes u otros hooks. React depende del orden en que se llaman.",
+        "en": "The rules: always call hooks at the top level, never inside an if or a loop, and only from components or other hooks. React relies on the order in which they're called." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Un hook propio empieza con use", "Encierra lógica para reutilizarla", "Nunca llames hooks dentro de if o for"],
+        "say": "Resumen: un hook propio empieza con use, encierra lógica para reutilizarla, y los hooks nunca se llaman dentro de un if o un bucle.",
+        "en": "To sum up: a custom hook starts with use, wraps logic so you can reuse it, and hooks are never called inside an if or a loop." }
+    ]
+  }
+]

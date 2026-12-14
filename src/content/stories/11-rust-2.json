@@ -1,0 +1,89 @@
+[
+  {
+    "id": "ru-06-option",
+    "title": "Adiós a null",
+    "scenes": [
+      { "k": "hook", "t": "El error del billón de dólares", "big": "producto.precio.toFixed(2)", "result": "Cannot read properties of null", "sub": "Su propio inventor lo llamó así.",
+        "say": "El valor nulo causa tantos errores que su inventor lo llamó su error del billón de dólares. Rust no tiene null. En su lugar, cuando algo puede faltar, el tipo lo dice: Option.",
+        "en": "The null value causes so many bugs that its inventor called it his billion-dollar mistake. Rust has no null. Instead, when something might be missing, the type says so: Option." },
+      { "k": "code", "t": "Option: Some o None", "lines": ["fn parse_price(texto: &str) -> Option<f64> {", "    texto.trim_start_matches('£').parse().ok()", "}", "// \"£51.77\" → Some(51.77) · \"\" → None"], "ok": true, "sub": "Es tu función parse_price de hoy",
+        "say": "Option es un enum con dos variantes: Some, con un valor dentro, o None, cuando no hay nada. Tu función parse_price devuelve Option de f sesenta y cuatro: Some con el precio, o None si el texto no era un número.",
+        "en": "Option is an enum with two variants: Some, with a value inside, or None, when there's nothing. Your parse_price function returns an Option of f sixty-four: Some with the price, or None if the text wasn't a number." },
+      { "k": "code", "t": "No puedes ignorarlo", "lines": ["let p = parse_price(\"£51.77\");", "p * 2.0; // error: Option<f64> no es f64"], "ok": false, "sub": "Primero tienes que abrir la caja",
+        "say": "Lo importante: no puedes usar un Option como si fuera el número. El compilador te obliga a abrirlo primero y decidir qué hacer si viene vacío. Así el error de null no puede ocurrir.",
+        "en": "The key point: you can't use an Option as if it were the number. The compiler forces you to open it first and decide what to do if it's empty. That way the null error simply can't happen." },
+      { "k": "table", "t": "Formas de abrirlo", "cols": ["Escribes", "Hace"], "rows": [["match p { Some(v) => …, None => … }", "cubre los dos casos"], ["if let Some(v) = p { … }", "solo si hay valor"], ["p.unwrap_or(0.0)", "valor por defecto"], ["p.unwrap()", "pánico si es None: evítalo"]], "hl": [3],
+        "say": "Formas de abrirlo: match cubre los dos casos, if let actúa solo si hay valor, unwrap_or da un valor por defecto, y unwrap saca el valor o detiene el programa si no hay. Evita unwrap en código real.",
+        "en": "Ways to open it: match covers both cases, if let acts only when there's a value, unwrap_or gives a default value, and unwrap takes the value or crashes the program if there isn't one. Avoid unwrap in real code." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Rust no tiene null: usa Option", "Some(valor) o None", "Ábrelo con match, if let o unwrap_or"],
+        "say": "Resumen: Rust no tiene null y usa Option, que puede ser Some con un valor o None, y lo abres con match, if let o unwrap_or.",
+        "en": "To sum up: Rust has no null and uses Option, which can be Some with a value or None, and you open it with match, if let or unwrap_or." }
+    ]
+  },
+  {
+    "id": "ru-07-result",
+    "title": "Errores que no se esconden",
+    "scenes": [
+      { "k": "hook", "t": "¿Qué excepciones lanza esto?", "big": "leerArchivo(ruta)", "sub": "En muchos lenguajes, no lo sabes hasta que pasa.",
+        "say": "En C sharp o JavaScript, una función puede lanzar una excepción y su firma no te lo dice. Te enteras cuando ocurre. En Rust, si algo puede fallar, la firma lo dice: devuelve un Result.",
+        "en": "In C sharp or JavaScript, a function can throw an exception and its signature doesn't tell you. You find out when it happens. In Rust, if something can fail, the signature says so: it returns a Result." },
+      { "k": "code", "t": "Result: Ok o Err", "lines": ["fn leer(ruta: &str) -> Result<String, std::io::Error> {", "    std::fs::read_to_string(ruta)", "}"], "ok": true, "sub": "Ok con el dato o Err con el error",
+        "say": "Result es un enum con dos variantes: Ok, con el resultado, o Err, con el error. Como Option, no puedes usarlo sin abrirlo y decidir qué hacer con el error.",
+        "en": "Result is an enum with two variants: Ok, with the result, or Err, with the error. Like Option, you can't use it without opening it and deciding what to do with the error." },
+      { "k": "code", "t": "El operador ?", "lines": ["fn cargar(ruta: &str) -> Result<Vec<Producto>, MiError> {", "    let texto = std::fs::read_to_string(ruta)?;", "    let productos = serde_json::from_str(&texto)?;", "    Ok(productos)", "}"], "ok": true, "sub": "Si es Err, devuélvelo; si es Ok, sigue",
+        "say": "El signo de interrogación al final es el atajo favorito: si el resultado es un error, la función lo devuelve de inmediato; si es Ok, saca el valor y sigue. Código limpio, sin esconder errores.",
+        "en": "The question mark at the end is everyone's favorite shortcut: if the result is an error, the function returns it right away; if it's Ok, it takes the value and keeps going. Clean code, without hiding errors." },
+      { "k": "code", "t": "Tu propio error", "lines": ["#[derive(Debug)]", "enum MiError {", "    Io(std::io::Error),", "    Json(serde_json::Error),", "    PrecioInvalido(String),", "}"], "sub": "Un enum con cada cosa que puede fallar",
+        "say": "Para que el signo de interrogación funcione con errores distintos, defines tu propio error como un enum con cada cosa que puede fallar. Con la librería thiserror es todavía más corto.",
+        "en": "For the question mark to work with different errors, you define your own error as an enum with everything that can go wrong. With the thiserror library it's even shorter." },
+      { "k": "vs", "t": "Option o Result", "a": { "name": "Option", "lines": ["Puede faltar", "No hace falta explicar por qué"] }, "b": { "name": "Result", "lines": ["Puede fallar", "Y quieres saber por qué"] },
+        "say": "¿Cuándo usar cada uno? Option cuando algo simplemente puede faltar, como un precio ausente. Result cuando algo puede fallar y quieres saber por qué, como leer un archivo.",
+        "en": "When do you use each? Option when something might simply be missing, like an absent price. Result when something can fail and you want to know why, like reading a file." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Result: Ok o Err, en la firma", "? devuelve el error y sigue con el Ok", "Option si falta, Result si falla"],
+        "say": "Resumen: Result con Ok o Err deja el error a la vista en la firma, el signo de interrogación devuelve el error o sigue con el valor, y usas Option cuando algo falta y Result cuando algo falla.",
+        "en": "To sum up: Result with Ok or Err puts the error right in the signature, the question mark returns the error or continues with the value, and you use Option when something is missing and Result when something fails." }
+    ]
+  },
+  {
+    "id": "ru-08-traits",
+    "title": "Comportamientos compartidos",
+    "scenes": [
+      { "k": "hook", "t": "Libros, juegos y ropa", "big": "¿Cómo imprimir cualquier producto?", "sub": "Tipos distintos, una misma habilidad.",
+        "say": "Tienes libros, juegos y ropa: tipos distintos. Pero todos deberían poder mostrarse como una línea de texto. En Rust, una habilidad compartida se describe con un trait.",
+        "en": "You have books, games and clothes: different types. But all of them should be able to display themselves as a line of text. In Rust, a shared ability is described with a trait." },
+      { "k": "code", "t": "Definir e implementar", "lines": ["trait Resumen {", "    fn resumen(&self) -> String;", "}", "impl Resumen for Libro {", "    fn resumen(&self) -> String { format!(\"{} - £{}\", self.titulo, self.precio) }", "}"], "ok": true, "sub": "Como una interface de C#",
+        "say": "Un trait es como una interface de C sharp: declara métodos que un tipo promete tener. Luego, con impl Resumen for Libro, cumples esa promesa para cada tipo.",
+        "en": "A trait is like a C sharp interface: it declares methods a type promises to have. Then, with impl Summary for Book, you fulfill that promise for each type." },
+      { "k": "code", "t": "Funciones para cualquiera que cumpla", "lines": ["fn imprimir(item: &impl Resumen) {", "    println!(\"{}\", item.resumen());", "}"], "ok": true, "sub": "Acepta cualquier tipo con Resumen",
+        "say": "Ahora puedes escribir funciones que aceptan cualquier tipo que tenga ese trait. A imprimir no le importa si es un libro o un juego: solo que sepa hacer su resumen.",
+        "en": "Now you can write functions that accept any type that has that trait. Print doesn't care whether it's a book or a game: only that it knows how to produce its summary." },
+      { "k": "code", "t": "derive: traits gratis", "lines": ["#[derive(Debug, Clone, PartialEq)]", "struct Producto { titulo: String, precio: f64 }"], "ok": true, "sub": "Debug imprime, Clone copia, PartialEq compara",
+        "say": "Algunos traits muy comunes se generan solos con derive: Debug para imprimir con llaves y dos puntos interrogación, Clone para copiar, y PartialEq para comparar con doble igual. Los usarás en tus tests.",
+        "en": "Some very common traits are generated automatically with derive: Debug to print with the curly braces and colon question mark, Clone to copy, and PartialEq to compare with double equals. You'll use them in your tests." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Un trait es una habilidad compartida", "impl Trait for Tipo la cumple", "derive genera los traits comunes"],
+        "say": "Resumen: un trait describe una habilidad compartida, impl Trait for Tipo la implementa, y derive genera gratis los traits más comunes.",
+        "en": "To sum up: a trait describes a shared ability, impl Trait for Type implements it, and derive generates the most common traits for free." }
+    ]
+  },
+  {
+    "id": "ru-09-serde",
+    "title": "Del JSON al struct",
+    "scenes": [
+      { "k": "hook", "t": "El crawler habla JSON", "big": "[{\"titulo\": \"A Light in the Attic\", \"precio\": 51.77}]", "sub": "Rust tiene que entenderlo.",
+        "say": "Tu crawler en TypeScript exporta los productos como JSON. Ahora tu programa en Rust tiene que leerlos. La librería serde convierte JSON en structs de Rust, y al revés.",
+        "en": "Your TypeScript crawler exports the products as JSON. Now your Rust program has to read them. The serde library turns JSON into Rust structs, and back again." },
+      { "k": "code", "t": "derive Deserialize", "lines": ["use serde::{Deserialize, Serialize};", "#[derive(Debug, Deserialize, Serialize)]", "struct Producto {", "    titulo: String,", "    precio: f64,", "}"], "ok": true, "sub": "serde escribe el código de conversión",
+        "say": "Agregas Deserialize y Serialize al derive de tu struct, y serde escribe por ti todo el código que convierte. Los nombres de los campos tienen que coincidir con las claves del JSON.",
+        "en": "You add Deserialize and Serialize to your struct's derive, and serde writes all the conversion code for you. The field names have to match the JSON keys." },
+      { "k": "code", "t": "Leer el archivo", "lines": ["let texto = std::fs::read_to_string(\"productos.json\")?;", "let productos: Vec<Producto> = serde_json::from_str(&texto)?;", "println!(\"{} productos\", productos.len());"], "ok": true, "sub": "Si el JSON no encaja, obtienes un Err",
+        "say": "serde punto json from_str hace la conversión. Le dices el tipo esperado, un Vec de Producto, y si el JSON no encaja, por ejemplo falta el precio, obtienes un error claro en lugar de datos corruptos.",
+        "en": "serde_json from_str does the conversion. You tell it the expected type, a Vec of Product, and if the JSON doesn't fit, say the price is missing, you get a clear error instead of corrupted data." },
+      { "k": "flow", "t": "El puente entre tus dos mundos", "nodes": ["Crawler TS", "productos.json", "serde", "Vec<Producto>"],
+        "say": "Así conectas tus dos mundos: el crawler en TypeScript escribe JSON, y Rust lo lee con serde en structs tipados. El JSON es el contrato entre los dos programas.",
+        "en": "That's how you connect your two worlds: the TypeScript crawler writes JSON, and Rust reads it with serde into typed structs. The JSON is the contract between the two programs." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["serde convierte JSON ↔ structs", "derive(Deserialize, Serialize)", "Si el JSON no encaja, Err en lugar de basura"],
+        "say": "Resumen: serde convierte entre JSON y structs, lo activas con derive Deserialize y Serialize, y si el JSON no encaja recibes un error en lugar de datos basura.",
+        "en": "To sum up: serde converts between JSON and structs, you turn it on with derive Deserialize and Serialize, and if the JSON doesn't fit you get an error instead of garbage data." }
+    ]
+  }
+]

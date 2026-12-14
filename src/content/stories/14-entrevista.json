@@ -1,0 +1,74 @@
+[
+  {
+    "id": "en-01-star",
+    "title": "Contar tu historia con STAR",
+    "scenes": [
+      { "k": "hook", "t": "«Cuéntame de un reto difícil»", "big": "Ehh… bueno… una vez…", "sub": "Las respuestas sin estructura se pierden.",
+        "say": "Te preguntan: cuéntame de un reto difícil. Empiezas a hablar sin rumbo y a los dos minutos ni tú sabes adónde ibas. Para las preguntas de comportamiento existe una estructura: STAR.",
+        "en": "They ask: tell me about a difficult challenge. You start talking aimlessly and two minutes later even you don't know where you were going. For behavioral questions there's a structure: STAR." },
+      { "k": "steps", "t": "S · T · A · R", "steps": ["Situación: el contexto, en una frase", "Tarea: qué te tocaba resolver", "Acción: qué hiciste tú (la parte más larga)", "Resultado: qué pasó, con un número si puedes"],
+        "say": "Situación: el contexto en una frase. Tarea: qué te tocaba resolver. Acción: qué hiciste tú, y aquí te detienes más. Resultado: qué pasó, idealmente con un número.",
+        "en": "Situation: the context in one sentence. Task: what you had to solve. Action: what you did, and this is where you spend the most time. Result: what happened, ideally with a number." },
+      { "k": "chat", "t": "Un ejemplo con tu propio proyecto", "msgs": [["S", "El crawler guardaba productos duplicados"], ["T", "Tenía que evitarlo sin perder actualizaciones de precio"], ["A", "Agregué UNIQUE(url), un upsert y tests de casos borde"], ["R", "0 duplicados y los precios se actualizan cada día"]],
+        "say": "Un ejemplo con scraping lab: la situación, había duplicados; la tarea, evitarlos sin perder precios nuevos; la acción, UNIQUE, upsert y tests; el resultado, cero duplicados y precios al día.",
+        "en": "An example from scraping-lab: the situation, there were duplicates; the task, prevent them without losing new prices; the action, UNIQUE, an upsert and tests; the result, zero duplicates and up-to-date prices." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Situación, Tarea, Acción, Resultado", "La Acción es lo más largo: tú", "Termina con un resultado medible"],
+        "say": "Resumen: estructura tus historias con situación, tarea, acción y resultado, dedica más tiempo a lo que hiciste tú, y termina con un resultado medible.",
+        "en": "To sum up: structure your stories with situation, task, action and result, spend the most time on what you did, and end with a measurable result." }
+    ]
+  },
+  {
+    "id": "en-02-live-coding",
+    "title": "Programar en voz alta",
+    "scenes": [
+      { "k": "hook", "t": "El silencio de 5 minutos", "big": "…", "sub": "Quien entrevista no puede leer tu mente.",
+        "say": "En el live coding, el error más común no es técnico: es quedarse cinco minutos en silencio. Quien te entrevista quiere ver cómo piensas, y no puede leerte la mente.",
+        "en": "In live coding, the most common mistake isn't technical: it's going silent for five minutes. Your interviewer wants to see how you think, and they can't read your mind." },
+      { "k": "steps", "t": "Un método en 5 pasos", "steps": ["Repite el problema con tus palabras", "Pregunta por casos raros y formatos", "Di tu plan antes de escribir", "Escribe lo simple primero, narrando", "Prueba con un ejemplo y un caso borde"],
+        "say": "El método: repite el problema con tus palabras, pregunta por casos raros, di tu plan antes de escribir, escribe primero lo simple mientras narras, y prueba con un ejemplo y un caso borde.",
+        "en": "The method: restate the problem in your own words, ask about edge cases, state your plan before writing, write the simple version first while narrating, and test it with an example and an edge case." },
+      { "k": "chat", "t": "Frases que ayudan", "msgs": [["Tú", "Let me make sure I understand: the input is raw HTML…"], ["Tú", "What should happen if a price is missing?"], ["Tú", "I'll start with a simple version and then refactor."], ["Tú", "Let me test it with an empty page."]],
+        "say": "Unas frases en inglés que te van a servir: let me make sure I understand, para confirmar; what should happen if, para casos raros; I'll start with a simple version, para tu plan; y let me test it, para probar.",
+        "en": "A few English phrases that will help: let me make sure I understand, to confirm; what should happen if, for edge cases; I'll start with a simple version, for your plan; and let me test it, to test." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Piensa en voz alta", "Pregunta y di tu plan antes de escribir", "Prueba con un caso borde al final"],
+        "say": "Resumen: piensa en voz alta, pregunta y explica tu plan antes de escribir, y termina probando con un caso borde.",
+        "en": "To sum up: think out loud, ask questions and explain your plan before writing, and finish by testing an edge case." }
+    ]
+  },
+  {
+    "id": "en-03-demo",
+    "title": "Una demo de 5 minutos",
+    "scenes": [
+      { "k": "hook", "t": "5 minutos para mostrar 2 semanas", "big": "scraping-lab", "sub": "No cuentes todo: cuenta lo que le importa al cliente.",
+        "say": "Tienes cinco minutos para mostrar dos semanas de trabajo. No intentes contarlo todo. Cuenta lo que le importa a quien escucha: qué problema resuelve y cómo sabe que funciona.",
+        "en": "You have five minutes to show two weeks of work. Don't try to tell everything. Tell what matters to the listener: what problem it solves and how they know it works." },
+      { "k": "steps", "t": "La estructura", "steps": ["Problema: datos de productos dispersos (30 s)", "Arquitectura: crawler → Postgres → API → React (1 min)", "Demo en vivo: correr y ver los datos (2 min)", "Calidad: tests, logs, Docker (1 min)", "Siguiente paso (30 s)"],
+        "say": "La estructura: treinta segundos del problema, un minuto de arquitectura, dos minutos de demo en vivo, un minuto de calidad con tests, logs y Docker, y treinta segundos del siguiente paso.",
+        "en": "The structure: thirty seconds on the problem, one minute on the architecture, two minutes of live demo, one minute on quality with tests, logs and Docker, and thirty seconds on the next step." },
+      { "k": "flow", "t": "Tu arquitectura en una línea", "nodes": ["Crawler (TS)", "PostgreSQL", "API (Rust/Axum)", "Web (React)"],
+        "say": "Ten tu arquitectura lista para dibujarla en una línea: el crawler en TypeScript guarda en PostgreSQL, la API en Rust la expone, y la web en React la muestra.",
+        "en": "Have your architecture ready to draw in one line: the TypeScript crawler saves to PostgreSQL, the Rust API exposes it, and the React web app displays it." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Problema, arquitectura, demo, calidad, siguiente paso", "Ensaya con un cronómetro", "Ten un plan B si falla la demo en vivo"],
+        "say": "Resumen: problema, arquitectura, demo, calidad y siguiente paso; ensaya con cronómetro; y ten un plan B, como capturas, por si la demo en vivo falla.",
+        "en": "To sum up: problem, architecture, demo, quality and next step; rehearse with a timer; and have a plan B, like screenshots, in case the live demo fails." }
+    ]
+  },
+  {
+    "id": "en-04-preguntas",
+    "title": "Tus preguntas al final",
+    "scenes": [
+      { "k": "hook", "t": "«¿Tienes alguna pregunta?»", "big": "No, todo bien.", "sub": "Una oportunidad perdida.",
+        "say": "Al final te preguntan si tienes preguntas, y respondes que no. Es una oportunidad perdida: las buenas preguntas muestran interés y te ayudan a decidir si el trabajo es para ti.",
+        "en": "At the end they ask if you have any questions, and you say no. That's a missed opportunity: good questions show interest and help you decide whether the job is right for you." },
+      { "k": "table", "t": "Preguntas que funcionan", "cols": ["Sobre", "Ejemplo"], "rows": [["El trabajo", "¿Cómo es un día normal en el equipo?"], ["La calidad", "¿Cómo revisan el código y qué tan grandes son los PRs?"], ["Los retos", "¿Qué sitios les dan más problemas al hacer scraping?"], ["El crecimiento", "¿Cómo sería un buen primer mes para mí?"]],
+        "say": "Pregunta sobre el trabajo diario, sobre cómo cuidan la calidad, sobre sus retos técnicos y sobre cómo sería un buen primer mes. Prepara cinco y elige dos o tres según la conversación.",
+        "en": "Ask about the day-to-day work, how they look after quality, their technical challenges and what a good first month would look like. Prepare five and pick two or three depending on the conversation." },
+      { "k": "chat", "t": "Cerrar bien", "msgs": [["Tú", "Thank you for your time. I really enjoyed the conversation."], ["Tú", "The scraping challenges you mentioned sound exciting."], ["Tú", "What are the next steps in the process?"]],
+        "say": "Y cierra bien: agradece, menciona algo concreto de la conversación que te entusiasmó, y pregunta cuáles son los siguientes pasos.",
+        "en": "And close well: say thank you, mention something specific from the conversation that excited you, and ask what the next steps are." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Siempre ten preguntas preparadas", "Trabajo, calidad, retos, crecimiento", "Agradece y pregunta los siguientes pasos"],
+        "say": "Resumen: ten siempre preguntas preparadas, sobre el trabajo, la calidad, los retos y el crecimiento, y cierra agradeciendo y preguntando por los siguientes pasos. Mucho éxito.",
+        "en": "To sum up: always have questions ready, about the work, quality, challenges and growth, and close by thanking them and asking about the next steps. Best of luck." }
+    ]
+  }
+]

@@ -24,5 +24,6 @@ dist-ssr
 *.sw?
 
 # ElevenLabs API key and voice previews
-.elevenlabs.env
+.elevenlabs.env*
+*.env.txt
 voice-samples/

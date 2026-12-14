@@ -1,0 +1,107 @@
+[
+  {
+    "id": "ru-01-por-que",
+    "title": "¿Por qué Rust?",
+    "scenes": [
+      { "k": "hook", "t": "Rápido como C, sin sus sustos", "big": "segmentation fault (core dumped)", "sub": "El error clásico de memoria en C.",
+        "say": "Los lenguajes más rápidos, como C, te dejan manejar la memoria a mano, y un descuido termina en errores graves y fallos de seguridad. Rust es igual de rápido, pero revisa la memoria antes de compilar.",
+        "en": "The fastest languages, like C, let you manage memory by hand, and one slip ends in serious bugs and security holes. Rust is just as fast, but it checks memory before compiling." },
+      { "k": "vs", "t": "Tres formas de manejar la memoria", "a": { "name": "C# / JavaScript", "lines": ["Recolector de basura", "Cómodo, con pausas"] }, "b": { "name": "Rust", "lines": ["Reglas de propiedad", "Sin recolector, sin pausas"] },
+        "say": "Tú vienes de C sharp, que tiene recolector de basura: limpia la memoria por ti, a costa de algunas pausas. Rust no tiene recolector: sigue reglas de propiedad que el compilador revisa. Así logra seguridad y velocidad a la vez.",
+        "en": "You come from C sharp, which has a garbage collector: it cleans up memory for you, at the cost of some pauses. Rust has no garbage collector: it follows ownership rules that the compiler checks. That's how it gets safety and speed at the same time." },
+      { "k": "code", "t": "Cargo: tu caja de herramientas", "lines": ["cargo new scraping-core", "cargo run", "cargo test", "cargo clippy"], "ok": true, "sub": "Crear, ejecutar, probar, revisar",
+        "say": "Cargo es la herramienta de Rust para todo: cargo new crea un proyecto, cargo run lo ejecuta, cargo test corre los tests y cargo clippy te da consejos de estilo y errores comunes.",
+        "en": "Cargo is Rust's tool for everything: cargo new creates a project, cargo run runs it, cargo test runs the tests, and cargo clippy gives you style tips and catches common mistakes." },
+      { "k": "chat", "t": "El compilador es tu profesor", "msgs": [["Tú", "cargo build"], ["Compilador", "error[E0382]: borrow of moved value: `titulo`"], ["Compilador", "help: consider cloning the value"], ["Tú", "Ah, ya entiendo"]],
+        "say": "Al principio el compilador de Rust te va a rechazar mucho código. Pero sus mensajes son muy buenos: te explican el problema y suelen proponerte la solución. Léelos con calma: son clases gratis.",
+        "en": "At first the Rust compiler will reject a lot of your code. But its messages are really good: they explain the problem and often suggest the fix. Read them calmly: they're free lessons." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Rust: velocidad sin errores de memoria", "Sin recolector: reglas de propiedad", "Cargo crea, ejecuta, prueba y revisa"],
+        "say": "Resumen: Rust da velocidad sin errores de memoria, no usa recolector de basura sino reglas de propiedad, y cargo te ayuda a crear, ejecutar, probar y revisar.",
+        "en": "To sum up: Rust gives you speed without memory bugs, it uses ownership rules instead of a garbage collector, and cargo helps you create, run, test and lint." }
+    ]
+  },
+  {
+    "id": "ru-02-variables",
+    "title": "Variables que no cambian",
+    "scenes": [
+      { "k": "hook", "t": "Inmutable por defecto", "big": "let precio = 10; precio = 12;", "result": "error: cannot assign twice", "sub": "En Rust, cambiar algo es una decisión.",
+        "say": "En Rust, si declaras una variable y luego intentas cambiarla, el compilador se niega. Por defecto, las variables no cambian. Cambiar algo tiene que ser una decisión explícita.",
+        "en": "In Rust, if you declare a variable and then try to change it, the compiler refuses. By default, variables don't change. Changing something has to be an explicit decision." },
+      { "k": "code", "t": "mut: lo dices en voz alta", "lines": ["let mut precio = 10.0;", "precio = 12.5; // bien: ahora sí", "let iva = 0.18; // nunca cambia"], "ok": true, "sub": "Quien lee sabe qué puede cambiar",
+        "say": "Si quieres que cambie, escribes mut, de mutable. La ventaja: cualquiera que lea tu código sabe de un vistazo qué valores pueden cambiar y cuáles no.",
+        "en": "If you want it to change, you write mut, for mutable. The benefit: anyone reading your code knows at a glance which values can change and which can't." },
+      { "k": "table", "t": "Tipos básicos", "cols": ["Tipo", "Ejemplo"], "rows": [["i32 / u32", "-5 / 5 (enteros con y sin signo)"], ["f64", "51.77"], ["bool", "true"], ["char", "'£'"], ["String / &str", "texto propio / texto prestado"]], "hl": [4],
+        "say": "Los tipos básicos: i treinta y dos para enteros con signo, u para enteros sin signo, f sesenta y cuatro para decimales, bool y char. Y para texto hay dos: String y la referencia a str. Esa diferencia la entenderás con ownership.",
+        "en": "The basic types: i thirty-two for signed integers, u for unsigned integers, f sixty-four for decimals, bool and char. And for text there are two: String and a str reference. You'll understand that difference with ownership." },
+      { "k": "code", "t": "Shadowing: volver a declarar", "lines": ["let precio = \"51.77\";", "let precio: f64 = precio.parse().unwrap();", "// mismo nombre, nuevo tipo"], "sub": "Una variable nueva que tapa a la anterior",
+        "say": "Rust te permite volver a declarar una variable con el mismo nombre: se llama shadowing. Es útil para transformar un dato, por ejemplo de texto a número, sin inventar nombres nuevos.",
+        "en": "Rust lets you declare a variable again with the same name: it's called shadowing. It's handy for transforming a value, say from text to a number, without inventing new names." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Inmutable por defecto", "mut para poder cambiar", "String es tuyo, &str es prestado"],
+        "say": "Resumen: en Rust todo es inmutable por defecto, escribes mut cuando algo debe cambiar, y hay dos tipos de texto: String, que es tuyo, y la referencia a str, que es prestada.",
+        "en": "To sum up: in Rust everything is immutable by default, you write mut when something needs to change, and there are two kinds of text: String, which you own, and a str reference, which is borrowed." }
+    ]
+  },
+  {
+    "id": "ru-03-ownership",
+    "title": "Cada cosa tiene un dueño",
+    "scenes": [
+      { "k": "hook", "t": "La regla que lo cambia todo", "big": "Cada valor tiene un solo dueño", "sub": "Y cuando el dueño se va, el valor se libera.",
+        "say": "La idea central de Rust cabe en una frase: cada valor tiene un solo dueño. Cuando el dueño sale de su bloque de código, el valor se libera automáticamente. Sin recolector de basura.",
+        "en": "Rust's central idea fits in one sentence: every value has exactly one owner. When the owner goes out of its block of code, the value is freed automatically. No garbage collector." },
+      { "k": "code", "t": "Mover: el dueño cambia", "lines": ["let a = String::from(\"libro\");", "let b = a;           // el valor se mueve a b", "println!(\"{}\", a);  // error: a ya no es dueño"], "ok": false, "sub": "error[E0382]: borrow of moved value",
+        "say": "Si asignas un String a otra variable, el valor se mueve: b pasa a ser la dueña y a queda vacía. Si intentas usar a, el compilador te detiene. Así nunca hay dos dueños liberando la misma memoria.",
+        "en": "If you assign a String to another variable, the value moves: b becomes the owner and a is left empty. If you try to use a, the compiler stops you. That way there are never two owners freeing the same memory." },
+      { "k": "vs", "t": "Mover o copiar", "a": { "name": "Se mueven", "lines": ["String, Vec, tus structs", "Datos en el heap"] }, "b": { "name": "Se copian", "lines": ["i32, f64, bool, char", "Pequeños, tipo Copy"] },
+        "say": "No todo se mueve. Los tipos pequeños, como números y booleanos, se copian, porque copiarlos es barato. Los que guardan datos grandes, como String o Vec, se mueven.",
+        "en": "Not everything moves. Small types, like numbers and booleans, are copied, because copying them is cheap. Types that hold large data, like String or Vec, are moved." },
+      { "k": "code", "t": "clone: copiar a propósito", "lines": ["let a = String::from(\"libro\");", "let b = a.clone();", "println!(\"{} {}\", a, b); // bien: dos valores"], "ok": true, "sub": "Cuesta: duplica los datos",
+        "say": "Si de verdad necesitas dos copias, llamas a clone. Funciona, pero duplica los datos, así que úsalo a propósito, no para callar al compilador. Muchas veces lo que necesitas es prestar.",
+        "en": "If you really need two copies, you call clone. It works, but it duplicates the data, so use it on purpose, not just to silence the compiler. Often what you actually need is to borrow." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Un valor, un dueño", "Asignar mueve; los tipos pequeños se copian", "clone copia a propósito"],
+        "say": "Resumen: cada valor tiene un dueño, asignar mueve el valor salvo en los tipos pequeños que se copian, y clone hace una copia a propósito.",
+        "en": "To sum up: every value has one owner, assigning moves the value except for small types, which are copied, and clone makes a copy on purpose." }
+    ]
+  },
+  {
+    "id": "ru-04-prestamos",
+    "title": "Prestar sin regalar",
+    "scenes": [
+      { "k": "hook", "t": "Quiero leerlo, no quedármelo", "big": "fn contar(texto: String)", "sub": "Pasar el String lo mueve dentro de la función.",
+        "say": "Quieres una función que cuente las palabras de un texto. Si le pasas el String, se mueve dentro de la función y lo pierdes. Pero tú solo querías prestárselo para que lo lea.",
+        "en": "You want a function that counts the words in a text. If you pass it the String, it moves into the function and you lose it. But you only wanted to lend it so it could read it." },
+      { "k": "code", "t": "& presta para leer", "lines": ["fn contar(texto: &str) -> usize {", "    texto.split_whitespace().count()", "}", "let t = String::from(\"hola mundo\");", "contar(&t); // t sigue siendo tuyo"], "ok": true, "sub": "Una referencia: mirar sin ser dueño",
+        "say": "El ampersand crea una referencia: un préstamo. La función puede leer el texto, pero no es su dueña, así que cuando termina, t sigue siendo tuyo. Por eso las funciones suelen recibir referencias.",
+        "en": "The ampersand creates a reference: a loan. The function can read the text, but it doesn't own it, so when it finishes, t is still yours. That's why functions usually take references." },
+      { "k": "code", "t": "&mut presta para modificar", "lines": ["fn agregar(lista: &mut Vec<String>) {", "    lista.push(String::from(\"nuevo\"));", "}", "agregar(&mut libros);"], "ok": true, "sub": "Préstamo mutable: puede cambiarlo",
+        "say": "Si la función necesita modificar el dato, le haces un préstamo mutable con ampersand mut. Puede cambiarlo, pero sigue sin ser la dueña.",
+        "en": "If the function needs to modify the data, you give it a mutable loan with ampersand mut. It can change it, but it still isn't the owner." },
+      { "k": "vs", "t": "La regla de los préstamos", "a": { "name": "Muchos lectores", "lines": ["Varias &", "Al mismo tiempo, sin problema"] }, "b": { "name": "Un escritor", "lines": ["Una sola &mut", "Y nadie más mientras tanto"] },
+        "say": "La regla de oro: puedes tener muchos préstamos de lectura a la vez, o uno solo de escritura, pero nunca las dos cosas al mismo tiempo. Así es imposible que alguien lea un dato mientras otro lo cambia.",
+        "en": "The golden rule: you can have many read loans at once, or a single write loan, but never both at the same time. That makes it impossible for someone to read data while someone else changes it." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["& presta para leer", "&mut presta para modificar", "Muchos lectores o un escritor, nunca ambos"],
+        "say": "Resumen: el ampersand presta para leer, ampersand mut presta para modificar, y puedes tener muchos lectores o un solo escritor, nunca ambos a la vez.",
+        "en": "To sum up: the ampersand lends for reading, ampersand mut lends for modifying, and you can have many readers or a single writer, never both at once." }
+    ]
+  },
+  {
+    "id": "ru-05-structs-enums",
+    "title": "Tus propios tipos",
+    "scenes": [
+      { "k": "hook", "t": "Un producto en Rust", "big": "struct Producto { ... }", "sub": "Como una interface de TypeScript, pero con métodos aparte.",
+        "say": "En TypeScript describías un producto con una interface. En Rust usas un struct: un tipo con campos con nombre. Y sus métodos se escriben aparte, en un bloque impl.",
+        "en": "In TypeScript you described a product with an interface. In Rust you use a struct: a type with named fields. And its methods are written separately, in an impl block." },
+      { "k": "code", "t": "struct e impl", "lines": ["struct Producto { titulo: String, precio: f64 }", "impl Producto {", "    fn con_iva(&self) -> f64 { self.precio * 1.18 }", "}"], "ok": true, "sub": "&self: el método toma prestado el producto",
+        "say": "El struct define los datos, y el bloque impl, los métodos. Fíjate en ampersand self: el método toma prestado el producto para leerlo, igual que viste con las referencias.",
+        "en": "The struct defines the data, and the impl block, the methods. Notice ampersand self: the method borrows the product to read it, just like you saw with references." },
+      { "k": "code", "t": "enum: una cosa u otra, con datos", "lines": ["enum Estado {", "    Pendiente,", "    Descargado { bytes: usize },", "    Fallido(String),", "}"], "sub": "Cada variante puede llevar sus propios datos",
+        "say": "Un enum dice que un valor es una de varias variantes. Lo especial de Rust es que cada variante puede llevar sus propios datos: Descargado lleva los bytes y Fallido, el mensaje de error.",
+        "en": "An enum says a value is one of several variants. What's special in Rust is that each variant can carry its own data: Downloaded carries the bytes and Failed, the error message." },
+      { "k": "code", "t": "match: cubrir todos los casos", "lines": ["match estado {", "    Estado::Pendiente => println!(\"en cola\"),", "    Estado::Descargado { bytes } => println!(\"{bytes} bytes\"),", "    Estado::Fallido(msg) => eprintln!(\"error: {msg}\"),", "}"], "ok": true, "sub": "Si olvidas una variante, no compila",
+        "say": "Con match revisas cada variante y sacas sus datos. Y si olvidas una, el código no compila. Es como las uniones discriminadas de TypeScript, pero el compilador te obliga a cubrir todo.",
+        "en": "With match you go through each variant and pull out its data. And if you forget one, the code doesn't compile. It's like TypeScript's discriminated unions, but the compiler forces you to cover everything." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["struct agrupa datos, impl agrega métodos", "enum: variantes que llevan datos", "match te obliga a cubrir todas"],
+        "say": "Resumen: un struct agrupa datos y el impl le agrega métodos, un enum tiene variantes que llevan datos, y match te obliga a cubrirlas todas.",
+        "en": "To sum up: a struct groups data and impl adds methods to it, an enum has variants that carry data, and match forces you to cover them all." }
+    ]
+  }
+]

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "ax-01-tokio",
+    "title": "Async en Rust",
+    "scenes": [
+      { "k": "hook", "t": "10,000 clientes a la vez", "big": "1 hilo por cliente = 10,000 hilos", "sub": "Demasiada memoria solo para esperar.",
+        "say": "Tu API recibe diez mil clientes a la vez. Si cada uno ocupara un hilo del sistema esperando a la base de datos, gastarías muchísima memoria solo en esperar. Por eso Rust usa async.",
+        "en": "Your API gets ten thousand clients at once. If each one took up a system thread waiting on the database, you'd spend a huge amount of memory just waiting. That's why Rust uses async." },
+      { "k": "chat", "t": "Un mesero, muchas mesas", "msgs": [["Mesa 1", "Un café, por favor"], ["Mesero (Tokio)", "Pedido a la cocina. Voy a la mesa 2"], ["Mesa 2", "La cuenta"], ["Mesero (Tokio)", "Aquí tiene. Mesa 1: su café está listo"]],
+        "say": "Piensa en un mesero que atiende muchas mesas: lleva un pedido a la cocina y, mientras espera, atiende otra mesa. Tokio es ese mesero: unos pocos hilos que reparten el trabajo de miles de tareas que esperan.",
+        "en": "Think of a waiter serving many tables: they take an order to the kitchen and, while waiting, serve another table. Tokio is that waiter: a few threads sharing out the work of thousands of waiting tasks." },
+      { "k": "code", "t": "#[tokio::main] y .await", "lines": ["#[tokio::main]", "async fn main() {", "    let html = reqwest::get(url).await?.text().await?;", "}"], "ok": true, "sub": "Muy parecido a async/await de TypeScript",
+        "say": "La sintaxis te va a resultar familiar: async fn y await, como en TypeScript. Con la marca tokio main arriba de main, Tokio pone en marcha al mesero. Fíjate que en Rust el await va después, con un punto.",
+        "en": "The syntax will feel familiar: async fn and await, just like TypeScript. With the tokio main attribute above main, Tokio starts the waiter. Notice that in Rust the await goes after, with a dot." },
+      { "k": "vs", "t": "Una diferencia importante", "a": { "name": "Promise (JS)", "lines": ["Empieza a trabajar al crearla", "Aunque nadie la espere"] }, "b": { "name": "Future (Rust)", "lines": ["No hace nada hasta el .await", "Es perezosa"] },
+        "say": "Una diferencia clave: en JavaScript, una promesa empieza a trabajar en cuanto la creas. En Rust, un future es perezoso: no hace nada hasta que alguien le hace await.",
+        "en": "One key difference: in JavaScript, a promise starts working as soon as you create it. In Rust, a future is lazy: it does nothing until someone awaits it." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Async: esperar sin bloquear un hilo", "Tokio reparte miles de tareas", "Los futures no hacen nada sin .await"],
+        "say": "Resumen: async permite esperar sin bloquear un hilo, Tokio reparte miles de tareas entre pocos hilos, y en Rust los futures no hacen nada hasta el await.",
+        "en": "To sum up: async lets you wait without blocking a thread, Tokio shares thousands of tasks among a few threads, and in Rust futures do nothing until they're awaited." }
+    ]
+  },
+  {
+    "id": "ax-02-router",
+    "title": "Rutas y handlers en Axum",
+    "scenes": [
+      { "k": "hook", "t": "Tu API en 15 líneas", "big": "GET /products · POST /products", "sub": "Axum conecta rutas con funciones.",
+        "say": "Vas a construir una API con dos rutas: una para listar productos y otra para crear uno. Axum es el framework web que conecta cada ruta con una función de Rust.",
+        "en": "You're going to build an API with two routes: one to list products and one to create a product. Axum is the web framework that connects each route to a Rust function." },
+      { "k": "code", "t": "El Router", "lines": ["let app = Router::new()", "    .route(\"/products\", get(listar).post(crear))", "    .with_state(estado);", "axum::serve(listener, app).await?;"], "ok": true, "sub": "Ruta + método → función",
+        "say": "El Router asocia cada ruta y método con una función, llamada handler. Aquí, un GET a products llama a listar y un POST llama a crear. with_state comparte datos, como la conexión a la base.",
+        "en": "The Router pairs each route and method with a function, called a handler. Here, a GET to products calls list and a POST calls create. with_state shares data, like the database connection." },
+      { "k": "code", "t": "Extractors: Axum te da lo que pides", "lines": ["async fn crear(", "    State(db): State<PgPool>,", "    Json(nuevo): Json<NuevoProducto>,", ") -> (StatusCode, Json<Producto>) { ... }"], "ok": true, "sub": "Los parámetros dicen qué necesitas",
+        "say": "Lo mágico de Axum son los extractors: en los parámetros del handler pides lo que necesitas, como el estado o un cuerpo JSON, y Axum te lo entrega ya convertido. Si el JSON no encaja, responde un error solo.",
+        "en": "The magic of Axum is extractors: in the handler's parameters you ask for what you need, like the state or a JSON body, and Axum hands it to you already converted. If the JSON doesn't fit, it answers with an error on its own." },
+      { "k": "flow", "t": "El camino de una petición", "nodes": ["POST /products", "Router", "Extractors", "crear()", "201 + JSON"],
+        "say": "El camino completo: llega la petición, el Router elige el handler, los extractors preparan los datos, tu función hace el trabajo, y lo que devuelves se convierte en la respuesta HTTP.",
+        "en": "The full path: the request arrives, the Router picks the handler, the extractors prepare the data, your function does the work, and whatever you return becomes the HTTP response." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Router: ruta + método → handler", "Extractors: State, Json, Path", "Lo que devuelves es la respuesta"],
+        "say": "Resumen: el Router conecta rutas y métodos con handlers, los extractors como State, Json y Path te dan los datos ya listos, y lo que devuelves se convierte en la respuesta.",
+        "en": "To sum up: the Router connects routes and methods to handlers, extractors like State, Json and Path give you data ready to use, and whatever you return becomes the response." }
+    ]
+  },
+  {
+    "id": "ax-03-sqlx",
+    "title": "SQL revisado al compilar",
+    "scenes": [
+      { "k": "hook", "t": "Un error de SQL en producción", "big": "column \"prise\" does not exist", "sub": "El typo pasó todos los tests.",
+        "say": "Escribes prise en lugar de price dentro de una consulta SQL. Como el SQL es solo texto, nadie lo revisa hasta que se ejecuta en producción. sqlx puede revisarlo antes.",
+        "en": "You write prise instead of price inside an SQL query. Since SQL is just text, nobody checks it until it runs in production. sqlx can check it earlier." },
+      { "k": "code", "t": "Un pool de conexiones", "lines": ["let pool = PgPoolOptions::new()", "    .max_connections(5)", "    .connect(&std::env::var(\"DATABASE_URL\")?).await?;"], "ok": true, "sub": "Conexiones reutilizables",
+        "say": "Primero creas un pool: un grupo de conexiones a PostgreSQL que se reutilizan. Abrir una conexión nueva por cada petición sería lento. La dirección de la base viene de una variable de entorno.",
+        "en": "First you create a pool: a group of PostgreSQL connections that get reused. Opening a new connection for every request would be slow. The database address comes from an environment variable." },
+      { "k": "code", "t": "query_as! revisa al compilar", "lines": ["let productos = sqlx::query_as!(", "    Producto,", "    \"SELECT titulo, precio FROM productos WHERE precio < $1\",", "    maximo", ")", ".fetch_all(&pool).await?;"], "ok": true, "sub": "Si una columna no existe, no compila",
+        "say": "Con la macro query_as, sqlx se conecta a tu base mientras compilas y revisa que las columnas existan y que los tipos encajen con tu struct. El typo de prise ya no compilaría.",
+        "en": "With the query_as macro, sqlx connects to your database while you compile and checks that the columns exist and that the types match your struct. The prise typo would no longer compile." },
+      { "k": "vs", "t": "Siempre parámetros", "a": { "name": "format!(\"... {}\", x)", "lines": ["Pega texto en el SQL", "Inyección SQL"] }, "b": { "name": "$1 + .bind(x)", "lines": ["El valor viaja aparte", "Seguro"] },
+        "say": "Igual que en Node, los valores van como parámetros, con signo de dólar y número, nunca pegados con format. Es la defensa contra la inyección SQL.",
+        "en": "Just like in Node, values go in as parameters, with a dollar sign and a number, never glued in with format. That's the defense against SQL injection." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Un pool reutiliza conexiones", "query_as! revisa el SQL al compilar", "Valores siempre como parámetros"],
+        "say": "Resumen: un pool reutiliza conexiones, query_as revisa el SQL al compilar, y los valores siempre van como parámetros.",
+        "en": "To sum up: a pool reuses connections, query_as checks the SQL at compile time, and values always go in as parameters." }
+    ]
+  },
+  {
+    "id": "ax-04-errores",
+    "title": "Respuestas que explican",
+    "scenes": [
+      { "k": "hook", "t": "Un 500 para todo", "big": "500 Internal Server Error", "sub": "¿El cliente se equivocó o el servidor se cayó?",
+        "say": "Tu API responde quinientos para todo: si el cliente mandó datos malos, si el producto no existe, si la base se cayó. Quien usa tu API no sabe qué hizo mal. Los códigos de estado son parte del contrato.",
+        "en": "Your API answers five hundred for everything: if the client sent bad data, if the product doesn't exist, if the database went down. Whoever uses your API has no idea what they did wrong. Status codes are part of the contract." },
+      { "k": "table", "t": "El código correcto", "cols": ["Situación", "Código"], "rows": [["Creaste un producto", "201 Created"], ["Cuerpo JSON inválido", "400 Bad Request"], ["El producto no existe", "404 Not Found"], ["Ya existe esa url", "409 Conflict"], ["Falló la base de datos", "500 Internal Server Error"]], "hl": [1],
+        "say": "Cada situación tiene su código: doscientos uno al crear, cuatrocientos si el cuerpo es inválido, cuatrocientos cuatro si no existe, cuatrocientos nueve si choca con algo existente, y quinientos solo cuando falla el servidor.",
+        "en": "Each situation has its code: two oh one when creating, four hundred if the body is invalid, four oh four if it doesn't exist, four oh nine if it clashes with something that exists, and five hundred only when the server fails." },
+      { "k": "code", "t": "Tu error se convierte en respuesta", "lines": ["impl IntoResponse for ApiError {", "    fn into_response(self) -> Response {", "        let (code, msg) = match self {", "            ApiError::NoExiste => (StatusCode::NOT_FOUND, \"no existe\"),", "            ApiError::Db(_) => (StatusCode::INTERNAL_SERVER_ERROR, \"error interno\"),", "        };", "        (code, Json(json!({ \"error\": msg }))).into_response()", "    }", "}"], "ok": true, "sub": "Un solo lugar decide los códigos",
+        "say": "En Axum, haces que tu tipo de error implemente IntoResponse. Así, en un solo lugar decides qué código y qué mensaje corresponde a cada error, y tus handlers solo usan el signo de interrogación.",
+        "en": "In Axum, you make your error type implement IntoResponse. That way, in one single place you decide which code and message goes with each error, and your handlers just use the question mark." },
+      { "k": "code", "t": "Probarlo sin abrir un puerto", "lines": ["let res = app.oneshot(", "    Request::post(\"/products\").header(\"content-type\", \"application/json\").body(Body::from(\"{}\"))?", ").await?;", "assert_eq!(res.status(), StatusCode::BAD_REQUEST);"], "ok": true, "sub": "Tu test de hoy: el 400",
+        "say": "Para probarlo, le mandas una petición directamente al Router con oneshot, sin abrir un puerto real, y compruebas el código. Uno de tus tres tests de hoy es justo este: cuerpo inválido, cuatrocientos.",
+        "en": "To test it, you send a request straight to the Router with oneshot, without opening a real port, and check the status code. One of your three tests today is exactly this: invalid body, four hundred." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["El código de estado es parte del contrato", "IntoResponse centraliza los errores", "oneshot prueba el Router sin puerto"],
+        "say": "Resumen: el código de estado es parte del contrato, IntoResponse centraliza cómo se responde a cada error, y oneshot prueba el Router sin abrir un puerto.",
+        "en": "To sum up: the status code is part of the contract, IntoResponse centralizes how each error is answered, and oneshot tests the Router without opening a port." }
+    ]
+  },
+  {
+    "id": "ax-05-cors-react",
+    "title": "React habla con tu API",
+    "scenes": [
+      { "k": "hook", "t": "Funciona en Postman, falla en React", "big": "blocked by CORS policy", "sub": "El navegador te protege… de tu propia API.",
+        "say": "Tu API responde perfecto en Postman, pero desde React el navegador muestra un error de CORS. No es un bug de tu código: es una regla de seguridad del navegador.",
+        "en": "Your API answers perfectly in Postman, but from React the browser shows a CORS error. It's not a bug in your code: it's a browser security rule." },
+      { "k": "chat", "t": "La pregunta del navegador", "msgs": [["Navegador", "localhost:5173 quiere leer tu respuesta. ¿Le dejo?"], ["API", "(sin cabecera Access-Control-Allow-Origin)"], ["Navegador", "Entonces la bloqueo"], ["API (con CORS)", "Access-Control-Allow-Origin: http://localhost:5173"]],
+        "say": "Cuando una página de un origen quiere leer datos de otro origen, el navegador pregunta. Si la API no responde con la cabecera Access Control Allow Origin, la respuesta se bloquea. Postman no es un navegador, por eso ahí funcionaba.",
+        "en": "When a page from one origin wants to read data from another origin, the browser asks. If the API doesn't answer with the Access-Control-Allow-Origin header, the response gets blocked. Postman isn't a browser, which is why it worked there." },
+      { "k": "code", "t": "CORS en Axum", "lines": ["let cors = CorsLayer::new()", "    .allow_origin(\"http://localhost:5173\".parse::<HeaderValue>()?)", "    .allow_methods([Method::GET, Method::POST]);", "let app = Router::new()/* rutas */.layer(cors);"], "ok": true, "sub": "Permite solo tu frontend",
+        "say": "En Axum lo resuelves con la capa CorsLayer de tower http: permites el origen de tu frontend y los métodos que usa. Evita permitir cualquier origen en producción.",
+        "en": "In Axum you solve it with the CorsLayer from tower-http: you allow your frontend's origin and the methods it uses. Avoid allowing any origin in production." },
+      { "k": "code", "t": "La URL de la API en una variable", "lines": ["// web/.env", "VITE_API_URL=http://localhost:3000", "const res = await fetch(`${import.meta.env.VITE_API_URL}/products`);"], "ok": true, "sub": "Otra URL en producción, sin tocar el código",
+        "say": "Y en React, la dirección de la API va en una variable de entorno, no escrita a mano en el código. Así, en producción cambias el valor y el código queda igual.",
+        "en": "And in React, the API address goes in an environment variable, not hardcoded. That way, in production you change the value and the code stays the same." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["CORS es una regla del navegador", "La API autoriza orígenes con una cabecera", "La URL de la API en una variable de entorno"],
+        "say": "Resumen: CORS es una regla del navegador, la API autoriza orígenes con la cabecera Access Control Allow Origin, y la dirección de la API va en una variable de entorno.",
+        "en": "To sum up: CORS is a browser rule, the API authorizes origins with the Access-Control-Allow-Origin header, and the API address goes in an environment variable." }
+    ]
+  }
+]

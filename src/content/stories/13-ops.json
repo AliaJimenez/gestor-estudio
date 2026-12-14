@@ -1,0 +1,113 @@
+[
+  {
+    "id": "op-01-docker",
+    "title": "Contenedores",
+    "scenes": [
+      { "k": "hook", "t": "«En mi máquina funciona»", "big": "Node 22 · Postgres 16 · Rust 1.8x", "sub": "En la máquina del cliente hay otras versiones.",
+        "say": "Tu proyecto funciona en tu laptop, pero en la del cliente hay otra versión de Node, otra de Postgres, y nada arranca. Docker empaqueta tu programa con todo lo que necesita.",
+        "en": "Your project works on your laptop, but the client's machine has a different version of Node, a different Postgres, and nothing starts. Docker packages your program with everything it needs." },
+      { "k": "vs", "t": "Imagen y contenedor", "a": { "name": "Imagen", "lines": ["La receta congelada", "Se construye una vez"] }, "b": { "name": "Contenedor", "lines": ["La receta en marcha", "Puedes tener varios"] },
+        "say": "Dos palabras clave: la imagen es como una receta congelada, con el sistema, las dependencias y tu código. El contenedor es esa receta en marcha. De una imagen puedes arrancar varios contenedores.",
+        "en": "Two key words: an image is like a frozen recipe, with the system, the dependencies and your code. A container is that recipe running. From one image you can start several containers." },
+      { "k": "code", "t": "Un Dockerfile", "lines": ["FROM node:22-slim", "WORKDIR /app", "COPY package*.json ./", "RUN npm ci", "COPY . .", "CMD [\"node\", \"dist/crawler.js\"]"], "ok": true, "sub": "Cada línea es una capa",
+        "say": "El Dockerfile es la receta: parte de una imagen base, copia archivos, instala dependencias y dice qué comando ejecutar. Copiar primero el package punto json aprovecha la caché: si no cambió, no reinstala todo.",
+        "en": "The Dockerfile is the recipe: it starts from a base image, copies files, installs dependencies and says which command to run. Copying package dot json first takes advantage of the cache: if it didn't change, it doesn't reinstall everything." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Docker empaqueta el programa con su entorno", "Imagen: receta · Contenedor: en marcha", "Copia dependencias antes que el código"],
+        "say": "Resumen: Docker empaqueta tu programa con su entorno, la imagen es la receta y el contenedor la receta en marcha, y copiar las dependencias antes que el código acelera las construcciones.",
+        "en": "To sum up: Docker packages your program with its environment, the image is the recipe and the container is the recipe running, and copying dependencies before the code speeds up builds." }
+    ]
+  },
+  {
+    "id": "op-02-compose",
+    "title": "Todo el proyecto con un comando",
+    "scenes": [
+      { "k": "hook", "t": "Tres programas que arrancar", "big": "postgres · api · crawler", "sub": "En orden, con las variables correctas.",
+        "say": "scraping lab tiene tres piezas: la base de datos, la API y el crawler. Arrancarlas a mano, en orden y con las variables correctas, es fácil de olvidar. Docker Compose lo hace con un comando.",
+        "en": "scraping-lab has three pieces: the database, the API and the crawler. Starting them by hand, in order and with the right variables, is easy to get wrong. Docker Compose does it with one command." },
+      { "k": "code", "t": "docker-compose.yml", "lines": ["services:", "  db:", "    image: postgres:16", "    environment: { POSTGRES_PASSWORD: dev }", "    volumes: [\"datos:/var/lib/postgresql/data\"]", "  api:", "    build: ./api", "    environment: { DATABASE_URL: postgres://postgres:dev@db/postgres }", "    depends_on: [db]", "volumes: { datos: {} }"], "ok": true, "sub": "Los servicios se encuentran por su nombre",
+        "say": "En el archivo compose describes cada servicio. Fíjate en la dirección de la base: usa db como nombre del servidor. Dentro de la red de Compose, los servicios se encuentran por su nombre. El volumen guarda los datos aunque borres el contenedor.",
+        "en": "In the compose file you describe each service. Look at the database address: it uses db as the host name. Inside the Compose network, services find each other by name. The volume keeps the data even if you delete the container." },
+      { "k": "table", "t": "Los comandos del día a día", "cols": ["Comando", "Hace"], "rows": [["docker compose up -d", "arranca todo en segundo plano"], ["docker compose logs -f api", "sigue los logs de la API"], ["docker compose ps", "qué está corriendo"], ["docker compose down", "lo apaga todo"]], "hl": [1],
+        "say": "Los comandos que más usarás: up guion d arranca todo, logs guion f sigue los mensajes de un servicio, ps muestra qué está corriendo, y down lo apaga todo.",
+        "en": "The commands you'll use most: up dash d starts everything, logs dash f follows a service's messages, ps shows what's running, and down shuts it all off." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Compose arranca varios servicios juntos", "Se encuentran por su nombre (db)", "Los volúmenes guardan los datos"],
+        "say": "Resumen: Compose arranca varios servicios juntos, dentro de su red se encuentran por su nombre, y los volúmenes conservan los datos.",
+        "en": "To sum up: Compose starts several services together, inside its network they find each other by name, and volumes keep the data." }
+    ]
+  },
+  {
+    "id": "op-03-logs",
+    "title": "Detective con logs",
+    "scenes": [
+      { "k": "hook", "t": "El crawler terminó «bien»… con 0 productos", "big": "Listo: sin errores", "result": "0 productos guardados", "sub": "Sin logs, no sabes por qué.",
+        "say": "Tu crawler termina sin errores, pero guardó cero productos. ¿El sitio cambió? ¿Te bloquearon? ¿Falló la base? Sin buenos logs, solo puedes adivinar.",
+        "en": "Your crawler finishes without errors, but it saved zero products. Did the site change? Did you get blocked? Did the database fail? Without good logs, you can only guess." },
+      { "k": "vs", "t": "Texto suelto o logs estructurados", "a": { "name": "console.log", "lines": ["\"error en la página\"", "Difícil de buscar"] }, "b": { "name": "pino / tracing", "lines": ["{\"level\":\"warn\",\"url\":…,\"items\":0}", "Se filtra y se cuenta"] },
+        "say": "Un console log con texto suelto es difícil de buscar. Los logs estructurados, con pino en Node o tracing en Rust, escriben JSON con campos: nivel, url, cantidad de elementos. Así puedes filtrar y contar.",
+        "en": "A console log with loose text is hard to search. Structured logs, with pino in Node or tracing in Rust, write JSON with fields: level, url, number of items. That way you can filter and count." },
+      { "k": "code", "t": "Registrar lo que importa", "lines": ["log.info({ url, status: res.status }, 'página descargada');", "log.warn({ url, selector: '.price_color', encontrados: 0 }, 'selector sin resultados');"], "ok": true, "sub": "El warn delata un selector roto",
+        "say": "Registra lo que te ayudará a investigar: qué url, qué código de estado, qué selector y cuántos elementos encontró. Un warn de selector sin resultados te delata al instante un selector roto.",
+        "en": "Log what will help you investigate: which url, which status code, which selector and how many items it found. A selector-with-no-results warning instantly gives away a broken selector." },
+      { "k": "code", "t": "Preguntar a los logs", "lines": ["fields @timestamp, url, selector", "| filter level = 'warn' and encontrados = 0", "| stats count(*) by selector"], "ok": true, "sub": "Estilo CloudWatch Logs Insights",
+        "say": "Con logs estructurados puedes hacer preguntas, como en CloudWatch Logs Insights de AWS: filtra los avisos con cero resultados y cuéntalos por selector. En segundos sabes cuál se rompió.",
+        "en": "With structured logs you can ask questions, like in AWS CloudWatch Logs Insights: filter the warnings with zero results and count them by selector. In seconds you know which one broke." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Logs estructurados en JSON", "Registra url, estado, selector y cantidad", "Filtra y cuenta para encontrar la causa"],
+        "say": "Resumen: usa logs estructurados en JSON, registra url, estado, selector y cantidad, y filtra y cuenta para encontrar la causa en segundos.",
+        "en": "To sum up: use structured JSON logs, record the url, status, selector and count, and filter and count to find the cause in seconds." }
+    ]
+  },
+  {
+    "id": "op-04-prs",
+    "title": "Pull requests que da gusto revisar",
+    "scenes": [
+      { "k": "hook", "t": "+2,431 −1,203 líneas", "big": "PR: «varios cambios»", "sub": "Nadie quiere revisarlo.",
+        "say": "Un pull request de dos mil líneas con el título varios cambios. Nadie quiere revisarlo, y quien lo revisa aprueba sin leer. Un buen PR es pequeño y se explica solo.",
+        "en": "A two-thousand-line pull request titled various changes. Nobody wants to review it, and whoever does approves it without reading. A good PR is small and explains itself." },
+      { "k": "steps", "t": "Una buena descripción", "steps": ["Qué cambia (en una frase)", "Por qué hacía falta", "Cómo probarlo", "Riesgos o dudas"],
+        "say": "La descripción responde cuatro preguntas: qué cambia, por qué hacía falta, cómo probarlo y qué riesgos tiene. En inglés, claro y corto. Es lo que vas a practicar en cada PR de scraping lab.",
+        "en": "The description answers four questions: what changes, why it was needed, how to test it, and what the risks are. In English, clear and short. That's what you'll practice in every scraping-lab PR." },
+      { "k": "chat", "t": "Revisar con amabilidad", "msgs": [["Revisora", "nit: este nombre podría ser más claro, ¿precioFinal?"], ["Revisora", "Pregunta: ¿qué pasa si la página no trae precio?"], ["Autora", "¡Buena pregunta! Agrego un test para ese caso"], ["Revisora", "Aprobado. ¡Gracias por los tests!"]],
+        "say": "Al revisar, comenta el código, no a la persona. Marca los detalles menores como nit, haz preguntas en lugar de órdenes, y reconoce lo que está bien hecho.",
+        "en": "When reviewing, comment on the code, not the person. Mark minor details as nit, ask questions instead of giving orders, and acknowledge what's done well." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["PRs pequeños, una idea cada uno", "Qué, por qué, cómo probar, riesgos", "Comenta el código, no a la persona"],
+        "say": "Resumen: los PRs pequeños tienen una idea cada uno, la descripción dice qué, por qué, cómo probar y riesgos, y al revisar comentas el código, no a la persona.",
+        "en": "To sum up: small PRs carry one idea each, the description says what, why, how to test and the risks, and when reviewing you comment on the code, not the person." }
+    ]
+  },
+  {
+    "id": "op-05-ia",
+    "title": "Revisar código hecho por IA",
+    "scenes": [
+      { "k": "hook", "t": "Compila. ¿Está bien?", "big": "La IA escribió el endpoint en 10 segundos", "sub": "Revisarlo es tu trabajo.",
+        "say": "Una IA te escribe un endpoint completo en diez segundos, y compila. Pero compilar no significa estar bien. Revisar código generado por IA es una habilidad que te van a preguntar.",
+        "en": "An AI writes a complete endpoint for you in ten seconds, and it compiles. But compiling doesn't mean it's right. Reviewing AI-generated code is a skill you'll be asked about." },
+      { "k": "steps", "t": "Lista de revisión", "steps": ["¿Hace lo que pide la tarea, y nada más?", "¿Existen esas funciones y librerías?", "¿Valida entradas y maneja errores?", "¿Hay SQL armado con texto o secretos en el código?", "¿Tiene tests que fallarían si está mal?"],
+        "say": "Revisa con una lista: que haga lo que pide la tarea y nada más, que las funciones y librerías existan de verdad, que valide entradas y maneje errores, que no arme SQL pegando texto ni tenga secretos, y que tenga tests útiles.",
+        "en": "Review with a checklist: that it does what the task asks and nothing more, that the functions and libraries really exist, that it validates input and handles errors, that it doesn't build SQL by gluing text or contain secrets, and that it has useful tests." },
+      { "k": "code", "t": "Que las herramientas trabajen", "lines": ["cargo test", "cargo clippy -- -D warnings", "npm test && npx tsc --noEmit"], "ok": true, "sub": "Tu tarea de hoy: clippy sin avisos",
+        "say": "Y deja que las herramientas trabajen primero: tests, el compilador y clippy, que detecta patrones sospechosos. Hoy vas a revisar un endpoint generado por IA justo así.",
+        "en": "And let the tools do the first pass: tests, the compiler, and clippy, which catches suspicious patterns. Today you'll review an AI-generated endpoint exactly this way." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Compilar no es estar bien", "Revisa con una lista", "Tests, tsc y clippy primero"],
+        "say": "Resumen: que compile no significa que esté bien, revisa con una lista concreta, y deja que los tests, tsc y clippy hagan la primera revisión.",
+        "en": "To sum up: compiling doesn't mean it's right, review with a concrete checklist, and let the tests, tsc and clippy do the first pass." }
+    ]
+  },
+  {
+    "id": "op-06-nube",
+    "title": "Un vistazo a la nube",
+    "scenes": [
+      { "k": "hook", "t": "Escalar a 1 millón de páginas", "big": "1 laptop → ¿cuántas máquinas?", "sub": "La nube alquila lo que necesites, cuando lo necesites.",
+        "say": "Tu crawler procesa mil páginas en tu laptop. ¿Y si fueran un millón cada día? En la nube alquilas máquinas y servicios por el tiempo que los usas. No hace falta dominarlos hoy: solo entender las piezas.",
+        "en": "Your crawler processes a thousand pages on your laptop. What if it were a million every day? In the cloud you rent machines and services for as long as you use them. You don't need to master them today: just understand the pieces." },
+      { "k": "flow", "t": "Una arquitectura de crawling", "nodes": ["SQS (cola)", "Lambda (worker)", "Base de datos", "OpenSearch (búsqueda)"],
+        "say": "Una arquitectura típica: las URLs se ponen en una cola de SQS, funciones Lambda las toman y procesan cada una, guardan en la base de datos, y OpenSearch permite buscar entre millones de productos.",
+        "en": "A typical architecture: URLs go into an SQS queue, Lambda functions pick them up and process each one, save them to the database, and OpenSearch makes it possible to search across millions of products." },
+      { "k": "table", "t": "Las piezas", "cols": ["Servicio", "Para qué"], "rows": [["SQS", "una cola de trabajos pendientes"], ["Lambda", "código que corre por evento, sin servidores"], ["ECS Fargate", "tus contenedores Docker, sin administrar máquinas"], ["Terraform", "describir la infraestructura como código"], ["OpenSearch", "búsqueda y análisis de texto"]],
+        "say": "Las piezas: SQS es una cola, Lambda ejecuta código cuando llega un evento, ECS Fargate corre tus contenedores sin administrar máquinas, Terraform describe toda la infraestructura como código, y OpenSearch busca texto a gran escala.",
+        "en": "The pieces: SQS is a queue, Lambda runs code when an event arrives, ECS Fargate runs your containers without managing machines, Terraform describes all the infrastructure as code, and OpenSearch searches text at large scale." },
+      { "k": "recap", "t": "En 3 frases", "bullets": ["Cola + workers para escalar", "Lambda por evento, Fargate para contenedores", "Terraform: infraestructura como código"],
+        "say": "Resumen: para escalar, una cola alimenta a muchos workers; Lambda corre por evento y Fargate corre contenedores; y Terraform describe la infraestructura como código.",
+        "en": "To sum up: to scale, a queue feeds many workers; Lambda runs per event and Fargate runs containers; and Terraform describes infrastructure as code." }
+    ]
+  }
+]

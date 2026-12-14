@@ -12,6 +12,7 @@
 //   node scripts/generate-voices.mjs --samples es         one short sample per candidate voice
 //   node scripts/generate-voices.mjs                      generate every missing or changed scene
 //   node scripts/generate-voices.mjs --story ts-01-tipos  only one story
+//   node scripts/generate-voices.mjs --unit 01            only one unit file (01-ts-base.json)
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -50,13 +51,18 @@ async function api(path, init = {}) {
   return response;
 }
 
+/** Every story of every unit file (each file holds an array of stories). */
 function stories() {
   const only = option('--story');
+  const unit = option('--unit');
   return readdirSync(STORIES_DIR)
-    .filter((f) => f.endsWith('.json'))
-    .map((f) => JSON.parse(readFileSync(join(STORIES_DIR, f), 'utf8')))
+    .filter((f) => f.endsWith('.json') && (!unit || f.startsWith(unit)))
+    .flatMap((f) => JSON.parse(readFileSync(join(STORIES_DIR, f), 'utf8')))
     .filter((s) => !only || s.id === only);
 }
+
+/** Narration text of a scene: Spanish lives in "say"; other languages, if ever voiced, in their own field. */
+const narration = (scene, lang) => (lang === 'es' ? scene.say : scene[lang]);
 
 const hash = (text, voice, model) => createHash('sha256').update(`${model}|${voice}|${text}`).digest('hex').slice(0, 16);
 
@@ -66,7 +72,7 @@ function jobs() {
   for (const story of stories()) {
     for (const lang of CONFIG.languages) {
       story.scenes.forEach((scene, i) => {
-        const text = scene[lang]?.say;
+        const text = narration(scene, lang);
         if (!text) return;
         const voice = CONFIG.voices[lang];
         list.push({ story: story.id, lang, i, text, voice, file: join(OUT_DIR, story.id, lang, `${i + 1}.mp3`), hash: hash(text, voice, CONFIG.model) });
@@ -109,7 +115,7 @@ if (flag('--estimate')) {
   }
 } else if (flag('--samples')) {
   const lang = option('--samples') ?? 'es';
-  const text = stories()[0].scenes[0][lang].say;
+  const text = narration(stories()[0].scenes[0], lang);
   const dir = join(ROOT, 'voice-samples');
   mkdirSync(dir, { recursive: true });
   for (const [name, id] of Object.entries(CONFIG.candidates[lang] ?? {})) {
