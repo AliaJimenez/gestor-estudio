@@ -78,6 +78,40 @@ and open it again to use the new version.
 7. **Back up**: all data lives in Chrome's storage on the phone. Clearing Chrome's data or uninstalling deletes it.
    Use **Más → Ajustes → Copia de seguridad → Exportar todo** regularly and keep the file in Drive.
 
+## Sync between laptop and phone
+
+The app can share its data between devices through a small server in `sync/`
+(a Cloudflare Worker with one Durable Object per "space"; free plan).
+
+- **Pairing:** Más → Sincronizar dispositivos → *Crear espacio con este dispositivo* on the device that already has
+  your data. Then scan the QR code (or open the link) on the other device and choose
+  *Vincular y usar los datos del otro dispositivo*. The link contains the space key: anyone with it can read and change
+  your data, so keep it private. There are no accounts.
+- **What syncs:** every persisted store (calendar, jornadas and their logs, Pomodoro in progress, cards, closures, journal,
+  mock interviews, study notes and settings). Audio recordings and handwritten pages stay on the device that made them.
+- **Live:** changes travel over a WebSocket, so a Pomodoro started on the laptop shows the same countdown on the phone.
+  Offline changes are kept and uploaded on reconnect; if both devices changed the same store while apart, the most recent
+  change wins for that store.
+- **Notifications:** each device can turn on *Recibir avisos en este dispositivo* (Web Push). The app computes the
+  upcoming events (end of focus, end of break, block time up, next block starts) from the shared state and sends them to
+  the server, which notifies every subscribed device at that time with a Durable Object alarm, even if the app is closed.
+  The device in front only plays sound and vibration, so the notification does not appear twice.
+
+### Server (`sync/`)
+
+```bash
+cd sync
+npm install
+npm test                 # Web Push encryption/VAPID and schedule rules
+npm run vapid            # once: creates the VAPID keys (.vapid-private.json and .dev.vars are git-ignored)
+npx wrangler dev         # local server on http://localhost:8787 (the app's .env.development points here)
+npx wrangler login       # once
+npx wrangler secret put VAPID_PRIVATE_JWK < .vapid-private.json
+npx wrangler deploy
+```
+
+The deployed address is set in `.env.production` (`VITE_SYNC_URL`). Allowed browser origins are in `sync/wrangler.jsonc`.
+
 ## Project layout
 
 ```
