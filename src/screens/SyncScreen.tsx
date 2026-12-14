@@ -102,6 +102,28 @@ function extractKey(text: string): string | null {
   return KEY_PATTERN.test(key) ? key : null;
 }
 
+/** Asks the server every 15 s how many devices are online and subscribed to push. */
+function useLinkedDevices(active: boolean): { online: number; push: number } | null {
+  const [devices, setDevices] = useState<{ online: number; push: number } | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    let cancelled = false;
+    const load = () =>
+      syncEngine
+        .request('GET', '/v1/devices')
+        .then((r) => r.json())
+        .then((d: { online: number; push: number }) => !cancelled && setDevices(d))
+        .catch(() => undefined);
+    void load();
+    const id = window.setInterval(load, 15_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [active]);
+  return active ? devices : null;
+}
+
 function Linked() {
   const config = useSyncConfig();
   const link = linkUrl(config.key!);
@@ -123,6 +145,7 @@ function Linked() {
   }, [link, showQr]);
 
   const dirtyCount = Object.keys(config.dirty).length;
+  const devices = useLinkedDevices(config.status === 'conectado');
 
   return (
     <div className="mt-4 space-y-4">
@@ -142,6 +165,12 @@ function Linked() {
             : 'Aún no se ha sincronizado nada.'}
           {dirtyCount > 0 && ` · ${dirtyCount} cambio${dirtyCount === 1 ? '' : 's'} por subir`}
         </p>
+        {devices && (
+          <p className="mt-2 text-sm">
+            <strong className="tabular">{devices.online}</strong> {devices.online === 1 ? 'dispositivo conectado' : 'dispositivos conectados'} ahora ·{' '}
+            <strong className="tabular">{devices.push}</strong> con avisos activados
+          </p>
+        )}
         {config.status !== 'conectado' && (
           <button type="button" className={`${btn.small} mt-3`} onClick={() => void syncEngine.connect('merge')}>
             Reintentar ahora

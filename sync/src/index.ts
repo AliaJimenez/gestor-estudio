@@ -30,6 +30,7 @@ import { sendPush, type PushSubscriptionJson, type VapidKeys } from './webpush';
  *   DELETE /v1/push/:deviceId
  *   PUT    /v1/schedule           { events: AlertEvent[] }  (replaces the pending notifications)
  *   POST   /v1/test-push          sends a test notification to every device
+ *   GET    /v1/devices            how many devices are connected now and how many receive push
  *   GET    /v1/ws?key=&device=    live updates
  */
 
@@ -87,6 +88,8 @@ export class Space extends DurableObject<Env> {
           return await this.deleteSubscription(parts[2] ?? '');
         case 'PUT schedule':
           return await this.putSchedule(request);
+        case 'GET devices':
+          return json(await this.devices());
         case 'POST test-push':
           return json({ sent: await this.notifyAll({ title: 'Prueba de sincronización', body: 'Este dispositivo recibe los avisos.', tag: 'test' }) });
         default:
@@ -120,6 +123,11 @@ export class Space extends DurableObject<Env> {
     await this.ctx.storage.put({ rev, [`doc:${name}`]: doc });
     this.broadcast({ type: 'doc', name, doc }, doc.deviceId);
     return json({ rev });
+  }
+
+  private async devices(): Promise<{ online: number; push: number }> {
+    const online = new Set(this.ctx.getWebSockets().flatMap((ws) => this.ctx.getTags(ws)));
+    return { online: online.size, push: Object.keys(await this.subscriptions()).length };
   }
 
   // --- live updates --------------------------------------------------------
