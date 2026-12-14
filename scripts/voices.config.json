@@ -1,0 +1,9 @@
+{
+  "model": "eleven_multilingual_v2",
+  "creditsPerChar": 1,
+  "outputFormat": "mp3_44100_64",
+  "languages": ["es", "en"],
+  "voiceSettings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.25, "use_speaker_boost": true },
+  "voices": { "es": "CHOOSE_AFTER_SAMPLES", "en": "CHOOSE_AFTER_SAMPLES" },
+  "candidates": { "es": {}, "en": {} }
+}

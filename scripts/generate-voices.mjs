@@ -1,0 +1,133 @@
+// Generates the narration of the animated stories with ElevenLabs, once, on this computer.
+// The MP3 files are published with the app, so the API key never ships to the browser
+// and watching a story costs no credits.
+//
+// Key: put ELEVENLABS_API_KEY=... in .elevenlabs.env at the repo root (git-ignored),
+// or set the ELEVENLABS_API_KEY environment variable. This script never prints it.
+//
+// Usage (from the repo root):
+//   node scripts/generate-voices.mjs --estimate           characters and credits, no API calls
+//   node scripts/generate-voices.mjs --credits            credits left on the account
+//   node scripts/generate-voices.mjs --list-voices        voices available to the account
+//   node scripts/generate-voices.mjs --samples es         one short sample per candidate voice
+//   node scripts/generate-voices.mjs                      generate every missing or changed scene
+//   node scripts/generate-voices.mjs --story ts-01-tipos  only one story
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = process.cwd();
+const STORIES_DIR = join(ROOT, 'src/content/stories');
+const OUT_DIR = join(ROOT, 'public/voices');
+const CONFIG = JSON.parse(readFileSync(join(ROOT, 'scripts/voices.config.json'), 'utf8'));
+const MANIFEST_PATH = join(OUT_DIR, 'manifest.json');
+const API = 'https://api.elevenlabs.io/v1';
+
+const args = process.argv.slice(2);
+const flag = (name) => args.includes(name);
+const option = (name) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+
+function apiKey() {
+  if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY.trim();
+  const file = join(ROOT, '.elevenlabs.env');
+  if (existsSync(file)) {
+    const match = /^ELEVENLABS_API_KEY\s*=\s*(.+)$/m.exec(readFileSync(file, 'utf8'));
+    if (match) return match[1].trim().replace(/^["']|["']$/g, '');
+  }
+  console.error('Missing API key: create .elevenlabs.env with ELEVENLABS_API_KEY=... (it is git-ignored).');
+  process.exit(1);
+}
+
+async function api(path, init = {}) {
+  const response = await fetch(`${API}${path}`, { ...init, headers: { 'xi-api-key': apiKey(), ...(init.headers ?? {}) } });
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(`ElevenLabs ${response.status}: ${body.slice(0, 300)}`);
+  }
+  return response;
+}
+
+function stories() {
+  const only = option('--story');
+  return readdirSync(STORIES_DIR)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(readFileSync(join(STORIES_DIR, f), 'utf8')))
+    .filter((s) => !only || s.id === only);
+}
+
+const hash = (text, voice, model) => createHash('sha256').update(`${model}|${voice}|${text}`).digest('hex').slice(0, 16);
+
+/** Every narration line: one MP3 per story, language and scene. */
+function jobs() {
+  const list = [];
+  for (const story of stories()) {
+    for (const lang of CONFIG.languages) {
+      story.scenes.forEach((scene, i) => {
+        const text = scene[lang]?.say;
+        if (!text) return;
+        const voice = CONFIG.voices[lang];
+        list.push({ story: story.id, lang, i, text, voice, file: join(OUT_DIR, story.id, lang, `${i + 1}.mp3`), hash: hash(text, voice, CONFIG.model) });
+      });
+    }
+  }
+  return list;
+}
+
+function loadManifest() {
+  return existsSync(MANIFEST_PATH) ? JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) : {};
+}
+
+async function tts(text, voice) {
+  const response = await api(`/text-to-speech/${voice}?output_format=${CONFIG.outputFormat}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+    body: JSON.stringify({ text, model_id: CONFIG.model, voice_settings: CONFIG.voiceSettings }),
+  });
+  return Buffer.from(await response.arrayBuffer());
+}
+
+// ---------------------------------------------------------------------------
+
+if (flag('--estimate')) {
+  const manifest = loadManifest();
+  const all = jobs();
+  const pending = all.filter((j) => manifest[`${j.story}/${j.lang}/${j.i + 1}`] !== j.hash || !existsSync(j.file));
+  const chars = pending.reduce((n, j) => n + j.text.length, 0);
+  console.log(`${all.length} scenes in total, ${pending.length} to generate.`);
+  console.log(`${chars} characters ≈ ${Math.ceil(chars * CONFIG.creditsPerChar)} credits with ${CONFIG.model}.`);
+} else if (flag('--credits')) {
+  const sub = await (await api('/user/subscription')).json();
+  console.log(`Plan: ${sub.tier}. Credits used: ${sub.character_count} of ${sub.character_limit}. Left: ${sub.character_limit - sub.character_count}.`);
+} else if (flag('--list-voices')) {
+  const { voices } = await (await api('/voices')).json();
+  for (const v of voices) {
+    const labels = Object.values(v.labels ?? {}).join(', ');
+    console.log(`${v.voice_id}  ${v.name}  (${labels})`);
+  }
+} else if (flag('--samples')) {
+  const lang = option('--samples') ?? 'es';
+  const text = stories()[0].scenes[0][lang].say;
+  const dir = join(ROOT, 'voice-samples');
+  mkdirSync(dir, { recursive: true });
+  for (const [name, id] of Object.entries(CONFIG.candidates[lang] ?? {})) {
+    writeFileSync(join(dir, `${lang}-${name}.mp3`), await tts(text, id));
+    console.log(`voice-samples/${lang}-${name}.mp3`);
+  }
+} else {
+  const manifest = loadManifest();
+  let made = 0;
+  for (const j of jobs()) {
+    const key = `${j.story}/${j.lang}/${j.i + 1}`;
+    if (manifest[key] === j.hash && existsSync(j.file)) continue;
+    mkdirSync(join(OUT_DIR, j.story, j.lang), { recursive: true });
+    writeFileSync(j.file, await tts(j.text, j.voice));
+    manifest[key] = j.hash;
+    writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n'); // saved as we go
+    made++;
+    console.log(`✓ ${key}`);
+  }
+  console.log(made === 0 ? 'Everything was already up to date.' : `${made} audio files generated.`);
+}

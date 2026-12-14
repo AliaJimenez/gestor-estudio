@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# ElevenLabs API key and voice previews
+.elevenlabs.env
+voice-samples/
