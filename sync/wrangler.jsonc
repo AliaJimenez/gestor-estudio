@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gestor-estudio-sync",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-09-01",
+  "durable_objects": {
+    "bindings": [{ "name": "SPACE", "class_name": "Space" }]
+  },
+  // SQLite-backed Durable Objects are available on the Workers Free plan.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Space"] }],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://aliajimenez.github.io,http://localhost:5173,http://localhost:4173",
+    "VAPID_SUBJECT": "https://aliajimenez.github.io/gestor-estudio/",
+    "VAPID_PUBLIC_KEY": "BPkAyS8rDNvuErOj6Qn68BzhDrNlhFo-pCXSA6YKBzAoQlvjGypJISj0ZiKusPUzbO9awXewB16gANotOz6mHI4"
+  }
+  // Secret (not in this file): VAPID_PRIVATE_JWK -> npx wrangler secret put VAPID_PRIVATE_JWK
+}

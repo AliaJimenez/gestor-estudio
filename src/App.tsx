@@ -11,6 +11,9 @@ import { MockScreen } from './screens/MockScreen';
 import { MoreScreen } from './screens/MoreScreen';
 import { ProgressScreen } from './screens/ProgressScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { LinkScreen } from './screens/LinkScreen';
+import { SyncScreen } from './screens/SyncScreen';
+import { useSyncEngine } from './hooks/useSyncEngine';
 import { useTheme } from './hooks/useTheme';
 import { NotFoundScreen } from './screens/NotFoundScreen';
 import { ScheduleScreen } from './screens/ScheduleScreen';
@@ -23,6 +26,8 @@ export function AppRoutes() {
   // Advance the active Pomodoro and keep the screen on during focus.
   usePomodoroEngine();
   useTheme();
+  // Sync with the other devices when the app starts (no-op until this device is linked).
+  useSyncEngine();
   return (
     <div className="min-h-dvh pb-24 md:pb-8 md:pl-24">
       <main className="mx-auto w-full max-w-5xl px-4 pt-4 md:px-8 md:pt-8">
@@ -38,6 +43,8 @@ export function AppRoutes() {
           <Route path="/diario" element={<JournalScreen />} />
           <Route path="/cierre/:dayId" element={<ClosureScreen />} />
           <Route path="/ajustes" element={<SettingsScreen />} />
+          <Route path="/sincronizar" element={<SyncScreen />} />
+          <Route path="/vincular" element={<LinkScreen />} />
           <Route path="*" element={<NotFoundScreen />} />
         </Routes>
       </main>

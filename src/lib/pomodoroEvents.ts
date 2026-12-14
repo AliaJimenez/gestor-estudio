@@ -3,6 +3,7 @@ import { localMinutes } from '../domain/time';
 import { useDayLogStore } from '../store/dayLogStore';
 import { usePomodoroStore } from '../store/pomodoroStore';
 import { useSettingsStore } from '../store/settingsStore';
+import { useSyncConfig } from '../sync/syncConfig';
 import { phaseAlert } from './alerts';
 
 /**
@@ -12,7 +13,9 @@ import { phaseAlert } from './alerts';
 export function handleRunEvents(events: RunEvent[], dayId: string, blockId: string): void {
   if (events.length === 0) return;
   const { soundOn, vibrationOn } = useSettingsStore.getState();
-  const options = { sound: soundOn, vibration: vibrationOn };
+  // With sync push on, the server sends the system notification to every device: here only sound and vibration.
+  const { key, pushEnabled } = useSyncConfig.getState();
+  const options = { sound: soundOn, vibration: vibrationOn, notification: !(key && pushEnabled) };
   const recordFocus = useDayLogStore.getState().recordFocus;
   const finished = events.some((e) => e.type === 'finished');
 

@@ -9,6 +9,7 @@ import { createBackup, describeBackup, parseBackup, restoreBackup, type Backup }
 import { downloadText } from '../lib/download';
 import { useCalendarStore } from '../store/calendarStore';
 import { useSettingsStore, type Theme } from '../store/settingsStore';
+import { syncEngine } from '../sync/engine';
 
 const THEMES: { id: Theme; label: string }[] = [
   { id: 'sistema', label: 'Como el teléfono' },
@@ -217,6 +218,8 @@ function BackupGroup() {
                 setBusy(true);
                 try {
                   await restoreBackup(pending);
+                  // If linked, the restored data must win over the space's copy.
+                  if (syncEngine.linked) syncEngine.markAllDirty();
                   window.location.reload();
                 } catch {
                   setStatus('No pude restaurar la copia.');

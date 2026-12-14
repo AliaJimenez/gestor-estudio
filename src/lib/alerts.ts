@@ -81,10 +81,15 @@ export async function notify(title: string, body: string): Promise<void> {
 export interface AlertOptions {
   sound: boolean;
   vibration: boolean;
+  /**
+   * Show a system notification from this device. Off when the sync server already sends
+   * the same notification as a push, so it does not appear twice.
+   */
+  notification?: boolean;
 }
 
 export function phaseAlert(title: string, body: string, options: AlertOptions): void {
   if (options.sound) playChime();
   if (options.vibration) vibrate();
-  void notify(title, body);
+  if (options.notification !== false) void notify(title, body);
 }

@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon';
 const LINKS = [
   { to: '/progreso', title: 'Progreso', hint: 'Avance por fase, horas y lista final' },
   { to: '/diario', title: 'Diario y errores', hint: 'Cierres del día y registro de errores' },
+  { to: '/sincronizar', title: 'Sincronizar dispositivos', hint: 'Laptop y teléfono con los mismos datos y avisos' },
   { to: '/cambios', title: 'Cambios del calendario', hint: 'Días movidos, con deshacer' },
   { to: '/ajustes', title: 'Ajustes', hint: 'Pomodoro, hora límite, fecha límite, copia de seguridad' },
 ];
