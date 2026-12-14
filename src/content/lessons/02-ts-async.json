@@ -1,0 +1,67 @@
+{
+  "unit": "ts-async",
+  "levels": [
+    {
+      "id": "narrowing-genericos",
+      "title": "Narrowing y genéricos",
+      "exercises": [
+        { "t": "mc", "q": "Dentro del if, ¿qué tipo tiene valor?", "code": "function f(valor: string | number) {\n  if (typeof valor === \"string\") {\n    // aquí\n  }\n}", "opts": ["string | number", "string", "unknown"], "a": 1,
+          "why": "typeof dentro de un if estrecha el tipo: TypeScript sabe que en esa rama solo puede ser string." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Con unknown puedes llamar a cualquier método sin comprobar nada antes.", "a": false,
+          "why": "unknown te obliga a comprobar el tipo (typeof, instanceof, zod...) antes de usar el valor. Eso lo hace más seguro que any." },
+        { "t": "chips", "q": "Completa el genérico", "code": ["function primero", "(lista: T[]): T | undefined { return lista[0]; }"], "opts": ["<T>", "(T)", "[T]"], "a": "<T>",
+          "why": "Los parámetros de tipo van entre < y >. T es un hueco que se llena al llamar a la función." },
+        { "t": "mc", "q": "¿Qué tipo devuelve primero([\"a\", \"b\"])?", "opts": ["string | undefined", "T", "any"], "a": 0,
+          "why": "Al pasar un string[], T se convierte en string. La función devuelve T | undefined, o sea string | undefined." },
+        { "t": "match", "q": "Une cada forma de estrechar con su uso", "pairs": [["typeof", "tipos primitivos como string"], ["instanceof", "clases como Error o Date"], ["in", "si un objeto tiene una propiedad"], ["Array.isArray", "si algo es un arreglo"]],
+          "why": "Cada herramienta sirve para un tipo de comprobación distinto." },
+        { "t": "bug", "q": "Toca la línea que TypeScript rechaza", "lines": ["function largo(x: unknown) {", "  if (typeof x === \"number\") return 0;", "  return x.length;", "}"], "a": 2,
+          "why": "En la línea 3, x sigue siendo unknown (solo se descartó number). Hay que comprobar que sea string antes de usar length." },
+        { "t": "order", "q": "Ordena una unión discriminada", "items": ["type Resultado =", "  | { ok: true; datos: string }", "  | { ok: false; error: string };", "if (r.ok) console.log(r.datos);"],
+          "why": "La propiedad ok distingue las variantes: al comprobarla, TypeScript sabe cuál es." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Los genéricos hacen que las funciones sean reutilizables.", "words": ["Generics", "make", "functions", "reusable"], "extra": ["slower", "break"],
+          "why": "\"Reusable\": se puede volver a usar con distintos tipos." }
+      ]
+    },
+    {
+      "id": "async-errores",
+      "title": "Promesas, async y errores",
+      "exercises": [
+        { "t": "mc", "q": "¿Qué devuelve una función async?", "opts": ["El valor directamente", "Siempre una Promise", "undefined"], "a": 1,
+          "why": "Una función async siempre devuelve una Promise, aunque hagas return de un valor simple." },
+        { "t": "chips", "q": "Completa para esperar la respuesta", "code": ["const res = ", " fetch(url);"], "opts": ["await", "async", "then"], "a": "await",
+          "why": "await pausa la función async hasta que la Promise se cumple, y te da su valor." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Promise.all falla en cuanto una de las promesas falla.", "a": true,
+          "why": "Promise.all rechaza con el primer error. Si quieres todos los resultados aunque alguno falle, usa Promise.allSettled." },
+        { "t": "bug", "q": "Toca la línea con el error", "lines": ["async function cargar(url: string) {", "  const res = fetch(url);", "  return res.json();", "}"], "a": 1,
+          "why": "Falta await: res es una Promise, no la respuesta, así que res.json no existe." },
+        { "t": "match", "q": "Une cada estado de una Promise", "pairs": [["pending", "todavía esperando"], ["fulfilled", "terminó con un valor"], ["rejected", "terminó con un error"]],
+          "why": "Una Promise empieza pending y termina fulfilled o rejected, una sola vez." },
+        { "t": "mc", "q": "En catch (e), ¿qué tipo tiene e con strict activado?", "opts": ["Error", "unknown", "string"], "a": 1,
+          "why": "Se puede lanzar cualquier cosa, así que e es unknown. Compruébalo con e instanceof Error antes de leer e.message." },
+        { "t": "order", "q": "Ordena el manejo de errores con fetch", "items": ["try {", "  const res = await fetch(url);", "  if (!res.ok) throw new Error(`HTTP ${res.status}`);", "} catch (e) {", "  console.error(e);", "}"],
+          "why": "fetch no lanza error con un 404 o 500: hay que revisar res.ok y lanzarlo tú." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Espero la promesa antes de usar el resultado.", "words": ["I", "await", "the", "promise", "before", "using", "the", "result"], "extra": ["after", "ignore"],
+          "why": "En entrevistas se dice \"await the promise\" o \"wait for the promise\"." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "code",
+    "title": "Reto: lo que llegó de la API",
+    "story": "La API de libros a veces manda basura. Escribe `leerPrecio(dato: unknown): number | null`: si `dato` es un number devuélvelo; si es un string que se puede convertir a número (como `\"12.5\"`), devuelve ese número; en cualquier otro caso devuelve `null`.",
+    "starter": "function leerPrecio(dato: unknown): number | null {\n  // tu código aquí\n}\n",
+    "solution": "function leerPrecio(dato: unknown): number | null {\n  if (typeof dato === \"number\") return dato;\n  if (typeof dato === \"string\" && dato.trim() !== \"\" && !Number.isNaN(Number(dato))) return Number(dato);\n  return null;\n}\n",
+    "hint": "Usa typeof para cada caso. Number(\"12.5\") da 12.5 y Number(\"abc\") da NaN; comprueba NaN con Number.isNaN.",
+    "tests": [
+      { "name": "leerPrecio(15) devuelve 15", "run": "const r = leerPrecio(15); return r === 15 || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "leerPrecio(\"12.5\") devuelve 12.5", "run": "const r = leerPrecio('12.5'); return r === 12.5 || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "leerPrecio(\"abc\") devuelve null", "run": "const r = leerPrecio('abc'); return r === null || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "leerPrecio(undefined) devuelve null", "run": "const r = leerPrecio(undefined); return r === null || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "leerPrecio(\"\") devuelve null", "run": "const r = leerPrecio(''); return r === null || 'Devolvió: ' + JSON.stringify(r);" }
+    ],
+    "rules": [
+      { "name": "El parámetro es unknown", "pattern": "dato\\s*:\\s*unknown", "message": "El parámetro debe ser dato: unknown." }
+    ]
+  }
+}

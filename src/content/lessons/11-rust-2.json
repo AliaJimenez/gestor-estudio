@@ -1,0 +1,58 @@
+{
+  "unit": "rust-2",
+  "levels": [
+    {
+      "id": "option-result",
+      "title": "Option y Result",
+      "exercises": [
+        { "t": "match", "q": "Une cada tipo con su uso", "pairs": [["Option<T>", "algo que puede faltar"], ["Some(x)", "sí hay valor"], ["Result<T, E>", "algo que puede fallar"], ["Err(e)", "falló, con el motivo"]],
+          "why": "Rust no tiene null: la ausencia y el error son tipos que el compilador te obliga a revisar." },
+        { "t": "mc", "q": "¿Qué hace el operador ? en una función que devuelve Result?", "opts": ["Ignora el error", "Si es Err, devuelve el error; si es Ok, saca el valor", "Imprime el error"], "a": 1,
+          "why": "Es como un return temprano automático. Hace que el manejo de errores sea corto y visible." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "unwrap() es buena idea en código de producción con datos que vienen de internet.", "a": false,
+          "why": "unwrap detiene el programa si hay un None o un Err. Usa ?, match o unwrap_or." },
+        { "t": "chips", "q": "Completa: un valor por defecto si falta", "code": ["let precio = buscar(id).", "(0.0);"], "opts": ["unwrap_or", "unwrap", "expect"], "a": "unwrap_or",
+          "why": "unwrap_or da un valor de reserva sin detener el programa." },
+        { "t": "bug", "q": "Toca la línea que no compila", "lines": ["fn leer(texto: &str) -> Result<f64, String> {", "    let n: f64 = texto.parse()?;", "    Ok(n)", "}"], "a": 1,
+          "why": "parse devuelve ParseFloatError, pero la función promete String. Convierte el error: texto.parse().map_err(|e| e.to_string())?" },
+        { "t": "order", "q": "Ordena el manejo con match", "items": ["match leer(\"12.5\") {", "    Ok(n) => println!(\"precio: {}\", n),", "    Err(e) => eprintln!(\"error: {}\", e),", "}"],
+          "why": "match cubre los dos casos, y el compilador revisa que no falte ninguno." },
+        { "t": "mc", "q": "¿Qué tipo usarías para buscar un producto por id?", "opts": ["Option<Producto>", "Producto", "bool"], "a": 0,
+          "why": "Puede no existir: Option lo dice en la firma, sin sorpresas." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "La función devuelve un error en vez de detenerse.", "words": ["The", "function", "returns", "an", "error", "instead", "of", "panicking"], "extra": ["crashing", "ignores"],
+          "why": "\"Panic\" es cuando un programa de Rust se detiene por un error que no se manejó." }
+      ]
+    },
+    {
+      "id": "traits-serde",
+      "title": "Traits y serde",
+      "exercises": [
+        { "t": "mc", "q": "¿Qué es un trait?", "opts": ["Un comportamiento que varios tipos pueden implementar", "Un tipo de error", "Una macro de impresión"], "a": 0,
+          "why": "Se parece a una interface de TypeScript con métodos." },
+        { "t": "chips", "q": "Completa para imprimir con {:?}", "code": ["#[derive(", ")]\nstruct Producto { nombre: String }"], "opts": ["Debug", "Display", "Copy"], "a": "Debug",
+          "why": "derive genera la implementación del trait. Debug sirve para depurar; Display lo escribes tú para los usuarios." },
+        { "t": "match", "q": "Une cada derive con lo que permite", "pairs": [["Debug", "imprimir con {:?}"], ["Clone", "llamar .clone()"], ["PartialEq", "comparar con =="], ["Deserialize", "crear el struct desde JSON"]],
+          "why": "Con derive no escribes código repetitivo." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "serde_json::from_str puede fallar, por eso devuelve un Result.", "a": true,
+          "why": "El JSON puede venir mal formado o con campos de otro tipo: lo manejas con ? o match." },
+        { "t": "bug", "q": "Toca la línea a la que le falta algo", "lines": ["use serde::Deserialize;", "#[derive(Debug)]", "struct Producto { nombre: String, precio: f64 }", "let p: Producto = serde_json::from_str(json)?;"], "a": 1,
+          "why": "Para leer JSON, Producto necesita derivar Deserialize: #[derive(Debug, Deserialize)]." },
+        { "t": "mc", "q": "Si el JSON trae un campo que no existe en el struct, por defecto serde…", "opts": ["Falla", "Lo ignora", "Lo agrega al struct"], "a": 1,
+          "why": "Ignora los campos de más. Si falta uno obligatorio, ahí sí falla (o usa Option o #[serde(default)])." },
+        { "t": "order", "q": "Ordena: de JSON a struct", "items": ["#[derive(Deserialize)]", "struct Producto { nombre: String, precio: f64 }", "let p: Producto = serde_json::from_str(texto)?;", "println!(\"{}\", p.nombre);"],
+          "why": "El tipo de la variable le dice a serde qué forma esperar." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "El struct implementa el trait Display.", "words": ["The", "struct", "implements", "the", "Display", "trait"], "extra": ["extends", "class"],
+          "why": "En Rust se \"implementa\" un trait; no hay herencia de clases." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "parsons",
+    "title": "Reto: leer un precio sin romper nada",
+    "story": "Arma una función que convierta un texto en precio y devuelva un error con mensaje si no se puede. Nada de unwrap.",
+    "language": "rust",
+    "lines": ["fn leer_precio(texto: &str) -> Result<f64, String> {", "    let limpio = texto.trim().trim_start_matches('$');", "    let n: f64 = limpio.parse().map_err(|_| format!(\"precio inválido: {}\", texto))?;", "    Ok(n)", "}"],
+    "distractors": ["    let n: f64 = limpio.parse().unwrap();", "    return null;"],
+    "hint": "Limpia el texto, convierte con parse y transforma el error con map_err antes del ?. Termina con Ok(n)."
+  }
+}

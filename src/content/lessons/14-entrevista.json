@@ -1,0 +1,58 @@
+{
+  "unit": "entrevista",
+  "levels": [
+    {
+      "id": "star-live",
+      "title": "STAR y live coding",
+      "exercises": [
+        { "t": "order", "q": "Ordena una respuesta STAR", "items": ["Situación: el contexto", "Tarea: tu responsabilidad", "Acción: lo que hiciste tú", "Resultado: qué cambió, con números si puedes"],
+          "why": "STAR te da una estructura para no divagar y llegar al resultado." },
+        { "t": "mc", "q": "¿Qué parte de STAR debe ocupar más tiempo?", "opts": ["Situación", "Acción", "Tarea"], "a": 1,
+          "why": "La acción es donde se ve cómo trabajas. El contexto, en una o dos frases." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "En live coding conviene quedarte callado hasta tener la solución perfecta.", "a": false,
+          "why": "Piensa en voz alta: el entrevistador evalúa cómo razonas, no solo el resultado." },
+        { "t": "order", "q": "Ordena cómo atacar un ejercicio en vivo", "items": ["Repetir el problema con tus palabras", "Preguntar por casos borde", "Proponer una solución simple", "Escribir el código explicando", "Probar con un ejemplo", "Mejorar si hay tiempo"],
+          "why": "Empezar simple y mejorar después es mejor que quedarse bloqueado buscando lo óptimo." },
+        { "t": "match", "q": "Une cada situación con una buena respuesta", "pairs": [["no sabes algo", "decirlo y explicar cómo lo averiguarías"], ["te atascas", "volver a un ejemplo pequeño"], ["encuentras un bug", "explicarlo y corregirlo con calma"], ["se acaba el tiempo", "contar qué harías después"]],
+          "why": "La honestidad y el método cuentan más que saberlo todo." },
+        { "t": "mc", "q": "¿Qué resultado suena mejor en STAR?", "opts": ["\"Salió bien\"", "\"El scraper pasó de fallar 1 de cada 5 páginas a 1 de cada 100\"", "\"Lo terminé\""], "a": 1,
+          "why": "Un número concreto hace creíble tu historia." },
+        { "t": "bug", "q": "Toca la frase que conviene cambiar", "lines": ["Situación: el crawler se bloqueaba con 429.", "Tarea: tenía que hacerlo estable.", "Acción: nosotros arreglamos todo.", "Resultado: los bloqueos bajaron un 90%."], "a": 2,
+          "why": "Habla de lo que hiciste tú: \"agregué backoff y bajé la concurrencia\"." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Déjame pensar en voz alta.", "words": ["Let", "me", "think", "out", "loud"], "extra": ["quietly", "stop"],
+          "why": "Una frase útil para ganar unos segundos y mostrar tu razonamiento." }
+      ]
+    },
+    {
+      "id": "demo-preguntas",
+      "title": "Demo y tus preguntas",
+      "exercises": [
+        { "t": "order", "q": "Ordena una demo de 5 minutos", "items": ["El problema en una frase", "La arquitectura en un dibujo", "La demo funcionando", "Una decisión difícil y por qué", "Qué mejorarías"],
+          "why": "Contar decisiones y mejoras muestra criterio, no solo código." },
+        { "t": "mc", "q": "Si la demo falla en vivo, ¿qué haces?", "opts": ["Pedir perdón muchas veces", "Explicar qué pasó y mostrar el plan B (video o capturas)", "Terminar la entrevista"], "a": 1,
+          "why": "Tener un plan B grabado demuestra preparación." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Hacer preguntas al final de la entrevista muestra interés en el puesto.", "a": true,
+          "why": "Lleva 2 o 3 preguntas preparadas sobre el equipo, el trabajo y cómo miden el éxito." },
+        { "t": "match", "q": "Une cada pregunta con lo que te ayuda a saber", "pairs": [["¿Cómo es un día normal?", "el trabajo real"], ["¿Cómo revisan el código?", "la cultura del equipo"], ["¿Qué esperan en 90 días?", "cómo te van a medir"], ["¿Qué reto tienen ahora?", "dónde puedes aportar"]],
+          "why": "También estás evaluando si el lugar te conviene." },
+        { "t": "mc", "q": "¿Qué pregunta conviene evitar en la primera entrevista?", "opts": ["¿Cuántos días libres hay? como primera pregunta", "¿Cómo es el equipo?", "¿Qué tecnologías usan?"], "a": 0,
+          "why": "Es válida, pero mejor al final del proceso, cuando ya hay interés mutuo." },
+        { "t": "bug", "q": "Toca la línea que sobra en la demo", "lines": ["Muestro el scraper funcionando.", "Explico por qué separé el parser.", "Leo todo el código línea por línea.", "Cuento qué mejoraría con más tiempo."], "a": 2,
+          "why": "En 5 minutos no se lee el código entero: muestra lo que importa." },
+        { "t": "order", "q": "Ordena el cierre de la entrevista", "items": ["Agradecer el tiempo", "Hacer tus preguntas", "Preguntar por los siguientes pasos", "Enviar un mensaje corto de agradecimiento después"],
+          "why": "Un cierre ordenado deja buena impresión." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "¿Cuáles son los siguientes pasos del proceso?", "words": ["What", "are", "the", "next", "steps", "in", "the", "process"], "extra": ["last", "salary"],
+          "why": "Una pregunta segura y profesional para cerrar." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "parsons",
+    "title": "Reto: tu historia STAR",
+    "story": "Arma una respuesta STAR para \"Cuéntame de un problema técnico que resolviste\", en el orden correcto.",
+    "language": "text",
+    "lines": ["Situación: mi crawler de precios recibía muchos 429 y perdía páginas.", "Tarea: tenía que hacerlo estable sin que me bloquearan.", "Acción: agregué backoff exponencial, bajé la concurrencia y registré cada fallo en logs JSON.", "Además, separé el parser y lo probé con fixtures para atrapar cambios del sitio.", "Resultado: las páginas perdidas bajaron de 20% a menos de 1%."],
+    "distractors": ["Resultado: salió más o menos bien.", "Acción: el equipo lo arregló."],
+    "hint": "Situación y tarea cortas, acciones en primera persona y un resultado con números."
+  }
+}

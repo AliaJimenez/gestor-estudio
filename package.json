@@ -19,6 +19,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.7",
+    "sucrase": "^3.35.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

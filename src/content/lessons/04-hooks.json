@@ -1,0 +1,63 @@
+{
+  "unit": "hooks",
+  "levels": [
+    {
+      "id": "efectos",
+      "title": "useEffect y dependencias",
+      "exercises": [
+        { "t": "mc", "q": "¿Cuándo se ejecuta useEffect(fn, [])?", "opts": ["En cada render", "Una vez, después del primer render", "Antes de dibujar nada"], "a": 1,
+          "why": "Con la lista vacía, el efecto corre después del primer render y no se repite (en desarrollo, StrictMode lo corre dos veces para detectar errores)." },
+        { "t": "chips", "q": "Completa para que el efecto se repita cuando cambia id", "code": ["useEffect(() => { cargar(id); }, ", ");"], "opts": ["[id]", "[]", "id"], "a": "[id]",
+          "why": "La lista de dependencias dice cuándo repetir el efecto: cada vez que cambie id." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "La función que devuelve un efecto sirve para limpiar: cancelar timers, peticiones o suscripciones.", "a": true,
+          "why": "React llama a esa limpieza antes de repetir el efecto y al quitar el componente." },
+        { "t": "bug", "q": "Toca la línea a la que le falta la lista de dependencias", "lines": ["const [datos, setDatos] = useState([]);", "useEffect(() => {", "  setDatos([...datos, 1]);", "});"], "a": 3,
+          "why": "Sin lista de dependencias el efecto corre en cada render, y como cambia el estado, provoca otro render, para siempre." },
+        { "t": "match", "q": "Une cada lista de dependencias con cuándo corre el efecto", "pairs": [["sin lista", "después de cada render"], ["[]", "solo al montar"], ["[filtro]", "cuando cambia filtro"]],
+          "why": "La lista controla las repeticiones del efecto." },
+        { "t": "mc", "q": "¿Para qué NO hace falta useEffect?", "opts": ["Pedir datos a una API", "Calcular un total a partir de props", "Suscribirse a un evento del navegador"], "a": 1,
+          "why": "Lo que se calcula a partir de props o estado se calcula al dibujar, sin efecto ni estado extra." },
+        { "t": "order", "q": "Ordena un efecto con limpieza", "items": ["useEffect(() => {", "  const t = setInterval(tick, 1000);", "  return () => clearInterval(t);", "}, []);"],
+          "why": "El return limpia el intervalo cuando el componente desaparece." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "El efecto se ejecuta cuando cambian las dependencias.", "words": ["The", "effect", "runs", "when", "dependencies", "change"], "extra": ["never", "props"],
+          "why": "\"Dependency array\" es la lista de dependencias." }
+      ]
+    },
+    {
+      "id": "fetch-hooks",
+      "title": "Fetch y hooks propios",
+      "exercises": [
+        { "t": "mc", "q": "Al pedir datos, ¿qué estados conviene mostrar?", "opts": ["Solo los datos", "Cargando, error, vacío y datos", "Solo el error"], "a": 1,
+          "why": "Cada estado necesita su pantalla: si no, el usuario ve un hueco en blanco o un error sin explicación." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Un hook propio es una función cuyo nombre empieza con use y que usa otros hooks.", "a": true,
+          "why": "Por ejemplo useLibros() puede usar useState y useEffect y devolver { datos, cargando, error }." },
+        { "t": "chips", "q": "Completa para cancelar la petición al desmontar", "code": ["const control = new ", "();"], "opts": ["AbortController", "Promise", "setTimeout"], "a": "AbortController",
+          "why": "Pasas control.signal a fetch y llamas control.abort() en la limpieza del efecto." },
+        { "t": "bug", "q": "Toca la línea que rompe las reglas de los hooks", "lines": ["function Perfil({ id }: { id?: string }) {", "  if (!id) return null;", "  const [datos, setDatos] = useState(null);", "  return <p>{id}</p>;", "}"], "a": 2,
+          "why": "Los hooks se llaman siempre en el mismo orden: nunca después de un return temprano ni dentro de un if." },
+        { "t": "match", "q": "Une cada hook con su uso", "pairs": [["useState", "guardar un valor que cambia"], ["useEffect", "sincronizar con algo externo"], ["useMemo", "recordar un cálculo caro"], ["useRef", "guardar algo sin volver a dibujar"]],
+          "why": "Elegir el hook correcto evita renders y efectos de más." },
+        { "t": "mc", "q": "¿Por qué una función creada en el componente puede repetir un efecto sin querer?", "opts": ["Porque se crea de nuevo en cada render", "Porque las funciones no se pueden usar en efectos", "Porque React la borra"], "a": 0,
+          "why": "Una función nueva en cada render es un valor distinto: si está en las dependencias, el efecto se repite. useCallback o moverla dentro del efecto lo evita." },
+        { "t": "order", "q": "Ordena un hook propio de carga", "items": ["function useLibros() {", "  const [datos, setDatos] = useState<Libro[]>([]);", "  useEffect(() => { fetchLibros().then(setDatos); }, []);", "  return datos;", "}"],
+          "why": "El hook agrupa estado y efecto, y el componente solo llama useLibros()." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Extraje la lógica a un hook propio.", "words": ["I", "extracted", "the", "logic", "into", "a", "custom", "hook"], "extra": ["deleted", "class"],
+          "why": "\"Custom hook\" es el nombre en inglés de un hook propio." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "code",
+    "title": "Reto: cargando, error o vacío",
+    "story": "Escribe `pantalla(estado)` para decidir qué mostrar mientras se cargan los libros. Si `cargando` es true devuelve `\"cargando\"`; si hay `error` devuelve `\"error\"`; si `datos` está vacío devuelve `\"vacio\"`; si no, `\"lista\"`.",
+    "starter": "interface Estado {\n  cargando: boolean;\n  error: string | null;\n  datos: string[];\n}\n\nfunction pantalla(estado: Estado): \"cargando\" | \"error\" | \"vacio\" | \"lista\" {\n  // tu código aquí\n}\n",
+    "solution": "interface Estado {\n  cargando: boolean;\n  error: string | null;\n  datos: string[];\n}\n\nfunction pantalla(estado: Estado): \"cargando\" | \"error\" | \"vacio\" | \"lista\" {\n  if (estado.cargando) return \"cargando\";\n  if (estado.error) return \"error\";\n  if (estado.datos.length === 0) return \"vacio\";\n  return \"lista\";\n}\n",
+    "hint": "Revisa los casos en orden con if y return: cargando, error, vacío y, al final, lista.",
+    "tests": [
+      { "name": "Cargando gana a todo", "run": "const r = pantalla({cargando:true,error:'x',datos:[]}); return r === 'cargando' || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "Con error devuelve \"error\"", "run": "const r = pantalla({cargando:false,error:'500',datos:['a']}); return r === 'error' || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "Sin datos devuelve \"vacio\"", "run": "const r = pantalla({cargando:false,error:null,datos:[]}); return r === 'vacio' || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "Con datos devuelve \"lista\"", "run": "const r = pantalla({cargando:false,error:null,datos:['a']}); return r === 'lista' || 'Devolvió: ' + JSON.stringify(r);" }
+    ]
+  }
+}

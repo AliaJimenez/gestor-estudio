@@ -1,0 +1,62 @@
+{
+  "unit": "test-db",
+  "levels": [
+    {
+      "id": "parser-fixtures",
+      "title": "Parser puro y fixtures",
+      "exercises": [
+        { "t": "mc", "q": "¿Por qué separar la descarga del análisis del HTML?", "opts": ["Para probar el análisis sin red, con fixtures", "Porque es más rápido de escribir", "Porque Cheerio lo exige"], "a": 0,
+          "why": "Una función pura parsear(html) se prueba con archivos guardados: rápido, sin red y sin bloqueos." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Un fixture es una copia guardada de una página real que usas en los tests.", "a": true,
+          "why": "Si el sitio cambia, actualizas el fixture y ves exactamente qué se rompió." },
+        { "t": "match", "q": "Une cada caso borde con un ejemplo", "pairs": [["vacío", "lista sin productos"], ["formato raro", "precio \"1.299,00\""], ["falta un campo", "producto sin imagen"], ["duplicado", "el mismo producto en dos páginas"]],
+          "why": "Los casos raros son los que rompen los scrapers en producción." },
+        { "t": "chips", "q": "Completa: leer el fixture en el test", "code": ["const html = ", "('fixtures/lista.html', 'utf8');"], "opts": ["readFileSync", "fetch", "parse"], "a": "readFileSync",
+          "why": "Leer un archivo local hace el test determinista: siempre los mismos datos." },
+        { "t": "bug", "q": "Toca la línea que hace el test frágil", "lines": ["it('extrae 3 productos', async () => {", "  const html = await (await fetch('https://tienda.com')).text();", "  expect(parsear(html)).toHaveLength(3);", "});"], "a": 1,
+          "why": "Depende de internet y del sitio real. Usa un fixture." },
+        { "t": "order", "q": "Ordena cómo crear un fixture", "items": ["Guardar el HTML real de una página", "Quitar datos personales", "Ponerlo en fixtures/", "Escribir el test con lo que esperas extraer"],
+          "why": "Un fixture limpio es documentación viva de cómo se ve el sitio." },
+        { "t": "mc", "q": "¿Qué debe hacer el parser con un producto sin precio?", "opts": ["Inventar 0", "Marcarlo inválido o dejarlo como null, y registrarlo", "Romper todo el scraping"], "a": 1,
+          "why": "Un dato inventado es peor que uno ausente: contamina tus análisis." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "El parser es una función pura.", "words": ["The", "parser", "is", "a", "pure", "function"], "extra": ["slow", "network"],
+          "why": "\"Pure function\": mismo input, mismo output, sin efectos secundarios." }
+      ]
+    },
+    {
+      "id": "upsert",
+      "title": "Upsert y Postgres en tests",
+      "exercises": [
+        { "t": "mc", "q": "¿Qué es un upsert?", "opts": ["Insertar o, si ya existe, actualizar", "Borrar y volver a crear la tabla", "Una consulta de solo lectura"], "a": 0,
+          "why": "Evita duplicados cuando el crawler vuelve a ver el mismo producto." },
+        { "t": "chips", "q": "Completa el upsert de Postgres", "code": ["INSERT INTO productos (url, precio) VALUES ($1, $2) ON ", " (url) DO UPDATE SET precio = EXCLUDED.precio;"], "opts": ["CONFLICT", "ERROR", "DUPLICATE"], "a": "CONFLICT",
+          "why": "ON CONFLICT necesita una restricción UNIQUE o PRIMARY KEY sobre url." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "EXCLUDED se refiere a la fila que intentabas insertar.", "a": true,
+          "why": "Así copias los valores nuevos en la fila que ya existía." },
+        { "t": "bug", "q": "Toca la línea que hace fallar el ON CONFLICT", "lines": ["CREATE TABLE productos (", "  id SERIAL PRIMARY KEY,", "  url TEXT NOT NULL,", "  precio NUMERIC", ");"], "a": 2,
+          "why": "Para ON CONFLICT (url), url necesita ser UNIQUE: url TEXT NOT NULL UNIQUE." },
+        { "t": "match", "q": "Une cada práctica de tests con base de datos", "pairs": [["base de pruebas aparte", "nunca tocar datos reales"], ["transacción por test", "deshacer los cambios al final"], ["migraciones", "misma estructura que producción"], ["Docker Compose", "levantar Postgres con un comando"]],
+          "why": "Cada test debe empezar desde un estado conocido." },
+        { "t": "mc", "q": "Si un test inserta el mismo producto dos veces con upsert, ¿cuántas filas debe haber?", "opts": ["0", "1", "2"], "a": 1,
+          "why": "Ese es justo el test que demuestra que el upsert funciona." },
+        { "t": "order", "q": "Ordena un test de upsert", "items": ["Empezar con la tabla vacía", "Guardar el producto con precio 10", "Guardarlo otra vez con precio 12", "Comprobar que hay 1 fila con precio 12"],
+          "why": "Prepara, actúa dos veces y comprueba." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "El upsert evita filas duplicadas.", "words": ["The", "upsert", "prevents", "duplicate", "rows"], "extra": ["creates", "tables"],
+          "why": "\"Prevents duplicates\": impide que haya duplicados." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "code",
+    "title": "Reto: un upsert en memoria",
+    "story": "Antes de tocar Postgres, prueba la idea. Escribe `upsert(lista, producto)`: si ya hay un producto con la misma `url`, devuelve una lista nueva con ese producto reemplazado; si no, devuelve una lista nueva con el producto al final. No modifiques la lista original.",
+    "starter": "interface Producto {\n  url: string;\n  precio: number;\n}\n\nfunction upsert(lista: Producto[], producto: Producto): Producto[] {\n  // tu código aquí\n}\n",
+    "solution": "interface Producto {\n  url: string;\n  precio: number;\n}\n\nfunction upsert(lista: Producto[], producto: Producto): Producto[] {\n  const existe = lista.some((p) => p.url === producto.url);\n  return existe ? lista.map((p) => (p.url === producto.url ? producto : p)) : [...lista, producto];\n}\n",
+    "hint": "Usa some para saber si existe; map para reemplazar; [...lista, producto] para agregar.",
+    "tests": [
+      { "name": "Agrega un producto nuevo", "run": "const r = upsert([{url:'a',precio:1}], {url:'b',precio:2}); return (r.length === 2 && r[1].url === 'b') || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "Actualiza el precio si la url existe", "run": "const r = upsert([{url:'a',precio:10}], {url:'a',precio:12}); return (r.length === 1 && r[0].precio === 12) || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "No modifica la lista original", "run": "const l = [{url:'a',precio:10}]; upsert(l, {url:'a',precio:12}); return l[0].precio === 10 || 'La lista original cambió';" }
+    ]
+  }
+}

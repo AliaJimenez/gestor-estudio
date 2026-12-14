@@ -1,0 +1,58 @@
+{
+  "unit": "ops",
+  "levels": [
+    {
+      "id": "docker-logs",
+      "title": "Docker, Compose y logs",
+      "exercises": [
+        { "t": "match", "q": "Une cada concepto de Docker", "pairs": [["imagen", "receta congelada"], ["contenedor", "la receta en marcha"], ["Dockerfile", "los pasos para crear la imagen"], ["volumen", "datos que sobreviven al contenedor"]],
+          "why": "De una imagen puedes arrancar muchos contenedores." },
+        { "t": "order", "q": "Ordena un Dockerfile de Node", "items": ["FROM node:22-slim", "WORKDIR /app", "COPY package*.json ./", "RUN npm ci", "COPY . .", "CMD [\"node\", \"dist/index.js\"]"],
+          "why": "Copiar package.json antes del resto aprovecha la caché: npm ci solo se repite si cambian las dependencias." },
+        { "t": "chips", "q": "Completa para levantar todo el proyecto", "code": ["docker compose ", " -d"], "opts": ["up", "build", "logs"], "a": "up",
+          "why": "up arranca los servicios del docker-compose.yml; -d los deja en segundo plano." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Dentro de Compose, la API se conecta a Postgres usando el nombre del servicio, por ejemplo db:5432.", "a": true,
+          "why": "Compose crea una red donde cada servicio se llama por su nombre." },
+        { "t": "mc", "q": "¿Qué log es más útil para investigar un fallo?", "opts": ["\"error\"", "{\"nivel\":\"error\",\"url\":\"…\",\"status\":429,\"intento\":2}", "\"algo salió mal\""], "a": 1,
+          "why": "Los logs estructurados (JSON con campos) se pueden filtrar y contar." },
+        { "t": "match", "q": "Une cada nivel de log con su uso", "pairs": [["debug", "detalles para desarrollar"], ["info", "pasos normales"], ["warn", "algo raro pero sigue"], ["error", "algo falló"]],
+          "why": "En producción, normalmente se guardan info y más graves." },
+        { "t": "bug", "q": "Toca la línea que no debería ir en un log", "lines": ["log.info({ url }, 'descargando');", "log.warn({ status: 429 }, 'bajando el ritmo');", "log.info({ apiKey: process.env.API_KEY }, 'conectando');", "log.error({ err }, 'fallo al guardar');"], "a": 2,
+          "why": "Nunca registres claves ni contraseñas: los logs los leen muchas personas y sistemas." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Revisé los logs y encontré el error.", "words": ["I", "checked", "the", "logs", "and", "found", "the", "error"], "extra": ["deleted", "lost"],
+          "why": "Contar cómo depuraste algo es una de las mejores respuestas de entrevista." }
+      ]
+    },
+    {
+      "id": "prs-ia-nube",
+      "title": "PRs, código de IA y nube",
+      "exercises": [
+        { "t": "mc", "q": "¿Qué hace un buen pull request?", "opts": ["Cambia muchas cosas a la vez", "Es pequeño, explica el porqué y trae tests", "No tiene descripción"], "a": 1,
+          "why": "Un PR pequeño se revisa bien y rápido." },
+        { "t": "order", "q": "Ordena la descripción de un PR", "items": ["Qué cambia", "Por qué", "Cómo probarlo", "Riesgos o pendientes"],
+          "why": "Quien revisa entiende el cambio sin tener que adivinar." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "El código generado por IA se puede subir sin revisarlo si compila.", "a": false,
+          "why": "Puede compilar y estar mal: revisa la lógica, los casos borde, la seguridad y que haya tests." },
+        { "t": "match", "q": "Une cada riesgo del código de IA con qué revisar", "pairs": [["API inventada", "que la función exista en la documentación"], ["caso borde olvidado", "probar vacíos y errores"], ["secreto en el código", "que no haya claves"], ["SQL concatenado", "usar parámetros"]],
+          "why": "Revisar código de IA es una habilidad que las empresas ya preguntan." },
+        { "t": "match", "q": "Une cada servicio de AWS con su uso", "pairs": [["ECS / Fargate", "correr contenedores"], ["SQS", "cola de mensajes"], ["CloudWatch", "logs y métricas"], ["Lambda", "funciones que corren bajo demanda"]],
+          "why": "No hace falta dominarlos: basta con saber qué problema resuelve cada uno." },
+        { "t": "mc", "q": "¿Para qué pondrías SQS entre el crawler y el guardado?", "opts": ["Para repartir el trabajo y no perder tareas si algo falla", "Para dibujar gráficos", "Para guardar contraseñas"], "a": 0,
+          "why": "Una cola desacopla: si el guardado se cae, los mensajes esperan." },
+        { "t": "bug", "q": "Toca el paso que falta revisar antes de aprobar", "lines": ["1. Leo la descripción", "2. Leo el código", "3. Apruebo sin correr los tests", "4. Dejo comentarios amables"], "a": 2,
+          "why": "Los tests (y la CI) deben pasar antes de aprobar." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Este pull request agrega pruebas para el parser.", "words": ["This", "pull", "request", "adds", "tests", "for", "the", "parser"], "extra": ["removes", "server"],
+          "why": "Los títulos de PR en inglés suelen empezar con un verbo: Add, Fix, Update." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "parsons",
+    "title": "Reto: el docker-compose del proyecto",
+    "story": "Arma el docker-compose.yml para la API y Postgres, con la API esperando a la base de datos.",
+    "language": "yaml",
+    "lines": ["services:", "  db:", "    image: postgres:17", "    environment:", "      POSTGRES_PASSWORD: dev", "  api:", "    build: .", "    ports:", "      - \"3000:3000\"", "    environment:", "      DATABASE_URL: postgres://postgres:dev@db:5432/postgres", "    depends_on:", "      - db"],
+    "distractors": ["      DATABASE_URL: postgres://postgres:dev@localhost:5432/postgres", "    image: node"],
+    "hint": "Dentro de Compose, la API llega a Postgres por el nombre del servicio (db), no por localhost."
+  }
+}

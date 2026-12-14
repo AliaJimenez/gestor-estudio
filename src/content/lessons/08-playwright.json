@@ -1,0 +1,63 @@
+{
+  "unit": "playwright",
+  "levels": [
+    {
+      "id": "navegador-esperas",
+      "title": "Navegador y esperas",
+      "exercises": [
+        { "t": "mc", "q": "¿Cuándo necesitas Playwright en vez de Cheerio?", "opts": ["Cuando los datos los dibuja JavaScript en el navegador", "Siempre", "Cuando el HTML es pequeño"], "a": 0,
+          "why": "Playwright abre un navegador real. Es más lento, así que úsalo solo cuando el HTML inicial no trae los datos." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Un sleep fijo de 5 segundos es la forma más fiable de esperar a que cargue la página.", "a": false,
+          "why": "Es lento cuando sobra y falla cuando falta. Espera a algo concreto: un selector, una respuesta de red." },
+        { "t": "chips", "q": "Completa la espera", "code": ["await page.", "('.producto');"], "opts": ["waitForSelector", "goto", "close"], "a": "waitForSelector",
+          "why": "Los locators de Playwright ya esperan solos: await page.locator('.producto').first().textContent() también funciona." },
+        { "t": "match", "q": "Une cada método con su uso", "pairs": [["page.goto(url)", "abrir una página"], ["page.locator(sel)", "apuntar a elementos"], ["page.waitForResponse()", "esperar una respuesta de red"], ["browser.close()", "liberar el navegador"]],
+          "why": "Cierra siempre el navegador, también si hay errores: usa try/finally." },
+        { "t": "bug", "q": "Toca la línea que puede dejar el navegador abierto", "lines": ["const browser = await chromium.launch();", "const page = await browser.newPage();", "await page.goto(url);", "const datos = await extraer(page);", "await browser.close();"], "a": 4,
+          "why": "Si extraer lanza un error, nunca se llega al close. Ponlo en un finally." },
+        { "t": "order", "q": "Ordena un scraping con Playwright", "items": ["Lanzar el navegador", "Abrir una página nueva", "Ir a la URL", "Esperar el selector", "Extraer los datos", "Cerrar el navegador"],
+          "why": "Abrir, esperar lo justo, extraer y cerrar." },
+        { "t": "mc", "q": "¿Qué conviene bloquear para que el scraping sea más rápido?", "opts": ["Imágenes y fuentes", "El HTML", "Las cookies de sesión"], "a": 0,
+          "why": "Con page.route puedes abortar imágenes, fuentes y analíticas que no necesitas." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Espero a que aparezca el selector.", "words": ["I", "wait", "for", "the", "selector", "to", "appear"], "extra": ["sleep", "never"],
+          "why": "\"Wait for\" lleva for; \"await\" se usa con promesas." }
+      ]
+    },
+    {
+      "id": "reintentos-bloqueos",
+      "title": "Reintentos, bloqueos y Crawlee",
+      "exercises": [
+        { "t": "mc", "q": "¿Qué es el backoff exponencial?", "opts": ["Reintentar al instante muchas veces", "Esperar cada vez más entre reintentos: 1 s, 2 s, 4 s…", "No reintentar nunca"], "a": 1,
+          "why": "Darle aire al servidor aumenta la probabilidad de éxito y reduce el riesgo de bloqueo." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Un 404 se debe reintentar varias veces con backoff.", "a": false,
+          "why": "Reintenta errores temporales (429, 5xx, timeouts). Un 404 no va a cambiar." },
+        { "t": "match", "q": "Une cada señal con lo que significa", "pairs": [["429", "vas demasiado rápido"], ["403 de repente", "te detectaron o bloquearon"], ["CAPTCHA", "el sitio sospecha que eres un bot"], ["Retry-After", "cuánto esperar antes de volver"]],
+          "why": "Escucha al sitio: si te pide calma, baja el ritmo." },
+        { "t": "chips", "q": "Completa el cálculo de la espera", "code": ["const espera = 1000 * 2 ** ", ";"], "opts": ["intento", "url", "status"], "a": "intento",
+          "why": "Con intento 0, 1, 2… la espera es 1 s, 2 s, 4 s. Suma un poco de azar (jitter) para no sincronizarte con otros." },
+        { "t": "mc", "q": "¿Qué te da Crawlee además de Playwright o Cheerio?", "opts": ["Cola de peticiones, reintentos y concurrencia", "Un servidor web", "Una base de datos SQL"], "a": 0,
+          "why": "Con enqueueLinks agregas URLs a la cola y Crawlee reparte el trabajo y reintenta." },
+        { "t": "bug", "q": "Toca la línea que hace el crawler poco respetuoso", "lines": ["const crawler = new CheerioCrawler({", "  maxConcurrency: 500,", "  maxRequestRetries: 3,", "  requestHandler: async ({ $, request }) => { /* … */ },", "});"], "a": 1,
+          "why": "500 peticiones a la vez saturan el sitio y te bloquean. Empieza bajo y respeta robots.txt." },
+        { "t": "order", "q": "Ordena el manejo de un fallo temporal", "items": ["La petición responde 429", "Lees Retry-After o calculas el backoff", "Esperas", "Reintentas", "Después de 3 fallos lo registras y sigues"],
+          "why": "Un tope de reintentos evita quedarse atascado en una página." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Reintento con backoff exponencial.", "words": ["I", "retry", "with", "exponential", "backoff"], "extra": ["linear", "never"],
+          "why": "\"Exponential backoff\" es una expresión que te van a entender en cualquier entrevista." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "code",
+    "title": "Reto: esperar con calma",
+    "story": "Escribe `esperaMs(intento, status)`: devuelve cuántos milisegundos esperar antes de reintentar, o `null` si no hay que reintentar. Reintenta solo con status 429 o 500 a 599, como máximo 3 intentos (intento 0, 1 y 2). La espera es `1000 * 2 ** intento`.",
+    "starter": "function esperaMs(intento: number, status: number): number | null {\n  // tu código aquí\n}\n",
+    "solution": "function esperaMs(intento: number, status: number): number | null {\n  const temporal = status === 429 || (status >= 500 && status <= 599);\n  if (!temporal || intento > 2) return null;\n  return 1000 * 2 ** intento;\n}\n",
+    "hint": "Primero decide si el status es temporal y si quedan intentos; si no, devuelve null.",
+    "tests": [
+      { "name": "esperaMs(0, 429) da 1000", "run": "const r = esperaMs(0, 429); return r === 1000 || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "esperaMs(2, 503) da 4000", "run": "const r = esperaMs(2, 503); return r === 4000 || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "esperaMs(3, 500) da null (sin más intentos)", "run": "const r = esperaMs(3, 500); return r === null || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "esperaMs(0, 404) da null (no es temporal)", "run": "const r = esperaMs(0, 404); return r === null || 'Devolvió: ' + JSON.stringify(r);" }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "unit": "ts-base",
+  "levels": [
+    {
+      "id": "tipos",
+      "title": "Tipos básicos",
+      "exercises": [
+        { "t": "mc", "q": "¿Qué tipo infiere TypeScript aquí?", "code": "let edad = 30;", "opts": ["number", "string", "any"], "a": 0,
+          "why": "TypeScript infiere el tipo a partir del valor inicial. 30 es un number, así que edad queda como number." },
+        { "t": "chips", "q": "Completa la anotación de tipo", "code": ["let nombre: ", " = \"Ana\";"], "opts": ["string", "number", "boolean"], "a": "string",
+          "why": "Los textos entre comillas son string." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Usar any desactiva la comprobación de tipos para esa variable.", "a": true,
+          "why": "Con any, TypeScript deja de revisar lo que haces con ese valor. unknown es más seguro: te obliga a comprobar el tipo antes de usarlo." },
+        { "t": "mc", "q": "¿Qué pasa con este código?", "code": "let total: number = \"5\";", "opts": ["Funciona: TypeScript convierte \"5\" en 5", "Error de compilación: string no es number", "Error solo al ejecutar en el navegador"], "a": 1,
+          "why": "TypeScript no convierte valores: detecta el error antes de ejecutar. \"5\" es un string y la variable espera un number." },
+        { "t": "match", "q": "Une cada tipo con un valor de ese tipo", "pairs": [["string", "\"hola\""], ["number", "3.14"], ["boolean", "false"], ["string[]", "[\"a\", \"b\"]"]],
+          "why": "string[] es un arreglo de strings: cada elemento debe ser texto." },
+        { "t": "bug", "q": "Toca la línea con el error de tipos", "lines": ["function doble(n: number): number {", "  const r = n * 2;", "  return \"resultado: \" + r;", "}"], "a": 2,
+          "why": "La función promete devolver number, pero la línea 3 devuelve un string." },
+        { "t": "order", "q": "Ordena lo que pasa con tu código", "items": ["Escribes código TypeScript", "tsc revisa los tipos", "tsc genera JavaScript", "Node o el navegador ejecutan el JavaScript"],
+          "why": "Los tipos solo existen antes de ejecutar: el navegador y Node solo ven JavaScript." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "TypeScript añade tipos estáticos a JavaScript.", "words": ["TypeScript", "adds", "static", "types", "to", "JavaScript"], "extra": ["removes", "dynamic"],
+          "why": "\"Static types\" son tipos que se revisan antes de ejecutar el programa." }
+      ]
+    },
+    {
+      "id": "objetos-uniones",
+      "title": "Funciones, objetos y uniones",
+      "exercises": [
+        { "t": "chips", "q": "Completa el tipo del parámetro opcional", "code": ["function saludar(nombre", ": string) { }"], "opts": ["?", "!", "|"], "a": "?",
+          "why": "El signo ? marca un parámetro opcional: dentro de la función su tipo es string | undefined." },
+        { "t": "mc", "q": "¿Qué tipo devuelve esta función?", "code": "function log(msg: string) {\n  console.log(msg);\n}", "opts": ["string", "void", "undefined[]"], "a": 1,
+          "why": "Una función que no devuelve nada tiene tipo de retorno void." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Una interface puede marcar una propiedad como readonly para que no se pueda reasignar.", "a": true,
+          "why": "readonly hace que TypeScript dé error si intentas asignar esa propiedad después de crear el objeto." },
+        { "t": "bug", "q": "Toca la línea que TypeScript rechaza", "lines": ["interface Producto {", "  nombre: string;", "  precio: number;", "}", "const p: Producto = { nombre: \"Libro\" };"], "a": 4,
+          "why": "Falta la propiedad precio, que es obligatoria en Producto." },
+        { "t": "mc", "q": "type Estado = \"cargando\" | \"listo\" | \"error\"; ¿Qué valor es válido?", "opts": ["\"Listo\"", "\"listo\"", "\"terminado\""], "a": 1,
+          "why": "Una unión de literales solo acepta esos textos exactos, con mayúsculas y minúsculas incluidas." },
+        { "t": "match", "q": "Une cada palabra con lo que hace", "pairs": [["interface", "describe la forma de un objeto"], ["type", "nombra cualquier tipo, también uniones"], ["readonly", "impide reasignar una propiedad"], ["?", "marca algo como opcional"]],
+          "why": "interface y type se parecen mucho; type además sirve para uniones como \"a\" | \"b\"." },
+        { "t": "order", "q": "Ordena las líneas de la función", "items": ["function total(precios: number[]): number {", "  let suma = 0;", "  for (const p of precios) suma += p;", "  return suma;", "}"],
+          "why": "Primero la firma con los tipos, luego el cuerpo y al final el return con el tipo prometido." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Esta función devuelve un número.", "words": ["This", "function", "returns", "a", "number"], "extra": ["receives", "string"],
+          "why": "\"Returns\" es devolver; \"takes\" o \"receives\" es recibir un parámetro." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "code",
+    "title": "Reto: el precio del libro",
+    "story": "Don Ramón necesita que su web nunca vuelva a mostrar $105. Escribe `precioTotal`: recibe `precio` y `envio` como number y devuelve su suma, con tipo de retorno `number`.",
+    "starter": "function precioTotal(precio: number, envio: number): number {\n  // tu código aquí\n}\n",
+    "solution": "function precioTotal(precio: number, envio: number): number {\n  return precio + envio;\n}\n",
+    "hint": "Usa return y suma los dos parámetros con +.",
+    "tests": [
+      { "name": "precioTotal(10, 5) devuelve 15", "run": "const r = precioTotal(10, 5); return r === 15 || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "precioTotal(0, 0) devuelve 0", "run": "const r = precioTotal(0, 0); return r === 0 || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "precioTotal(19.5, 0.5) devuelve 20", "run": "const r = precioTotal(19.5, 0.5); return r === 20 || 'Devolvió: ' + JSON.stringify(r);" }
+    ],
+    "rules": [
+      { "name": "Los parámetros están tipados como number", "pattern": "precio\\s*:\\s*number[\\s\\S]*envio\\s*:\\s*number", "message": "Escribe precio: number y envio: number." },
+      { "name": "El retorno está declarado como number", "pattern": "\\)\\s*:\\s*number\\s*\\{", "message": "Falta \": number\" después de los paréntesis." }
+    ]
+  }
+}

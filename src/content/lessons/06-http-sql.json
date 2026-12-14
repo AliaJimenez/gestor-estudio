@@ -1,0 +1,58 @@
+{
+  "unit": "http-sql",
+  "levels": [
+    {
+      "id": "http",
+      "title": "HTTP y cabeceras",
+      "exercises": [
+        { "t": "match", "q": "Une cada método con su uso", "pairs": [["GET", "leer datos"], ["POST", "crear algo nuevo"], ["PUT", "reemplazar algo completo"], ["DELETE", "borrar"]],
+          "why": "PATCH es como PUT, pero cambia solo algunos campos." },
+        { "t": "mc", "q": "¿Qué significa un 404?", "opts": ["El servidor falló", "No existe lo que pediste", "No tienes permiso"], "a": 1,
+          "why": "4xx son errores del cliente (404 no existe, 401 sin sesión, 403 sin permiso); 5xx son errores del servidor." },
+        { "t": "match", "q": "Une cada código con su significado", "pairs": [["200", "todo bien"], ["201", "creado"], ["429", "demasiadas peticiones"], ["500", "error del servidor"]],
+          "why": "El 429 aparece mucho al hacer scraping: hay que bajar el ritmo." },
+        { "t": "chips", "q": "Completa la cabecera para enviar JSON", "code": ["Content-Type: ", ""], "opts": ["application/json", "text/html", "image/png"], "a": "application/json",
+          "why": "Content-Type dice el formato del cuerpo que envías; Accept, el que quieres recibir." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "GET debería poder repetirse sin cambiar nada en el servidor.", "a": true,
+          "why": "GET es seguro e idempotente. Por eso los navegadores y las cachés lo repiten sin miedo." },
+        { "t": "mc", "q": "¿Qué cabecera usan muchos sitios para saber qué navegador eres?", "opts": ["User-Agent", "Content-Length", "Host"], "a": 0,
+          "why": "Un User-Agent vacío o raro es una de las primeras pistas de que eres un bot." },
+        { "t": "order", "q": "Ordena una petición HTTP", "items": ["El cliente abre la conexión", "Envía método, ruta y cabeceras", "El servidor procesa", "Responde con código, cabeceras y cuerpo"],
+          "why": "Petición y respuesta tienen la misma forma: línea inicial, cabeceras y cuerpo." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "El servidor respondió con un 404.", "words": ["The", "server", "responded", "with", "a", "404"], "extra": ["asked", "client"],
+          "why": "También se dice \"returned a 404\"." }
+      ]
+    },
+    {
+      "id": "sql",
+      "title": "SELECT, JOIN y agregados",
+      "exercises": [
+        { "t": "order", "q": "Ordena las partes de la consulta", "items": ["SELECT nombre, precio", "FROM productos", "WHERE precio > 10", "ORDER BY precio DESC", "LIMIT 5;"],
+          "why": "El orden de escritura es SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY y LIMIT." },
+        { "t": "mc", "q": "¿Qué devuelve un INNER JOIN?", "opts": ["Todas las filas de las dos tablas", "Solo las filas que tienen pareja en ambas tablas", "Solo la tabla de la izquierda"], "a": 1,
+          "why": "LEFT JOIN, en cambio, conserva todas las filas de la izquierda aunque no tengan pareja." },
+        { "t": "chips", "q": "Completa para contar productos por tienda", "code": ["SELECT tienda_id, COUNT(*) FROM productos ", " tienda_id;"], "opts": ["GROUP BY", "ORDER BY", "WHERE"], "a": "GROUP BY",
+          "why": "GROUP BY junta las filas por tienda y COUNT cuenta cuántas hay en cada grupo." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Para filtrar grupos (por ejemplo COUNT(*) > 3) se usa HAVING, no WHERE.", "a": true,
+          "why": "WHERE filtra filas antes de agrupar; HAVING filtra los grupos después." },
+        { "t": "bug", "q": "Toca la línea con el error", "lines": ["SELECT tienda_id, AVG(precio)", "FROM productos", "WHERE AVG(precio) > 20", "GROUP BY tienda_id;"], "a": 2,
+          "why": "No se puede usar AVG en WHERE. Se escribe HAVING AVG(precio) > 20 después del GROUP BY." },
+        { "t": "match", "q": "Une cada restricción con lo que asegura", "pairs": [["PRIMARY KEY", "identifica cada fila"], ["UNIQUE", "no se repite el valor"], ["NOT NULL", "el valor no puede faltar"], ["FOREIGN KEY", "apunta a una fila de otra tabla"]],
+          "why": "Las restricciones hacen que la base rechace datos malos, aunque tu código falle." },
+        { "t": "mc", "q": "¿Cómo evitas una inyección SQL?", "opts": ["Concatenando el texto del usuario", "Con parámetros: WHERE id = $1", "Escondiendo la consulta"], "a": 1,
+          "why": "Con parámetros, el valor nunca se mezcla con el SQL: la base lo trata solo como dato." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Esta consulta une dos tablas por el id.", "words": ["This", "query", "joins", "two", "tables", "on", "the", "id"], "extra": ["splits", "deletes"],
+          "why": "En inglés se dice \"join ON a column\"." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "parsons",
+    "title": "Reto: las tiendas más caras",
+    "story": "Arma la consulta: nombre de cada tienda y el precio promedio de sus productos, solo las tiendas con promedio mayor a 20, de la más cara a la más barata.",
+    "language": "sql",
+    "lines": ["SELECT t.nombre, AVG(p.precio) AS promedio", "FROM tiendas t", "JOIN productos p ON p.tienda_id = t.id", "GROUP BY t.nombre", "HAVING AVG(p.precio) > 20", "ORDER BY promedio DESC;"],
+    "distractors": ["WHERE AVG(p.precio) > 20", "ORDER BY promedio ASC;"],
+    "hint": "Orden: SELECT, FROM, JOIN, GROUP BY, HAVING, ORDER BY. El filtro del promedio va en HAVING."
+  }
+}

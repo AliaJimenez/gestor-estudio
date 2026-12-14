@@ -1,0 +1,64 @@
+{
+  "unit": "scraping",
+  "levels": [
+    {
+      "id": "dom-cheerio",
+      "title": "DOM, selectores y Cheerio",
+      "exercises": [
+        { "t": "match", "q": "Une cada selector con lo que encuentra", "pairs": [[".precio", "elementos con la clase precio"], ["#total", "el elemento con id total"], ["ul > li", "li hijos directos de un ul"], ["a[href]", "enlaces que tienen href"]],
+          "why": "Los mismos selectores CSS sirven en Cheerio, Playwright y querySelector." },
+        { "t": "chips", "q": "Completa para leer el texto del título con Cheerio", "code": ["const titulo = $('h1').", "().trim();"], "opts": ["text", "html", "attr"], "a": "text",
+          "why": ".text() da el texto; .attr('href') lee un atributo; .html() da el HTML interno." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Cheerio ejecuta el JavaScript de la página, como un navegador.", "a": false,
+          "why": "Cheerio solo analiza el HTML que recibiste. Si los datos los dibuja JavaScript, necesitas Playwright." },
+        { "t": "mc", "q": "¿Cómo recorres todos los productos con Cheerio?", "code": "$('.producto')", "opts": [".each((i, el) => …)", ".forEach(el => …) directamente", ".map no existe en Cheerio"], "a": 0,
+          "why": "$(...) no es un arreglo. Usa .each o .map(...).get(), o .toArray()." },
+        { "t": "bug", "q": "Toca la línea que da una URL rota", "lines": ["const href = $(el).attr('href'); // \"/libro/12\"", "const url = href;", "await visitar(url);"], "a": 1,
+          "why": "Los enlaces suelen ser relativos. Conviértelos: new URL(href, urlBase).toString()." },
+        { "t": "order", "q": "Ordena un scraper con Cheerio", "items": ["Descargar el HTML con fetch", "Cargarlo con cheerio.load(html)", "Seleccionar los elementos", "Extraer y limpiar los datos", "Validar y guardar"],
+          "why": "Separar descarga, análisis y validación hace cada parte fácil de probar." },
+        { "t": "mc", "q": "¿Qué selector aguanta mejor un rediseño del sitio?", "opts": ["div > div:nth-child(3) > span", "[data-testid=\"precio\"] o [itemprop=\"price\"]", "body span"], "a": 1,
+          "why": "Los atributos con significado cambian mucho menos que la estructura visual." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "El scraper extrae el precio de cada producto.", "words": ["The", "scraper", "extracts", "the", "price", "of", "each", "product"], "extra": ["inserts", "page"],
+          "why": "\"Extract\" es la palabra habitual para sacar datos de una página." }
+      ]
+    },
+    {
+      "id": "paginacion-zod",
+      "title": "Paginación y validación",
+      "exercises": [
+        { "t": "mc", "q": "¿Cuándo debe parar un crawler que sigue \"Página siguiente\"?", "opts": ["Nunca", "Cuando no hay enlace siguiente o llega a un límite", "Cuando el HTML pesa mucho"], "a": 1,
+          "why": "Pon siempre un límite de páginas y guarda las URL visitadas para no entrar en un bucle." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Un Set de URLs visitadas evita procesar la misma página dos veces.", "a": true,
+          "why": "Normaliza la URL (sin #fragmento, mismo orden de parámetros) antes de guardarla." },
+        { "t": "chips", "q": "Completa el esquema de zod", "code": ["const Producto = z.object({ nombre: z.string(), precio: z.", "().positive() });"], "opts": ["number", "string", "boolean"], "a": "number",
+          "why": "zod valida en tiempo de ejecución lo que TypeScript solo revisa al compilar." },
+        { "t": "mc", "q": "¿Qué devuelve Producto.safeParse(datos) si los datos están mal?", "opts": ["Lanza una excepción", "{ success: false, error }", "undefined"], "a": 1,
+          "why": "safeParse nunca lanza: revisas success y decides. parse, en cambio, sí lanza." },
+        { "t": "match", "q": "Une cada problema con su solución", "pairs": [["precio \"$1,299\"", "quitar símbolos y comas"], ["texto con espacios", ".trim()"], ["URL relativa", "new URL(href, base)"], ["campo vacío", "marcarlo como inválido"]],
+          "why": "Limpiar y validar es la mitad del trabajo de un scraper." },
+        { "t": "bug", "q": "Toca la línea con el error", "lines": ["const r = Producto.safeParse(dato);", "if (r.success) guardar(r.error);", "else log('dato inválido', r.error);"], "a": 1,
+          "why": "Si success es true, lo que se guarda es r.data, no r.error." },
+        { "t": "order", "q": "Ordena el bucle de paginación", "items": ["let url = inicio;", "while (url && paginas < 50) {", "  const $ = await cargar(url);", "  extraer($);", "  url = $('a.siguiente').attr('href');", "}"],
+          "why": "Cada vuelta procesa una página y busca la siguiente, con un límite de seguridad." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Valido cada producto antes de guardarlo.", "words": ["I", "validate", "each", "product", "before", "saving", "it"], "extra": ["after", "delete"],
+          "why": "\"Validate before saving\" es una buena frase para explicar tu pipeline en la entrevista." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "code",
+    "title": "Reto: limpiar precios",
+    "story": "El sitio muestra precios como `\"$1,299.00\"`, `\" 15 \"` o `\"Agotado\"`. Escribe `limpiarPrecio(texto)`: devuelve el número (por ejemplo 1299) o `null` si no hay un número válido.",
+    "starter": "function limpiarPrecio(texto: string): number | null {\n  // tu código aquí\n}\n",
+    "solution": "function limpiarPrecio(texto: string): number | null {\n  const limpio = texto.replace(/[$,\\s]/g, \"\");\n  if (limpio === \"\") return null;\n  const n = Number(limpio);\n  return Number.isNaN(n) ? null : n;\n}\n",
+    "hint": "Quita $, comas y espacios con replace(/[$,\\s]/g, \"\"). Luego Number(...) y revisa NaN.",
+    "tests": [
+      { "name": "\"$1,299.00\" da 1299", "run": "const r = limpiarPrecio('$1,299.00'); return r === 1299 || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "\" 15 \" da 15", "run": "const r = limpiarPrecio(' 15 '); return r === 15 || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "\"$9.99\" da 9.99", "run": "const r = limpiarPrecio('$9.99'); return r === 9.99 || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "\"Agotado\" da null", "run": "const r = limpiarPrecio('Agotado'); return r === null || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "\"\" da null", "run": "const r = limpiarPrecio(''); return r === null || 'Devolvió: ' + JSON.stringify(r);" }
+    ]
+  }
+}

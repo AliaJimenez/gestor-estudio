@@ -1,0 +1,58 @@
+{
+  "unit": "rust-1",
+  "levels": [
+    {
+      "id": "variables-ownership",
+      "title": "Variables y ownership",
+      "exercises": [
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "En Rust las variables son inmutables por defecto.", "a": true,
+          "why": "Para poder cambiarla hay que escribir let mut. Así ves de un vistazo qué cambia." },
+        { "t": "chips", "q": "Completa para poder sumarle 1", "code": ["let ", " contador = 0;"], "opts": ["mut", "const", "var"], "a": "mut",
+          "why": "Sin mut, contador += 1 no compila." },
+        { "t": "mc", "q": "¿Qué pasa aquí?", "code": "let a = String::from(\"hola\");\nlet b = a;\nprintln!(\"{}\", a);", "opts": ["Imprime hola", "No compila: a se movió a b", "Imprime una cadena vacía"], "a": 1,
+          "why": "String no es Copy: al asignarlo, la propiedad pasa a b y a ya no se puede usar." },
+        { "t": "match", "q": "Une cada regla del ownership", "pairs": [["un dueño", "cada valor tiene un solo dueño"], ["mover", "asignar pasa la propiedad"], ["fin del ámbito", "el valor se libera solo"], ["clone()", "copia explícita y con costo"]],
+          "why": "Sin recolector de basura: el compilador sabe cuándo liberar cada valor." },
+        { "t": "mc", "q": "¿Qué tipos se copian en lugar de moverse?", "opts": ["String y Vec", "Números, bool y char", "Todos"], "a": 1,
+          "why": "Los tipos simples de tamaño fijo implementan Copy." },
+        { "t": "bug", "q": "Toca la línea que no compila", "lines": ["let x = 5;", "let y = x;", "let s = String::from(\"hi\");", "let t = s;", "println!(\"{} {}\", x, s);"], "a": 4,
+          "why": "x se copió (es un número), pero s se movió a t en la línea 4." },
+        { "t": "order", "q": "Ordena la vida de un String", "items": ["let s = String::from(\"hola\");", "let t = s; // t es el dueño", "println!(\"{}\", t);", "} // t sale del ámbito y se libera"],
+          "why": "La memoria se libera cuando el dueño sale del ámbito, sin que hagas nada." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "El valor se movió a otra variable.", "words": ["The", "value", "was", "moved", "to", "another", "variable"], "extra": ["copied", "deleted"],
+          "why": "El error del compilador dice: \"value borrowed here after move\"." }
+      ]
+    },
+    {
+      "id": "prestamos-tipos",
+      "title": "Préstamos, structs y enums",
+      "exercises": [
+        { "t": "chips", "q": "Completa para prestar sin mover", "code": ["fn largo(s: ", "String) -> usize { s.len() }"], "opts": ["&", "*", "mut"], "a": "&",
+          "why": "&String es un préstamo: la función lo usa sin quedarse con él." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Puedes tener muchos préstamos de lectura (&T) o uno solo de escritura (&mut T), pero no ambos a la vez.", "a": true,
+          "why": "Esta regla evita las carreras de datos desde el compilador." },
+        { "t": "bug", "q": "Toca la línea que rompe las reglas de préstamos", "lines": ["let mut v = vec![1, 2];", "let primero = &v[0];", "v.push(3);", "println!(\"{}\", primero);"], "a": 2,
+          "why": "push necesita &mut v mientras primero todavía lee v. Al crecer, el vector podría moverse en memoria." },
+        { "t": "mc", "q": "¿Qué es un struct?", "opts": ["Un tipo con campos con nombre", "Una función", "Un error"], "a": 0,
+          "why": "Es como una interface de TypeScript, pero además ocupa memoria con esa forma exacta." },
+        { "t": "match", "q": "Une cada palabra con su significado", "pairs": [["struct", "datos agrupados con nombre"], ["enum", "una de varias variantes"], ["impl", "métodos de un tipo"], ["match", "revisar cada variante"]],
+          "why": "enum + match es la unión discriminada de Rust, y el compilador exige cubrir todos los casos." },
+        { "t": "mc", "q": "¿Qué pasa si un match no cubre una variante del enum?", "opts": ["Compila igual", "No compila", "Falla al ejecutar"], "a": 1,
+          "why": "Rust exige que match sea exhaustivo. Si agregas una variante, el compilador te dice dónde falta." },
+        { "t": "order", "q": "Ordena el enum y su match", "items": ["enum Estado { Activo, Agotado }", "match estado {", "    Estado::Activo => \"en venta\",", "    Estado::Agotado => \"sin stock\",", "}"],
+          "why": "Cada variante tiene su rama; el match devuelve un valor." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "La función toma prestado el string.", "words": ["The", "function", "borrows", "the", "string"], "extra": ["steals", "frees"],
+          "why": "\"Borrow\" es prestar o tomar prestado; \"borrow checker\" es quien revisa los préstamos." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "parsons",
+    "title": "Reto: el producto en Rust",
+    "story": "Arma un struct Producto y un método que diga si está en oferta (precio menor a 20). Usa un préstamo &self.",
+    "language": "rust",
+    "lines": ["struct Producto {", "    nombre: String,", "    precio: f64,", "}", "impl Producto {", "    fn en_oferta(&self) -> bool {", "        self.precio < 20.0", "    }", "}"],
+    "distractors": ["    fn en_oferta(self) -> bool {", "        self.precio > 20.0"],
+    "hint": "Primero el struct con sus campos, luego impl con el método. Con &self el producto se presta, no se mueve."
+  }
+}

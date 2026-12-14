@@ -1,0 +1,63 @@
+{
+  "unit": "tests",
+  "levels": [
+    {
+      "id": "tanstack",
+      "title": "TanStack Query",
+      "exercises": [
+        { "t": "mc", "q": "¿Qué problema resuelve TanStack Query?", "opts": ["Estilos de los componentes", "Pedir, cachear y refrescar datos del servidor", "Rutas de la aplicación"], "a": 1,
+          "why": "Se encarga del estado del servidor: carga, caché, reintentos y refresco, sin que escribas useEffect a mano." },
+        { "t": "chips", "q": "Completa la consulta", "code": ["const { data, isPending } = ", "({ queryKey: ['libros'], queryFn: fetchLibros });"], "opts": ["useQuery", "useState", "useMutation"], "a": "useQuery",
+          "why": "useQuery lee datos; useMutation los cambia (POST, PUT, DELETE)." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Dos componentes con la misma queryKey comparten la misma caché y hacen una sola petición.", "a": true,
+          "why": "La queryKey identifica los datos. Si coincide, TanStack Query reutiliza la caché." },
+        { "t": "match", "q": "Une cada opción con lo que hace", "pairs": [["queryKey", "identifica los datos en la caché"], ["queryFn", "la función que trae los datos"], ["staleTime", "cuánto tiempo los datos se consideran frescos"], ["invalidateQueries", "marca datos como viejos para recargarlos"]],
+          "why": "Con esas cuatro piezas cubres casi todo lo que se usa en el día a día." },
+        { "t": "mc", "q": "Después de guardar un libro con useMutation, ¿cómo actualizas la lista?", "opts": ["Recargando la página", "Invalidando la query ['libros']", "Borrando el localStorage"], "a": 1,
+          "why": "queryClient.invalidateQueries({ queryKey: ['libros'] }) hace que la lista se vuelva a pedir." },
+        { "t": "bug", "q": "Toca la línea con el error", "lines": ["const { data } = useQuery({", "  queryKey: ['libro', id],", "  queryFn: fetchLibro(id),", "});"], "a": 2,
+          "why": "queryFn debe ser una función: () => fetchLibro(id). Así como está, se llama en cada render." },
+        { "t": "order", "q": "Ordena lo que pasa con useQuery", "items": ["Busca la queryKey en la caché", "Si no hay datos, llama a queryFn", "Guarda el resultado en la caché", "El componente se dibuja con data"],
+          "why": "La caché va primero: por eso las pantallas que ya visitaste abren al instante." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "La consulta se guarda en caché por su clave.", "words": ["The", "query", "is", "cached", "by", "its", "key"], "extra": ["deleted", "value"],
+          "why": "\"Cached by its key\": la clave decide dónde se guarda." }
+      ]
+    },
+    {
+      "id": "vitest-rtl",
+      "title": "Vitest y Testing Library",
+      "exercises": [
+        { "t": "order", "q": "Ordena los pasos de un test (AAA)", "items": ["Arrange: preparar los datos", "Act: llamar a lo que pruebas", "Assert: comprobar el resultado"],
+          "why": "Arrange, Act, Assert: tres pasos que hacen cualquier test fácil de leer." },
+        { "t": "chips", "q": "Completa la comprobación", "code": ["expect(suma(2, 3)).", "(5);"], "opts": ["toBe", "toEqual", "toHaveBeenCalled"], "a": "toBe",
+          "why": "toBe compara valores simples. Para objetos y arreglos se usa toEqual." },
+        { "t": "mc", "q": "¿Qué consulta de Testing Library es la preferida?", "opts": ["getByRole", "querySelector('.btn')", "getByTestId"], "a": 0,
+          "why": "getByRole busca como lo haría una persona o un lector de pantalla: \"el botón Comprar\"." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "findBy espera a que el elemento aparezca; getBy falla al instante si no está.", "a": true,
+          "why": "Para algo que llega después de una petición, usa await screen.findByText(...)." },
+        { "t": "match", "q": "Une cada doble con su uso", "pairs": [["vi.fn()", "función falsa que registra sus llamadas"], ["vi.mock()", "reemplaza un módulo entero"], ["vi.stubGlobal()", "reemplaza algo global como fetch"], ["fixture", "datos de ejemplo guardados en un archivo"]],
+          "why": "Los dobles aíslan tu código de la red y de lo que no controlas." },
+        { "t": "bug", "q": "Toca la línea que hace el test poco fiable", "lines": ["it('muestra los libros', async () => {", "  render(<Lista />);", "  expect(screen.getByText('Rust')).toBeInTheDocument();", "});"], "a": 2,
+          "why": "Si la lista llega después de un fetch, getByText falla. Usa await screen.findByText('Rust')." },
+        { "t": "mc", "q": "¿Qué comprueba un test que solo verifica que un componente se dibuja sin errores?", "opts": ["Casi nada útil", "Toda la lógica del componente", "Que el CSS es correcto"], "a": 0,
+          "why": "Un buen test comprueba comportamiento: lo que el usuario ve y lo que pasa cuando hace algo." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Escribí primero un test que falla.", "words": ["I", "wrote", "a", "failing", "test", "first"], "extra": ["passing", "never"],
+          "why": "Rojo, verde, refactor: \"write a failing test first\" es la base de TDD." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "code",
+    "title": "Reto: que los tests pasen a verde",
+    "story": "Estos tests describen `formatearPrecio(n)`: debe devolver el precio con símbolo de dólar y siempre dos decimales, por ejemplo `formatearPrecio(15)` devuelve `\"$15.00\"`. Escribe la función hasta que todos estén en verde.",
+    "starter": "function formatearPrecio(n: number): string {\n  // tu código aquí\n}\n",
+    "solution": "function formatearPrecio(n: number): string {\n  return \"$\" + n.toFixed(2);\n}\n",
+    "hint": "n.toFixed(2) devuelve un string con dos decimales. Luego antepón \"$\".",
+    "tests": [
+      { "name": "expect(formatearPrecio(15)).toBe(\"$15.00\")", "run": "const r = formatearPrecio(15); return r === '$15.00' || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "expect(formatearPrecio(9.5)).toBe(\"$9.50\")", "run": "const r = formatearPrecio(9.5); return r === '$9.50' || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "expect(formatearPrecio(0)).toBe(\"$0.00\")", "run": "const r = formatearPrecio(0); return r === '$0.00' || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "expect(formatearPrecio(105.456)).toBe(\"$105.46\")", "run": "const r = formatearPrecio(105.456); return r === '$105.46' || 'Devolvió: ' + JSON.stringify(r);" }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "unit": "react",
+  "levels": [
+    {
+      "id": "componentes-props",
+      "title": "Componentes y props",
+      "exercises": [
+        { "t": "mc", "q": "¿Qué es un componente de React?", "opts": ["Una función que devuelve JSX", "Un archivo CSS", "Una tabla de la base de datos"], "a": 0,
+          "why": "Un componente es una función que recibe props y devuelve JSX: la descripción de lo que se ve." },
+        { "t": "chips", "q": "Completa: en JSX la clase CSS se escribe…", "code": ["<div ", "=\"tarjeta\">…</div>"], "opts": ["className", "class", "style"], "a": "className",
+          "why": "class es una palabra reservada de JavaScript, por eso en JSX se usa className." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Un componente hijo puede modificar directamente las props que recibe.", "a": false,
+          "why": "Las props son de solo lectura. Para cambiar algo, el padre pasa una función (por ejemplo onChange) y el cambio ocurre en el padre." },
+        { "t": "bug", "q": "Toca la línea con el error", "lines": ["function Tarjeta({ titulo }: { titulo: string }) {", "  return (", "    <h2>{titulo}</h2>", "    <p>Nuevo</p>", "  );", "}"], "a": 3,
+          "why": "Un componente devuelve un solo elemento raíz. Envuelve h2 y p en un div o en un fragmento <>…</>." },
+        { "t": "match", "q": "Une cada idea con su ejemplo", "pairs": [["prop", "<Boton texto=\"Comprar\" />"], ["children", "<Caja>contenido</Caja>"], ["expresión en JSX", "{precio * 2}"], ["evento", "onClick={comprar}"]],
+          "why": "Las llaves { } meten JavaScript dentro del JSX." },
+        { "t": "mc", "q": "Los nombres de componente deben empezar con…", "opts": ["minúscula", "Mayúscula", "guion bajo"], "a": 1,
+          "why": "React trata <tarjeta> como etiqueta HTML y <Tarjeta> como tu componente." },
+        { "t": "order", "q": "Ordena el flujo de datos", "items": ["El padre tiene los datos", "Los pasa como props al hijo", "El hijo los muestra", "El hijo avisa con un callback", "El padre actualiza los datos"],
+          "why": "Los datos bajan como props y los avisos suben con funciones: flujo en una sola dirección." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Los datos fluyen del padre al hijo.", "words": ["Data", "flows", "from", "parent", "to", "child"], "extra": ["back", "server"],
+          "why": "\"One-way data flow\" es como se describe esto en inglés." }
+      ]
+    },
+    {
+      "id": "estado-listas",
+      "title": "Estado, listas y Tailwind",
+      "exercises": [
+        { "t": "chips", "q": "Completa el estado", "code": ["const [cuenta, setCuenta] = ", "(0);"], "opts": ["useState", "useEffect", "useMemo"], "a": "useState",
+          "why": "useState guarda un valor que, al cambiar con su setter, vuelve a dibujar el componente." },
+        { "t": "mc", "q": "¿Qué pasa al llamar setCuenta(cuenta + 1)?", "opts": ["cuenta cambia en esa misma línea", "React vuelve a dibujar el componente con el nuevo valor", "No pasa nada hasta recargar la página"], "a": 1,
+          "why": "El setter programa un nuevo render. El valor nuevo se ve en el siguiente render, no en la misma línea." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Al dibujar una lista con map, cada elemento necesita una key estable, como un id.", "a": true,
+          "why": "La key ayuda a React a saber qué elemento cambió. Usar el índice puede dar errores al reordenar o borrar." },
+        { "t": "bug", "q": "Toca la línea que cambia el estado mal", "lines": ["const [items, setItems] = useState<string[]>([]);", "function agregar(nuevo: string) {", "  items.push(nuevo);", "  setItems(items);", "}"], "a": 2,
+          "why": "No se modifica el estado directamente. Crea un arreglo nuevo: setItems([...items, nuevo])." },
+        { "t": "mc", "q": "¿Qué muestra {cargando && <Spinner />} cuando cargando es false?", "opts": ["El Spinner", "Nada", "El texto false"], "a": 1,
+          "why": "Con false, React no dibuja nada. Ojo: con el número 0 sí dibujaría un 0." },
+        { "t": "match", "q": "Une cada clase de Tailwind con su efecto", "pairs": [["p-4", "relleno interior"], ["flex", "elementos en fila"], ["text-lg", "texto más grande"], ["md:grid", "rejilla desde pantallas medianas"]],
+          "why": "Tailwind usa clases pequeñas; el prefijo md: aplica el estilo desde cierto ancho." },
+        { "t": "order", "q": "Ordena: dibujar una lista filtrada", "items": ["const visibles = libros.filter((l) => l.stock > 0);", "return (", "  <ul>", "    {visibles.map((l) => <li key={l.id}>{l.titulo}</li>)}", "  </ul>", ");"],
+          "why": "Primero calculas los datos, luego los dibujas con map y una key." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "Cambiar el estado vuelve a dibujar el componente.", "words": ["Updating", "state", "re-renders", "the", "component"], "extra": ["deletes", "props"],
+          "why": "\"Re-render\" es la palabra que se usa en inglés para volver a dibujar." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "code",
+    "title": "Reto: el buscador de libros",
+    "story": "La tienda de Don Ramón necesita un buscador. Escribe `filtrarLibros(libros, texto)`: devuelve los libros cuyo `titulo` contiene `texto`, sin importar mayúsculas ni minúsculas. Si `texto` está vacío, devuelve todos. Es lo que un componente haría antes de dibujar la lista.",
+    "starter": "interface Libro {\n  id: number;\n  titulo: string;\n}\n\nfunction filtrarLibros(libros: Libro[], texto: string): Libro[] {\n  // tu código aquí\n}\n",
+    "solution": "interface Libro {\n  id: number;\n  titulo: string;\n}\n\nfunction filtrarLibros(libros: Libro[], texto: string): Libro[] {\n  const q = texto.trim().toLowerCase();\n  return libros.filter((l) => l.titulo.toLowerCase().includes(q));\n}\n",
+    "hint": "Usa filter, toLowerCase en los dos textos e includes. \"abc\".includes(\"\") es true, así que el texto vacío ya devuelve todos.",
+    "tests": [
+      { "name": "Encuentra \"rust\" en \"El libro de Rust\"", "run": "const r = filtrarLibros([{id:1,titulo:'El libro de Rust'},{id:2,titulo:'React'}], 'rust'); return (r.length === 1 && r[0].id === 1) || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "Con texto vacío devuelve todos", "run": "const r = filtrarLibros([{id:1,titulo:'A'},{id:2,titulo:'B'}], ''); return r.length === 2 || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "Sin coincidencias devuelve []", "run": "const r = filtrarLibros([{id:1,titulo:'A'}], 'zzz'); return (Array.isArray(r) && r.length === 0) || 'Devolvió: ' + JSON.stringify(r);" },
+      { "name": "No modifica la lista original", "run": "const l = [{id:1,titulo:'A'},{id:2,titulo:'B'}]; filtrarLibros(l, 'a'); return l.length === 2 || 'La lista original cambió';" }
+    ],
+    "rules": [
+      { "name": "Devuelve Libro[]", "pattern": "\\)\\s*:\\s*Libro\\[\\]", "message": "Declara el retorno como Libro[]." }
+    ]
+  }
+}

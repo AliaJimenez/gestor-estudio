@@ -1,0 +1,58 @@
+{
+  "unit": "axum",
+  "levels": [
+    {
+      "id": "tokio-router",
+      "title": "Tokio y rutas en Axum",
+      "exercises": [
+        { "t": "mc", "q": "¿Para qué sirve Tokio?", "opts": ["Es el motor que ejecuta código async en Rust", "Es una base de datos", "Es un framework de CSS"], "a": 0,
+          "why": "Rust define async/await, pero necesita un runtime como Tokio para ejecutarlo." },
+        { "t": "chips", "q": "Completa: en Rust el await va…", "code": ["let res = cliente.get(url).send()", "?;"], "opts": [".await", "await", "(await)"], "a": ".await",
+          "why": "En Rust await va después, con un punto: algo().await." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "#[tokio::main] convierte main en una función async que arranca el runtime.", "a": true,
+          "why": "Es una macro: escribe por ti el código para crear el runtime." },
+        { "t": "match", "q": "Une cada pieza de Axum con su papel", "pairs": [["Router", "une rutas con handlers"], ["handler", "función async que responde"], ["Path<T>", "lee partes de la URL"], ["Json<T>", "lee o devuelve JSON"]],
+          "why": "Los extractores (Path, Query, Json, State) sacan datos de la petición ya tipados." },
+        { "t": "order", "q": "Ordena un servidor mínimo con Axum", "items": ["#[tokio::main]", "async fn main() {", "    let app = Router::new().route(\"/salud\", get(salud));", "    let listener = tokio::net::TcpListener::bind(\"0.0.0.0:3000\").await.unwrap();", "    axum::serve(listener, app).await.unwrap();", "}"],
+          "why": "Router, listener y serve: tres pasos para levantar la API." },
+        { "t": "mc", "q": "¿Cómo lees el id de /productos/{id}?", "opts": ["Path(id): Path<i64>", "Json(id)", "id: String sin extractor"], "a": 0,
+          "why": "Path extrae y convierte el segmento; si no es un número, Axum responde 400 solo." },
+        { "t": "bug", "q": "Toca la línea con el error", "lines": ["async fn producto(Path(id): Path<i64>) -> Json<Producto> {", "    let p = buscar(id);", "    Json(p)", "}"], "a": 1,
+          "why": "Si buscar es async, falta .await: let p = buscar(id).await;" },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "El handler devuelve JSON.", "words": ["The", "handler", "returns", "JSON"], "extra": ["receives", "HTML"],
+          "why": "\"Handler\" se usa tal cual en inglés y en español." }
+      ]
+    },
+    {
+      "id": "sqlx-cors",
+      "title": "sqlx, errores y CORS",
+      "exercises": [
+        { "t": "mc", "q": "¿Qué tiene de especial sqlx::query!?", "opts": ["Revisa el SQL contra la base al compilar", "Genera el HTML", "No necesita base de datos nunca"], "a": 0,
+          "why": "Si te equivocas en una columna o un tipo, el error aparece al compilar, no en producción." },
+        { "t": "chips", "q": "Completa el parámetro en Postgres", "code": ["sqlx::query_as::<_, Producto>(\"SELECT * FROM productos WHERE id = ", "\")"], "opts": ["$1", "?", "{id}"], "a": "$1",
+          "why": "Postgres usa $1, $2… y luego .bind(id). Nunca metas el valor en el texto." },
+        { "t": "tf", "q": "¿Verdadero o falso?", "statement": "Un pool de conexiones reutiliza conexiones en vez de abrir una nueva por cada petición.", "a": true,
+          "why": "Abrir conexiones es caro. El pool se guarda en el State del Router." },
+        { "t": "match", "q": "Une cada error con su respuesta HTTP", "pairs": [["no existe", "404"], ["datos inválidos", "400 o 422"], ["sin sesión", "401"], ["fallo inesperado", "500"]],
+          "why": "Un enum de errores propio con IntoResponse convierte cada caso en su código." },
+        { "t": "mc", "q": "¿Qué es CORS?", "opts": ["Una regla del navegador sobre qué orígenes pueden llamar a tu API", "Un tipo de base de datos", "Un error de Rust"], "a": 0,
+          "why": "Si tu React en localhost:5173 llama a la API en :3000, la API debe permitir ese origen." },
+        { "t": "bug", "q": "Toca la línea insegura", "lines": ["let cors = CorsLayer::new()", "    .allow_origin(Any)", "    .allow_methods([Method::GET, Method::POST]);", "let app = Router::new().layer(cors);"], "a": 1,
+          "why": "Any permite cualquier sitio. En producción, permite solo tu dominio." },
+        { "t": "order", "q": "Ordena: de React a la base de datos", "items": ["React hace fetch a /api/productos", "El navegador revisa CORS", "Axum ejecuta el handler", "sqlx consulta Postgres", "Axum responde JSON", "React dibuja la lista"],
+          "why": "Saber contar este recorrido es una pregunta típica de entrevista full stack." },
+        { "t": "en", "q": "Ordena la frase en inglés", "es": "La API permite solicitudes desde el frontend.", "words": ["The", "API", "allows", "requests", "from", "the", "frontend"], "extra": ["blocks", "backend"],
+          "why": "\"Allowed origins\" es la lista de orígenes permitidos." }
+      ]
+    }
+  ],
+  "challenge": {
+    "kind": "parsons",
+    "title": "Reto: el endpoint de productos",
+    "story": "Arma el handler que busca un producto por id con sqlx y responde 404 si no existe.",
+    "language": "rust",
+    "lines": ["async fn producto(", "    State(pool): State<PgPool>,", "    Path(id): Path<i64>,", ") -> Result<Json<Producto>, StatusCode> {", "    let p = sqlx::query_as::<_, Producto>(\"SELECT * FROM productos WHERE id = $1\")", "        .bind(id)", "        .fetch_optional(&pool)", "        .await", "        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;", "    p.map(Json).ok_or(StatusCode::NOT_FOUND)", "}"],
+    "distractors": ["        .fetch_one(&pool).unwrap()", "    let p = format!(\"SELECT * FROM productos WHERE id = {}\", id);"],
+    "hint": "Extractores primero (State y Path), luego la consulta con $1 y bind, fetch_optional porque puede no existir, y al final Option -> 404."
+  }
+}
