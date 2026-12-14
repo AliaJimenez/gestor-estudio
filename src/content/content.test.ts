@@ -42,7 +42,15 @@ const REQUIRED: Record<string, string[]> = {
   chat: ['msgs'],
   table: ['cols', 'rows'],
   recap: ['bullets'],
+  // Series (invented stories with characters)
+  set: ['place', 'cast'],
+  cliff: ['big', 'sub'],
 };
+
+const SERIES_DIR = join(__dirname, 'series');
+const episodes: (Story & { unit: string; episode: number })[] = readdirSync(SERIES_DIR)
+  .filter((f) => f.endsWith('.json'))
+  .flatMap((f) => JSON.parse(readFileSync(join(SERIES_DIR, f), 'utf8')));
 
 describe('course content', () => {
   it('has 14 units, one per jornada of the plan, each with a story file', () => {
@@ -86,6 +94,29 @@ describe('course content', () => {
     for (const story of stories) {
       const chars = story.scenes.reduce((n, s) => n + s.say.length, 0);
       expect(chars, story.id).toBeLessThan(1600);
+    }
+  });
+});
+
+describe('series (invented stories)', () => {
+  it('each episode belongs to a unit, is numbered in order and ends on a cliffhanger', () => {
+    const units = course.units.map((u) => u.id);
+    episodes.forEach((ep, i) => {
+      expect(units, ep.id).toContain(ep.unit);
+      expect(ep.episode, ep.id).toBe(i + 1);
+      expect(ep.scenes.at(-1)?.k, ep.id).toBe('cliff');
+    });
+  });
+
+  it('every scene uses a known template with Spanish narration and English subtitles', () => {
+    const cast = ['lia', 'bit', 'ramon'];
+    for (const ep of episodes) {
+      ep.scenes.forEach((scene, i) => {
+        const where = `${ep.id} scene ${i + 1}`;
+        expect(Object.keys(REQUIRED), where).toContain(scene.k);
+        for (const field of ['t', 'say', 'en', ...REQUIRED[scene.k]]) expect(scene[field], `${where}: ${field}`).toBeTruthy();
+        if (scene.k === 'set') for (const [who] of scene.cast as [string, string][]) expect(cast, where).toContain(who);
+      });
     }
   });
 });

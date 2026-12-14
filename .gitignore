@@ -27,3 +27,6 @@ dist-ssr
 .elevenlabs.env*
 *.env.txt
 voice-samples/
+
+# Reference videos (personal, never published)
+ejemplos videos/

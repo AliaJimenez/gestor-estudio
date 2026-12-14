@@ -1,0 +1,34 @@
+[
+  {
+    "id": "s1-e01",
+    "unit": "ts-base",
+    "episode": 1,
+    "title": "El libro de 105 dólares",
+    "scenes": [
+      { "k": "hook", "t": "El libro de 105 dólares", "big": "$105", "result": "debería costar $15", "sub": "Lunes, 11:47 p.m.",
+        "say": "Lunes, once y cuarenta y siete de la noche. A Lía le suena el teléfono. Es Don Ramón, su primer cliente, y está furioso.",
+        "en": "Monday, eleven forty-seven at night. Lía's phone rings. It's Don Ramón, her first client, and he's furious." },
+      { "k": "set", "t": "La llamada", "place": "noche", "cast": [["lia", "sorprendida"]], "prop": "telefono",
+        "bubble": ["Don Ramón", "¡Mi web dice que este libro cuesta 105 dólares! ¡Cuesta 15!"],
+        "say": "«¡Mi web dice que este libro cuesta ciento cinco dólares!», grita Don Ramón. «¡Cuesta quince!»",
+        "en": "\"My website says this book costs one hundred five dollars!\" shouts Don Ramón. \"It costs fifteen!\"" },
+      { "k": "code", "t": "Lía abre el crawler", "lines": ["const total = precio + envio;", "// precio = '10'   envio = 5", "// total  = '105'"], "ok": false, "sub": "Texto + número = texto pegado",
+        "say": "Lía abre el código. El precio llegó como el texto diez, le sumaron cinco de envío, y JavaScript no sumó: los pegó. Ciento cinco.",
+        "en": "Lía opens the code. The price came in as the text ten, they added five for shipping, and JavaScript didn't add: it glued them together. One hundred five." },
+      { "k": "set", "t": "Aparece Bit", "place": "noche", "cast": [["lia", "pensando"], ["bit", "feliz"]], "prop": "laptop",
+        "bubble": ["Bit", "¿Me dejas ponerle etiquetas a tus cajas?"],
+        "say": "Entonces, en la esquina de su pantalla, aparece Bit, el inspector de TypeScript, con su lupa. «¿Me dejas ponerle etiquetas a tus cajas?»",
+        "en": "Then, in the corner of her screen, Bit appears, the TypeScript inspector, magnifying glass in hand. \"Mind if I put labels on your boxes?\"" },
+      { "k": "code", "t": "Una etiqueta lo cambia todo", "lines": ["let precio: number = '10';"], "ok": false, "sub": "string no es number: error antes de ejecutar", "box": ["number", "'10'"],
+        "say": "Lía escribe number al lado del precio, y el error salta al instante, en rojo, antes de que ningún cliente pueda verlo.",
+        "en": "Lía writes number next to the price, and the error jumps out instantly, in red, before any client could ever see it." },
+      { "k": "set", "t": "12:05 a.m.", "place": "noche", "cast": [["lia", "feliz"], ["bit", "feliz"]], "prop": "reloj", "label": "12:05",
+        "bubble": ["Don Ramón", "Ahora sí: $15. Gracias, Lía."],
+        "say": "Doce y cinco. El libro vuelve a costar quince dólares, y Don Ramón le escribe: gracias. Lía respira tranquila… pero no por mucho tiempo.",
+        "en": "Twelve oh five. The book costs fifteen dollars again, and Don Ramón texts her: thank you. Lía breathes easy… but not for long." },
+      { "k": "cliff", "t": "Continuará…", "big": "unknown", "sub": "Episodio 2: Lo que llegó de la API",
+        "say": "Porque a la mañana siguiente, la API de proveedores empieza a mandar algo que nadie sabe qué es. Ni siquiera Bit. Continuará.",
+        "en": "Because the next morning, the suppliers' API starts sending something nobody can identify. Not even Bit. To be continued." }
+    ]
+  }
+]

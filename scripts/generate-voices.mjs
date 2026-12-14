@@ -19,6 +19,7 @@ import { join } from 'node:path';
 
 const ROOT = process.cwd();
 const STORIES_DIR = join(ROOT, 'src/content/stories');
+const SERIES_DIR = join(ROOT, 'src/content/series');
 const OUT_DIR = join(ROOT, 'public/voices');
 const CONFIG = JSON.parse(readFileSync(join(ROOT, 'scripts/voices.config.json'), 'utf8'));
 const MANIFEST_PATH = join(OUT_DIR, 'manifest.json');
@@ -51,13 +52,15 @@ async function api(path, init = {}) {
   return response;
 }
 
-/** Every story of every unit file (each file holds an array of stories). */
+/** Every story of every unit file, plus the episodes of the series (each file holds an array). */
 function stories() {
   const only = option('--story');
   const unit = option('--unit');
-  return readdirSync(STORIES_DIR)
-    .filter((f) => f.endsWith('.json') && (!unit || f.startsWith(unit)))
-    .flatMap((f) => JSON.parse(readFileSync(join(STORIES_DIR, f), 'utf8')))
+  const read = (dir) =>
+    existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => [f, join(dir, f)]) : [];
+  const files = unit ? read(STORIES_DIR).filter(([f]) => f.startsWith(unit)) : [...read(STORIES_DIR), ...read(SERIES_DIR)];
+  return files
+    .flatMap(([, path]) => JSON.parse(readFileSync(path, 'utf8')))
     .filter((s) => !only || s.id === only);
 }
 
@@ -95,6 +98,30 @@ async function tts(text, voice) {
   return Buffer.from(await response.arrayBuffer());
 }
 
+/**
+ * Same narration plus the time of every character (same credits). Returned as words with
+ * start/end seconds, so the player can show karaoke subtitles in sync with the voice.
+ */
+async function ttsWithTimes(text, voice) {
+  const response = await api(`/text-to-speech/${voice}/with-timestamps?output_format=${CONFIG.outputFormat}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, model_id: CONFIG.model, voice_settings: CONFIG.voiceSettings }),
+  });
+  const data = await response.json();
+  const a = data.alignment;
+  const words = [];
+  let current = null;
+  a.characters.forEach((ch, i) => {
+    if (/\s/.test(ch)) { if (current) words.push(current); current = null; return; }
+    if (!current) current = [ch, a.character_start_times_seconds[i], a.character_end_times_seconds[i]];
+    else { current[0] += ch; current[2] = a.character_end_times_seconds[i]; }
+  });
+  if (current) words.push(current);
+  const round = (n) => Math.round(n * 100) / 100;
+  return { audio: Buffer.from(data.audio_base64, 'base64'), words: words.map(([w, s, e]) => [w, round(s), round(e)]) };
+}
+
 // ---------------------------------------------------------------------------
 
 if (flag('--estimate')) {
@@ -129,7 +156,9 @@ if (flag('--estimate')) {
     const key = `${j.story}/${j.lang}/${j.i + 1}`;
     if (manifest[key] === j.hash && existsSync(j.file)) continue;
     mkdirSync(join(OUT_DIR, j.story, j.lang), { recursive: true });
-    writeFileSync(j.file, await tts(j.text, j.voice));
+    const { audio, words } = await ttsWithTimes(j.text, j.voice);
+    writeFileSync(j.file, audio);
+    writeFileSync(j.file.replace(/\.mp3$/, '.json'), JSON.stringify({ words }));
     manifest[key] = j.hash;
     writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n'); // saved as we go
     made++;
