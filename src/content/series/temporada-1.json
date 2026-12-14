@@ -5,30 +5,1305 @@
     "episode": 1,
     "title": "El libro de 105 dólares",
     "scenes": [
-      { "k": "hook", "t": "El libro de 105 dólares", "big": "$105", "result": "debería costar $15", "sub": "Lunes, 11:47 p.m.",
+      {
+        "k": "hook",
+        "t": "El libro de 105 dólares",
+        "big": "$105",
+        "result": "debería costar $15",
+        "sub": "Lunes, 11:47 p.m.",
         "say": "Lunes, once y cuarenta y siete de la noche. A Lía le suena el teléfono. Es Don Ramón, su primer cliente, y está furioso.",
-        "en": "Monday, eleven forty-seven at night. Lía's phone rings. It's Don Ramón, her first client, and he's furious." },
-      { "k": "set", "t": "La llamada", "place": "noche", "cast": [["lia", "sorprendida"]], "prop": "telefono",
-        "bubble": ["Don Ramón", "¡Mi web dice que este libro cuesta 105 dólares! ¡Cuesta 15!"],
+        "en": "Monday, eleven forty-seven at night. Lía's phone rings. It's Don Ramón, her first client, and he's furious."
+      },
+      {
+        "k": "set",
+        "t": "La llamada",
+        "place": "noche",
+        "cast": [
+          [
+            "lia",
+            "sorprendida"
+          ]
+        ],
+        "prop": "telefono",
+        "bubble": [
+          "Don Ramón",
+          "¡Mi web dice que este libro cuesta 105 dólares! ¡Cuesta 15!"
+        ],
         "say": "«¡Mi web dice que este libro cuesta ciento cinco dólares!», grita Don Ramón. «¡Cuesta quince!»",
-        "en": "\"My website says this book costs one hundred five dollars!\" shouts Don Ramón. \"It costs fifteen!\"" },
-      { "k": "code", "t": "Lía abre el crawler", "lines": ["const total = precio + envio;", "// precio = '10'   envio = 5", "// total  = '105'"], "ok": false, "sub": "Texto + número = texto pegado",
+        "en": "\"My website says this book costs one hundred five dollars!\" shouts Don Ramón. \"It costs fifteen!\""
+      },
+      {
+        "k": "code",
+        "t": "Lía abre el crawler",
+        "lines": [
+          "const total = precio + envio;",
+          "// precio = '10'   envio = 5",
+          "// total  = '105'"
+        ],
+        "ok": false,
+        "sub": "Texto + número = texto pegado",
         "say": "Lía abre el código. El precio llegó como el texto diez, le sumaron cinco de envío, y JavaScript no sumó: los pegó. Ciento cinco.",
-        "en": "Lía opens the code. The price came in as the text ten, they added five for shipping, and JavaScript didn't add: it glued them together. One hundred five." },
-      { "k": "set", "t": "Aparece Bit", "place": "noche", "cast": [["lia", "pensando"], ["bit", "feliz"]], "prop": "laptop",
-        "bubble": ["Bit", "¿Me dejas ponerle etiquetas a tus cajas?"],
+        "en": "Lía opens the code. The price came in as the text ten, they added five for shipping, and JavaScript didn't add: it glued them together. One hundred five."
+      },
+      {
+        "k": "set",
+        "t": "Aparece Bit",
+        "place": "noche",
+        "cast": [
+          [
+            "lia",
+            "pensando"
+          ],
+          [
+            "bit",
+            "feliz"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Bit",
+          "¿Me dejas ponerle etiquetas a tus cajas?"
+        ],
         "say": "Entonces, en la esquina de su pantalla, aparece Bit, el inspector de TypeScript, con su lupa. «¿Me dejas ponerle etiquetas a tus cajas?»",
-        "en": "Then, in the corner of her screen, Bit appears, the TypeScript inspector, magnifying glass in hand. \"Mind if I put labels on your boxes?\"" },
-      { "k": "code", "t": "Una etiqueta lo cambia todo", "lines": ["let precio: number = '10';"], "ok": false, "sub": "string no es number: error antes de ejecutar", "box": ["number", "'10'"],
+        "en": "Then, in the corner of her screen, Bit appears, the TypeScript inspector, magnifying glass in hand. \"Mind if I put labels on your boxes?\""
+      },
+      {
+        "k": "code",
+        "t": "Una etiqueta lo cambia todo",
+        "lines": [
+          "let precio: number = '10';"
+        ],
+        "ok": false,
+        "sub": "string no es number: error antes de ejecutar",
+        "box": [
+          "number",
+          "'10'"
+        ],
         "say": "Lía escribe number al lado del precio, y el error salta al instante, en rojo, antes de que ningún cliente pueda verlo.",
-        "en": "Lía writes number next to the price, and the error jumps out instantly, in red, before any client could ever see it." },
-      { "k": "set", "t": "12:05 a.m.", "place": "noche", "cast": [["lia", "feliz"], ["bit", "feliz"]], "prop": "reloj", "label": "12:05",
-        "bubble": ["Don Ramón", "Ahora sí: $15. Gracias, Lía."],
+        "en": "Lía writes number next to the price, and the error jumps out instantly, in red, before any client could ever see it."
+      },
+      {
+        "k": "set",
+        "t": "12:05 a.m.",
+        "place": "noche",
+        "cast": [
+          [
+            "lia",
+            "feliz"
+          ],
+          [
+            "bit",
+            "feliz"
+          ]
+        ],
+        "prop": "reloj",
+        "label": "12:05",
+        "bubble": [
+          "Don Ramón",
+          "Ahora sí: $15. Gracias, Lía."
+        ],
         "say": "Doce y cinco. El libro vuelve a costar quince dólares, y Don Ramón le escribe: gracias. Lía respira tranquila… pero no por mucho tiempo.",
-        "en": "Twelve oh five. The book costs fifteen dollars again, and Don Ramón texts her: thank you. Lía breathes easy… but not for long." },
-      { "k": "cliff", "t": "Continuará…", "big": "unknown", "sub": "Episodio 2: Lo que llegó de la API",
+        "en": "Twelve oh five. The book costs fifteen dollars again, and Don Ramón texts her: thank you. Lía breathes easy… but not for long."
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "unknown",
+        "sub": "Episodio 2: Lo que llegó de la API",
         "say": "Porque a la mañana siguiente, la API de proveedores empieza a mandar algo que nadie sabe qué es. Ni siquiera Bit. Continuará.",
-        "en": "Because the next morning, the suppliers' API starts sending something nobody can identify. Not even Bit. To be continued." }
+        "en": "Because the next morning, the suppliers' API starts sending something nobody can identify. Not even Bit. To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e02",
+    "unit": "ts-async",
+    "episode": 2,
+    "title": "Lo que llegó de la API",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "Lo que llegó de la API",
+        "big": "precio: null",
+        "result": "y a veces \"gratis\"",
+        "sub": "Martes, 9:02 a.m.",
+        "say": "Martes, nueve y dos de la mañana. La API de proveedores de Don Ramón manda los precios… a veces como número, a veces como texto, y a veces como null.",
+        "en": "Tuesday, nine oh two in the morning. Don Ramón's supplier API sends the prices… sometimes as a number, sometimes as text, and sometimes as null."
+      },
+      {
+        "k": "set",
+        "t": "Bit no sabe qué es",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "pensando"
+          ],
+          [
+            "bit",
+            "sorprendida"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Bit",
+          "Si no sé qué es, lo llamo unknown. Y no lo dejo pasar sin revisar."
+        ],
+        "say": "Bit mira el dato con su lupa. «Si no sé qué es, lo llamo unknown», dice. «Y no dejo que lo uses hasta que lo revisemos.»",
+        "en": "Bit looks at the data through his magnifying glass. \"If I don't know what it is, I call it unknown,\" he says. \"And you can't use it until we check it.\""
+      },
+      {
+        "k": "code",
+        "t": "El detective de tipos",
+        "lines": [
+          "if (typeof dato === 'number') return dato;",
+          "if (typeof dato === 'string') return Number(dato);",
+          "return null; // lo demás no pasa"
+        ],
+        "ok": true,
+        "sub": "Cada if estrecha el tipo",
+        "say": "Lía escribe un if por cada caso. Dentro de cada rama, TypeScript ya sabe exactamente qué tipo tiene el dato. Eso se llama narrowing.",
+        "en": "Lía writes one if for each case. Inside each branch, TypeScript already knows exactly what type the data has. That is called narrowing."
+      },
+      {
+        "k": "steps",
+        "t": "Y además, tarda",
+        "steps": [
+          "fetch pide los precios",
+          "await espera la respuesta",
+          "try/catch atrapa el error",
+          "res.ok revisa el 404 o el 500"
+        ],
+        "say": "Pero la API también es lenta y a veces falla. Lía espera la promesa con await, atrapa los errores con try y catch, y revisa res punto ok, porque fetch no falla solo con un 500.",
+        "en": "But the API is also slow and sometimes fails. Lía awaits the promise, catches errors with try and catch, and checks res dot ok, because fetch doesn't fail on its own with a 500."
+      },
+      {
+        "k": "set",
+        "t": "Todo en orden",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "feliz"
+          ],
+          [
+            "bit",
+            "feliz"
+          ]
+        ],
+        "prop": "telefono",
+        "bubble": [
+          "Don Ramón",
+          "Ya veo los precios bien. Ahora quiero algo más…"
+        ],
+        "say": "Los precios llegan limpios. Don Ramón llama contento. «Ahora quiero algo más», dice. «Quiero una tienda nueva, con botones, carrito y fotos.»",
+        "en": "The prices arrive clean. Don Ramón calls, happy. \"Now I want something more,\" he says. \"I want a new store, with buttons, a cart and photos.\""
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "<Tienda />",
+        "sub": "Episodio 3: La tienda en piezas",
+        "say": "Lía nunca ha hecho una tienda entera. Bit sonríe: «Se construye como Lego, pieza por pieza.» Continuará.",
+        "en": "Lía has never built a whole store. Bit smiles: \"You build it like Lego, piece by piece.\" To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e03",
+    "unit": "react",
+    "episode": 3,
+    "title": "La tienda en piezas",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "La tienda en piezas",
+        "big": "1 página = 30 piezas",
+        "sub": "Miércoles, 10:15 a.m.",
+        "say": "Miércoles. Lía mira la tienda que Don Ramón dibujó en una servilleta: un buscador, un carrito y treinta tarjetas de libros que se repiten.",
+        "en": "Wednesday. Lía looks at the store Don Ramón drew on a napkin: a search box, a cart, and thirty book cards that repeat."
+      },
+      {
+        "k": "set",
+        "t": "Piezas que se repiten",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "pensando"
+          ],
+          [
+            "bit",
+            "feliz"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Bit",
+          "Escribe una tarjeta. Úsala treinta veces."
+        ],
+        "say": "«No escribas treinta tarjetas», dice Bit. «Escribe una sola, un componente, y úsala treinta veces con datos distintos.»",
+        "en": "\"Don't write thirty cards,\" says Bit. \"Write just one, a component, and use it thirty times with different data.\""
+      },
+      {
+        "k": "code",
+        "t": "Datos que bajan",
+        "lines": [
+          "<TarjetaLibro titulo=\"Rust\" precio={15} />",
+          "function TarjetaLibro({ titulo, precio }: Props) {",
+          "  return <h2>{titulo}: ${precio}</h2>;",
+          "}"
+        ],
+        "ok": true,
+        "sub": "props: del padre al hijo",
+        "say": "La tienda le pasa a cada tarjeta su título y su precio. Son las props: datos que bajan del padre al hijo, y que el hijo solo puede leer.",
+        "en": "The store passes each card its title and price. Those are props: data that flows down from parent to child, and the child can only read them."
+      },
+      {
+        "k": "code",
+        "t": "El carrito recuerda",
+        "lines": [
+          "const [carrito, setCarrito] = useState<Libro[]>([]);",
+          "setCarrito([...carrito, libro]);"
+        ],
+        "ok": true,
+        "sub": "El estado cambia, React vuelve a dibujar",
+        "say": "Para el carrito, Lía necesita memoria. useState guarda la lista, y cada vez que agrega un libro con un arreglo nuevo, React vuelve a dibujar la pantalla.",
+        "en": "For the cart, Lía needs memory. useState stores the list, and every time she adds a book with a new array, React redraws the screen."
+      },
+      {
+        "k": "set",
+        "t": "Viernes, la demo",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "feliz"
+          ],
+          [
+            "bit",
+            "feliz"
+          ]
+        ],
+        "prop": "telefono",
+        "bubble": [
+          "Don Ramón",
+          "¡Preciosa! Pero… ¿por qué se queda en blanco al abrir?"
+        ],
+        "say": "El viernes, Don Ramón la prueba en su teléfono. «¡Preciosa!», dice. «Pero ¿por qué se queda en blanco unos segundos al abrirla?»",
+        "en": "On Friday, Don Ramón tries it on his phone. \"Beautiful!\" he says. \"But why does it go blank for a few seconds when I open it?\""
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "pantalla en blanco",
+        "sub": "Episodio 4: Cargando, error o vacío",
+        "say": "Lía mira la pantalla en blanco. Los libros llegan de la API… pero la tienda no avisa que está cargando. Continuará.",
+        "en": "Lía stares at the blank screen. The books come from the API… but the store doesn't show that it's loading. To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e04",
+    "unit": "hooks",
+    "episode": 4,
+    "title": "Cargando, error o vacío",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "Mil peticiones por minuto",
+        "big": "1,000 / min",
+        "result": "la API se cae",
+        "sub": "Lunes, 8:30 a.m.",
+        "say": "Lunes. La API de libros se cae. El proveedor llama furioso: la tienda de Don Ramón le manda mil peticiones por minuto.",
+        "en": "Monday. The book API goes down. The supplier calls, furious: Don Ramón's store is sending a thousand requests per minute."
+      },
+      {
+        "k": "code",
+        "t": "El bucle escondido",
+        "lines": [
+          "useEffect(() => {",
+          "  cargarLibros().then(setLibros);",
+          "}); // sin lista de dependencias"
+        ],
+        "ok": false,
+        "sub": "Cada render pide otra vez",
+        "say": "Bit encuentra el culpable. El efecto no tiene lista de dependencias: corre después de cada render, cambia el estado, provoca otro render… para siempre.",
+        "en": "Bit finds the culprit. The effect has no dependency list: it runs after every render, changes the state, causes another render… forever."
+      },
+      {
+        "k": "code",
+        "t": "Una sola vez",
+        "lines": [
+          "useEffect(() => {",
+          "  cargarLibros().then(setLibros);",
+          "}, []);"
+        ],
+        "ok": true,
+        "sub": "Lista vacía: solo al montar",
+        "say": "Con dos corchetes vacíos, el efecto corre una sola vez. La API respira.",
+        "en": "With two empty brackets, the effect runs just once. The API can breathe."
+      },
+      {
+        "k": "steps",
+        "t": "Cuatro pantallas, no una",
+        "steps": [
+          "Cargando: un aviso mientras llega",
+          "Error: qué pasó y un botón para reintentar",
+          "Vacío: no hay libros con ese filtro",
+          "Lista: los libros"
+        ],
+        "say": "Y para la pantalla en blanco, Lía dibuja cuatro estados: cargando, error, vacío y la lista. Lo guarda todo en un hook propio: useLibros.",
+        "en": "And for the blank screen, Lía draws four states: loading, error, empty, and the list. She puts it all in a custom hook: useLibros."
+      },
+      {
+        "k": "set",
+        "t": "El martes",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "sorprendida"
+          ],
+          [
+            "bit",
+            "triste"
+          ]
+        ],
+        "prop": "telefono",
+        "bubble": [
+          "Don Ramón",
+          "Moví un botón y ahora el carrito suma mal."
+        ],
+        "say": "El martes, Don Ramón le pide a su sobrino que cambie un botón. Y el carrito empieza a sumar mal. Nadie se dio cuenta hasta que un cliente se quejó.",
+        "en": "On Tuesday, Don Ramón asks his nephew to change a button. And the cart starts adding up wrong. Nobody noticed until a customer complained."
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "sin tests",
+        "sub": "Episodio 5: Rojo, verde, mejor",
+        "say": "Bit suspira: «Si tuvieras tests, te habrías enterado antes que el cliente.» Continuará.",
+        "en": "Bit sighs: \"If you had tests, you would have found out before the customer.\" To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e05",
+    "unit": "tests",
+    "episode": 5,
+    "title": "Rojo, verde, mejor",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "Rojo, verde, mejor",
+        "big": "0 tests",
+        "result": "1 cliente enojado",
+        "sub": "Martes, 4:10 p.m.",
+        "say": "Martes en la tarde. Un cliente pagó dos veces el mismo libro. Lía arregla el carrito, pero se pregunta: ¿qué más se rompió sin que nadie lo viera?",
+        "en": "Tuesday afternoon. A customer paid twice for the same book. Lía fixes the cart, but she wonders: what else broke without anyone noticing?"
+      },
+      {
+        "k": "code",
+        "t": "Primero, un test que falla",
+        "lines": [
+          "it('suma el carrito', () => {",
+          "  expect(total([10, 5])).toBe(15);",
+          "});"
+        ],
+        "ok": false,
+        "sub": "Rojo: describe lo que debe pasar",
+        "say": "Bit le enseña el truco: primero escribe un test que falla. Rojo. Así sabes que el test de verdad revisa algo.",
+        "en": "Bit shows her the trick: first write a test that fails. Red. That way you know the test really checks something."
+      },
+      {
+        "k": "code",
+        "t": "Verde",
+        "lines": [
+          "function total(precios: number[]) {",
+          "  return precios.reduce((a, b) => a + b, 0);",
+          "}"
+        ],
+        "ok": true,
+        "sub": "Verde: el test pasa",
+        "say": "Lía arregla la función, y el test pasa a verde. Ahora, si alguien vuelve a romper el carrito, el test avisa en segundos.",
+        "en": "Lía fixes the function, and the test turns green. Now, if anyone breaks the cart again, the test warns her in seconds."
+      },
+      {
+        "k": "set",
+        "t": "Probar como una persona",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "feliz"
+          ],
+          [
+            "bit",
+            "pensando"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Bit",
+          "Busca el botón como lo buscaría un cliente: por su nombre."
+        ],
+        "say": "Con Testing Library, Lía prueba la pantalla como un cliente: busca el botón Agregar por su nombre, lo toca, y comprueba que el carrito dice uno.",
+        "en": "With Testing Library, Lía tests the screen like a customer: she finds the Add button by its name, taps it, and checks that the cart says one."
+      },
+      {
+        "k": "set",
+        "t": "Una idea de Don Ramón",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "sorprendida"
+          ]
+        ],
+        "prop": "telefono",
+        "bubble": [
+          "Don Ramón",
+          "Mis proveedores me mandan 3,000 libros por día. ¿Dónde los guardamos?"
+        ],
+        "say": "Entonces Don Ramón llama con otra idea. «Mis proveedores me mandan tres mil libros por día», dice. «¿Dónde los guardamos? ¿En un Excel?»",
+        "en": "Then Don Ramón calls with another idea. \"My suppliers send me three thousand books a day,\" he says. \"Where do we keep them? In a spreadsheet?\""
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "3,000 filas",
+        "sub": "Episodio 6: Preguntarle a la tabla",
+        "say": "Bit casi se cae de la pantalla. «¿Un Excel? No. Necesitamos una base de datos de verdad.» Continuará.",
+        "en": "Bit almost falls off the screen. \"A spreadsheet? No. We need a real database.\" To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e06",
+    "unit": "http-sql",
+    "episode": 6,
+    "title": "Preguntarle a la tabla",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "Preguntarle a la tabla",
+        "big": "¿Quién vende más barato?",
+        "sub": "Jueves, 11:00 a.m.",
+        "say": "Jueves. Don Ramón tiene una pregunta: de sus cinco proveedores, ¿quién le vende los libros más baratos? Los datos están en tres mil filas.",
+        "en": "Thursday. Don Ramón has a question: of his five suppliers, who sells him the cheapest books? The data is in three thousand rows."
+      },
+      {
+        "k": "flow",
+        "t": "Así llegan los datos",
+        "nodes": [
+          "Proveedor",
+          "POST /libros",
+          "API de Lía",
+          "Postgres"
+        ],
+        "say": "Cada proveedor manda sus libros con un POST. La API de Lía responde doscientos uno si se guardó, o cuatrocientos si los datos vienen mal. Y todo termina en Postgres.",
+        "en": "Each supplier sends its books with a POST. Lía's API answers two hundred one if they were saved, or four hundred if the data is bad. And everything ends up in Postgres."
+      },
+      {
+        "k": "code",
+        "t": "La pregunta en SQL",
+        "lines": [
+          "SELECT p.nombre, AVG(l.precio)",
+          "FROM libros l JOIN proveedores p ON p.id = l.proveedor_id",
+          "GROUP BY p.nombre",
+          "ORDER BY AVG(l.precio);"
+        ],
+        "ok": true,
+        "sub": "JOIN, GROUP BY y ORDER BY",
+        "say": "Lía une las dos tablas con un JOIN, agrupa por proveedor, calcula el promedio y ordena del más barato al más caro. Una sola consulta.",
+        "en": "Lía joins the two tables, groups by supplier, calculates the average, and sorts from cheapest to most expensive. Just one query."
+      },
+      {
+        "k": "set",
+        "t": "La respuesta",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "feliz"
+          ],
+          [
+            "bit",
+            "feliz"
+          ]
+        ],
+        "prop": "telefono",
+        "bubble": [
+          "Don Ramón",
+          "¡Editorial Sur es la más barata! Pero… ¿y mi competencia?"
+        ],
+        "say": "Editorial Sur gana. Don Ramón está feliz… por cinco minutos. «¿Y la librería de enfrente?», pregunta. «¿A cuánto vende los mismos libros?»",
+        "en": "Editorial Sur wins. Don Ramón is happy… for five minutes. \"And the bookstore across the street?\" he asks. \"How much do they sell the same books for?\""
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "precios ajenos",
+        "sub": "Episodio 7: Leer la web",
+        "say": "La librería de enfrente no tiene API. Solo una página web. Lía y Bit se miran: va a tocar leerla. Continuará.",
+        "en": "The bookstore across the street has no API. Just a web page. Lía and Bit look at each other: they'll have to read it. To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e07",
+    "unit": "scraping",
+    "episode": 7,
+    "title": "Leer la web",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "Leer la web",
+        "big": "<span class=\"precio\">",
+        "result": "$1,299.00",
+        "sub": "Lunes, 7:45 a.m.",
+        "say": "Lunes temprano. Lía abre la página de la competencia y mira el código. Los precios están ahí, dentro de etiquetas con la clase precio.",
+        "en": "Early Monday. Lía opens the competitor's page and looks at the code. The prices are right there, inside tags with the class price."
+      },
+      {
+        "k": "set",
+        "t": "Con permiso",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "pensando"
+          ],
+          [
+            "bit",
+            "pensando"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Bit",
+          "Primero robots.txt. Y despacio: una página cada pocos segundos."
+        ],
+        "say": "«Antes de nada», dice Bit, «revisa el archivo robots punto txt y ve despacio. Leer una página no debe hacerle daño a nadie.»",
+        "en": "\"Before anything,\" says Bit, \"check the robots dot txt file and go slowly. Reading a page should not hurt anyone.\""
+      },
+      {
+        "k": "code",
+        "t": "Cheerio",
+        "lines": [
+          "const $ = cheerio.load(html);",
+          "$('.producto').each((i, el) => {",
+          "  const precio = $(el).find('.precio').text();",
+          "});"
+        ],
+        "ok": true,
+        "sub": "Selectores CSS, sin navegador",
+        "say": "Con Cheerio, Lía carga el HTML y recorre cada producto con selectores CSS. Saca el título y el precio en milisegundos.",
+        "en": "With Cheerio, Lía loads the HTML and goes through every product with CSS selectors. She pulls out the title and price in milliseconds."
+      },
+      {
+        "k": "code",
+        "t": "Basura con forma de precio",
+        "lines": [
+          "'$1,299.00' → 1299",
+          "' 15 ' → 15",
+          "'Agotado' → null"
+        ],
+        "ok": true,
+        "sub": "Limpiar y validar con zod",
+        "say": "Pero los precios vienen sucios: con símbolos, comas, espacios, o la palabra agotado. Lía los limpia, y valida cada producto con zod antes de guardarlo.",
+        "en": "But the prices come in dirty: with symbols, commas, spaces, or the words sold out. Lía cleans them, and validates every product with zod before saving it."
+      },
+      {
+        "k": "set",
+        "t": "Una página vacía",
+        "place": "noche",
+        "cast": [
+          [
+            "lia",
+            "sorprendida"
+          ],
+          [
+            "bit",
+            "sorprendida"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Bit",
+          "El HTML llega vacío… los precios los dibuja JavaScript."
+        ],
+        "say": "Todo va bien hasta la segunda librería. Ahí, Cheerio no encuentra nada. El HTML llega vacío: los precios los dibuja JavaScript después.",
+        "en": "Everything goes well until the second bookstore. There, Cheerio finds nothing. The HTML arrives empty: JavaScript draws the prices later."
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "<div id=\"root\"></div>",
+        "sub": "Episodio 8: La página que se dibuja sola",
+        "say": "Para leer esa página, Lía va a necesitar un navegador de verdad. Uno que nadie ve. Continuará.",
+        "en": "To read that page, Lía is going to need a real browser. One that nobody sees. To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e08",
+    "unit": "playwright",
+    "episode": 8,
+    "title": "La página que se dibuja sola",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "La página que se dibuja sola",
+        "big": "Playwright",
+        "sub": "Martes, 10:20 p.m.",
+        "say": "Martes en la noche. Lía abre un navegador invisible con Playwright. Esta vez sí: la página ejecuta su JavaScript y los precios aparecen.",
+        "en": "Tuesday night. Lía opens an invisible browser with Playwright. This time it works: the page runs its JavaScript and the prices appear."
+      },
+      {
+        "k": "code",
+        "t": "Esperar lo justo",
+        "lines": [
+          "await page.goto(url);",
+          "await page.waitForSelector('.precio');",
+          "const precios = await page.locator('.precio').allTextContents();"
+        ],
+        "ok": true,
+        "sub": "Ni sleep fijo, ni prisa",
+        "say": "Bit le prohíbe los sleep de cinco segundos. «Espera a algo concreto», dice. Lía espera al selector del precio, ni un segundo más.",
+        "en": "Bit forbids five-second sleeps. \"Wait for something specific,\" he says. Lía waits for the price selector, not one second more."
+      },
+      {
+        "k": "set",
+        "t": "429",
+        "place": "noche",
+        "cast": [
+          [
+            "lia",
+            "triste"
+          ],
+          [
+            "bit",
+            "pensando"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Bit",
+          "429: te está pidiendo que bajes el ritmo."
+        ],
+        "say": "A la página cuarenta, el sitio empieza a responder cuatrocientos veintinueve. «Te está pidiendo calma», dice Bit.",
+        "en": "At page forty, the site starts answering four twenty-nine. \"It is asking you to slow down,\" says Bit."
+      },
+      {
+        "k": "steps",
+        "t": "Volver a intentar, con calma",
+        "steps": [
+          "Espera 1 segundo",
+          "Luego 2",
+          "Luego 4",
+          "Después de 3 fallos, anótalo y sigue"
+        ],
+        "say": "Lía agrega backoff exponencial: espera uno, dos, cuatro segundos entre intentos, y baja la concurrencia. Los bloqueos desaparecen.",
+        "en": "Lía adds exponential backoff: she waits one, two, four seconds between attempts, and lowers the concurrency. The blocks disappear."
+      },
+      {
+        "k": "set",
+        "t": "Tres días después",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "sorprendida"
+          ]
+        ],
+        "prop": "telefono",
+        "bubble": [
+          "Don Ramón",
+          "¿Por qué hay 40 copias del mismo libro? ¿Y uno a 0 dólares?"
+        ],
+        "say": "Tres días después, Don Ramón llama otra vez. «¿Por qué hay cuarenta copias del mismo libro?», pregunta. «¿Y uno que cuesta cero dólares?»",
+        "en": "Three days later, Don Ramón calls again. \"Why are there forty copies of the same book?\" he asks. \"And one that costs zero dollars?\""
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "x40",
+        "sub": "Episodio 9: Los casos raros",
+        "say": "La librería cambió su HTML, y el crawler siguió guardando, sin quejarse, datos duplicados y rotos. Continuará.",
+        "en": "The bookstore changed its HTML, and the crawler kept saving duplicate, broken data without complaining. To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e09",
+    "unit": "test-db",
+    "episode": 9,
+    "title": "Los casos raros",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "Los casos raros",
+        "big": "$0.00",
+        "result": "40 duplicados",
+        "sub": "Viernes, 9:00 a.m.",
+        "say": "Viernes. Cuarenta copias del mismo libro y un precio de cero dólares. Lía tiene que encontrar en qué momento se rompió todo.",
+        "en": "Friday. Forty copies of the same book and a price of zero dollars. Lía has to find the exact moment everything broke."
+      },
+      {
+        "k": "set",
+        "t": "Separar la red",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "pensando"
+          ],
+          [
+            "bit",
+            "feliz"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Bit",
+          "Guarda la página como fixture. Prueba el parser sin internet."
+        ],
+        "say": "Bit le da una idea: separar la descarga del análisis. Lía guarda la página nueva como un fixture, y prueba su parser sin internet.",
+        "en": "Bit gives her an idea: separate the download from the parsing. Lía saves the new page as a fixture, and tests her parser without internet."
+      },
+      {
+        "k": "code",
+        "t": "El test que lo atrapa",
+        "lines": [
+          "const html = readFileSync('fixtures/nueva.html', 'utf8');",
+          "expect(parsear(html)[0].precio).toBe(15);",
+          "// falla: devuelve 0"
+        ],
+        "ok": false,
+        "sub": "Agotado se leía como 0",
+        "say": "El test falla en rojo: cuando un libro está agotado, el parser lo convertía en cero. Ahora devuelve null, y el test pasa.",
+        "en": "The test fails in red: when a book was sold out, the parser turned it into zero. Now it returns null, and the test passes."
+      },
+      {
+        "k": "code",
+        "t": "Adiós duplicados",
+        "lines": [
+          "INSERT INTO libros (url, precio) VALUES ($1, $2)",
+          "ON CONFLICT (url) DO UPDATE",
+          "SET precio = EXCLUDED.precio;"
+        ],
+        "ok": true,
+        "sub": "Insertar o actualizar",
+        "say": "Para los duplicados, un upsert: si la URL ya existe, actualiza el precio en lugar de insertar otra fila. Cuarenta copias se vuelven una.",
+        "en": "For the duplicates, an upsert: if the URL already exists, update the price instead of inserting another row. Forty copies become one."
+      },
+      {
+        "k": "set",
+        "t": "Demasiado lento",
+        "place": "noche",
+        "cast": [
+          [
+            "lia",
+            "triste"
+          ],
+          [
+            "bit",
+            "pensando"
+          ]
+        ],
+        "prop": "reloj",
+        "label": "6 h",
+        "bubble": [
+          "Bit",
+          "Seis horas para 50,000 libros… Conozco algo más rápido."
+        ],
+        "say": "Pero ahora son cincuenta mil libros, y el crawler tarda seis horas y se come la memoria. Bit duda un momento: «Conozco algo más rápido. Pero es exigente.»",
+        "en": "But now there are fifty thousand books, and the crawler takes six hours and eats up the memory. Bit hesitates: \"I know something faster. But it is demanding.\""
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "Rust",
+        "sub": "Episodio 10: Cada cosa tiene un dueño",
+        "say": "Bit se pone una placa nueva en el sombrero. Ya no dice TS. Dice RS. Continuará.",
+        "en": "Bit puts a new badge on his hat. It no longer says TS. It says RS. To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e10",
+    "unit": "rust-1",
+    "episode": 10,
+    "title": "Cada cosa tiene un dueño",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "Cada cosa tiene un dueño",
+        "big": "value moved",
+        "result": "no compila",
+        "sub": "Lunes, 8:00 p.m.",
+        "say": "Lunes en la noche. Lía escribe sus primeras diez líneas de Rust. El compilador le responde con tres errores. Uno dice: value moved.",
+        "en": "Monday night. Lía writes her first ten lines of Rust. The compiler replies with three errors. One of them says: value moved."
+      },
+      {
+        "k": "code",
+        "t": "Moverse no es copiar",
+        "lines": [
+          "let a = String::from(\"Rust\");",
+          "let b = a;",
+          "println!(\"{}\", a); // error"
+        ],
+        "ok": false,
+        "sub": "a ya no es el dueño",
+        "say": "Bit lo explica como en una biblioteca: cada libro tiene un solo dueño. Si le das el libro a b, a ya no lo tiene, y Rust no te deja usarlo.",
+        "en": "Bit explains it like a library: each book has only one owner. If you give the book to b, a no longer has it, and Rust won't let you use it."
+      },
+      {
+        "k": "code",
+        "t": "Prestar sin regalar",
+        "lines": [
+          "fn largo(s: &String) -> usize { s.len() }",
+          "let n = largo(&a); // a sigue siendo el dueño"
+        ],
+        "ok": true,
+        "sub": "& es un préstamo",
+        "say": "Si solo quieres que lo lean, préstalo con un ampersand. La función lo lee, y el libro vuelve a su dueño. Sin copias y sin recolector de basura.",
+        "en": "If you only want someone to read it, lend it with an ampersand. The function reads it, and the book goes back to its owner. No copies and no garbage collector."
+      },
+      {
+        "k": "set",
+        "t": "El compilador como aliado",
+        "place": "noche",
+        "cast": [
+          [
+            "lia",
+            "pensando"
+          ],
+          [
+            "bit",
+            "feliz"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Bit",
+          "Cada error de hoy es un bug que no tendrás en producción."
+        ],
+        "say": "Lía pelea con el compilador toda la noche. Bit la anima: «Cada error de hoy es un bug que no vas a tener en producción.»",
+        "en": "Lía fights with the compiler all night. Bit cheers her on: \"Every error today is a bug you will not have in production.\""
+      },
+      {
+        "k": "set",
+        "t": "Funciona",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "feliz"
+          ],
+          [
+            "bit",
+            "feliz"
+          ]
+        ],
+        "prop": "reloj",
+        "label": "12 min",
+        "bubble": [
+          "Don Ramón",
+          "¿Doce minutos? ¡Antes eran seis horas!"
+        ],
+        "say": "El crawler en Rust procesa los cincuenta mil libros en doce minutos. Pero al leer el primer libro sin precio, Lía se detiene. ¿Qué devuelve, si no hay null?",
+        "en": "The Rust crawler processes the fifty thousand books in twelve minutes. But reading the first book with no price, Lía stops. What does it return, if there is no null?"
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "null?",
+        "sub": "Episodio 11: Adiós a null",
+        "say": "Rust no tiene null. Entonces, ¿cómo se dice que algo falta? Continuará.",
+        "en": "Rust has no null. So how do you say something is missing? To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e11",
+    "unit": "rust-2",
+    "episode": 11,
+    "title": "Adiós a null",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "Adiós a null",
+        "big": "Option<f64>",
+        "sub": "Miércoles, 7:30 p.m.",
+        "say": "Miércoles. Lía descubre que en Rust la ausencia tiene nombre: Option. Un precio puede ser Some con un valor, o None. Y el compilador te obliga a revisar los dos.",
+        "en": "Wednesday. Lía discovers that in Rust, absence has a name: Option. A price can be Some with a value, or None. And the compiler forces you to check both."
+      },
+      {
+        "k": "code",
+        "t": "Errores que no se esconden",
+        "lines": [
+          "fn leer_precio(t: &str) -> Result<f64, String> {",
+          "    t.parse().map_err(|_| format!(\"inválido: {}\", t))",
+          "}"
+        ],
+        "ok": true,
+        "sub": "Result: Ok o Err, a la vista",
+        "say": "Y cuando algo puede fallar, Result: Ok con el valor, o Err con el motivo. El error está escrito en la firma de la función. Nada de sorpresas.",
+        "en": "And when something can fail, Result: Ok with the value, or Err with the reason. The error is written in the function's signature. No surprises."
+      },
+      {
+        "k": "set",
+        "t": "La tentación",
+        "place": "noche",
+        "cast": [
+          [
+            "lia",
+            "pensando"
+          ],
+          [
+            "bit",
+            "triste"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Bit",
+          "unwrap() es un atajo… directo a un crash."
+        ],
+        "say": "Lía quiere usar unwrap para terminar rápido. Bit se pone serio: «unwrap detiene todo el programa si hay un error. En producción, usa el signo de interrogación.»",
+        "en": "Lía wants to use unwrap to finish quickly. Bit gets serious: \"unwrap stops the whole program if there is an error. In production, use the question mark.\""
+      },
+      {
+        "k": "code",
+        "t": "Del JSON al struct",
+        "lines": [
+          "#[derive(Deserialize)]",
+          "struct Libro { titulo: String, precio: Option<f64> }",
+          "let libro: Libro = serde_json::from_str(&json)?;"
+        ],
+        "ok": true,
+        "sub": "serde hace el trabajo",
+        "say": "Con serde, el JSON de los proveedores se convierte en un struct en una sola línea. Si falta el precio, queda como None, sin romper nada.",
+        "en": "With serde, the suppliers' JSON turns into a struct in a single line. If the price is missing, it stays None, without breaking anything."
+      },
+      {
+        "k": "set",
+        "t": "Una idea más",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "sorprendida"
+          ]
+        ],
+        "prop": "telefono",
+        "bubble": [
+          "Don Ramón",
+          "Mi sobrino hizo una app. ¿Puede pedirle los precios a tu crawler?"
+        ],
+        "say": "Don Ramón llama otra vez. «Mi sobrino hizo una app para el teléfono», dice. «¿Puede pedirle los precios a tu crawler de Rust?»",
+        "en": "Don Ramón calls again. \"My nephew made a phone app,\" he says. \"Can it ask your Rust crawler for the prices?\""
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "GET /libros",
+        "sub": "Episodio 12: Una API en Rust",
+        "say": "Para eso, el crawler necesita una puerta: una API. Bit ya tiene un nombre en mente: Axum. Continuará.",
+        "en": "For that, the crawler needs a door: an API. Bit already has a name in mind: Axum. To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e12",
+    "unit": "axum",
+    "episode": 12,
+    "title": "Una API en Rust",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "Una API en Rust",
+        "big": "GET /libros/42",
+        "result": "200 OK",
+        "sub": "Lunes, 9:00 a.m.",
+        "say": "Lunes. Lía levanta su primera API en Rust con Axum y Tokio. Pide el libro cuarenta y dos, y responde en dos milisegundos.",
+        "en": "Monday. Lía starts her first Rust API with Axum and Tokio. She asks for book forty-two, and it answers in two milliseconds."
+      },
+      {
+        "k": "code",
+        "t": "Rutas y handlers",
+        "lines": [
+          "Router::new()",
+          "  .route(\"/libros/{id}\", get(libro))",
+          "  .with_state(pool);"
+        ],
+        "ok": true,
+        "sub": "Cada ruta, una función async",
+        "say": "Cada ruta apunta a un handler: una función async que recibe el id ya convertido en número, consulta Postgres con sqlx, y devuelve JSON.",
+        "en": "Each route points to a handler: an async function that gets the id already turned into a number, queries Postgres with sqlx, and returns JSON."
+      },
+      {
+        "k": "code",
+        "t": "SQL revisado al compilar",
+        "lines": [
+          "sqlx::query_as!(Libro, \"SELECT * FROM libros WHERE id = $1\", id)"
+        ],
+        "ok": true,
+        "sub": "Si la columna no existe, no compila",
+        "say": "Lo mejor: sqlx revisa la consulta contra la base de datos al compilar. Si Lía escribe mal una columna, se entera antes de desplegar.",
+        "en": "The best part: sqlx checks the query against the database at compile time. If Lía misspells a column, she finds out before deploying."
+      },
+      {
+        "k": "set",
+        "t": "Bloqueado por CORS",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "triste"
+          ],
+          [
+            "bit",
+            "pensando"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Bit",
+          "El navegador protege a tu usuario. Dile a la API qué sitio puede llamarla."
+        ],
+        "say": "Pero la app del sobrino no puede llamar a la API: el navegador la bloquea por CORS. Lía agrega una capa que permite solo el dominio de Don Ramón.",
+        "en": "But the nephew's app can't call the API: the browser blocks it because of CORS. Lía adds a layer that allows only Don Ramón's domain."
+      },
+      {
+        "k": "set",
+        "t": "En la laptop del sobrino",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "sorprendida"
+          ]
+        ],
+        "prop": "telefono",
+        "bubble": [
+          "Don Ramón",
+          "Mi sobrino dice que en su computadora no arranca."
+        ],
+        "say": "Todo funciona en la laptop de Lía. Pero el sobrino escribe: en su computadora no arranca. Le falta Postgres, le falta Rust, le falta todo.",
+        "en": "Everything works on Lía's laptop. But the nephew writes: on his computer, it won't start. He's missing Postgres, he's missing Rust, he's missing everything."
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "funciona en mi máquina",
+        "sub": "Episodio 13: Todo en una caja",
+        "say": "Lía conoce esa frase. Todos los programadores la conocen. Continuará.",
+        "en": "Lía knows that phrase. Every programmer knows it. To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e13",
+    "unit": "ops",
+    "episode": 13,
+    "title": "Todo en una caja",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "Todo en una caja",
+        "big": "docker compose up",
+        "sub": "Jueves, 10:00 a.m.",
+        "say": "Jueves. Lía mete la API, el crawler y Postgres en contenedores. Ahora, en cualquier computadora, todo arranca con un solo comando.",
+        "en": "Thursday. Lía puts the API, the crawler and Postgres into containers. Now, on any computer, everything starts with a single command."
+      },
+      {
+        "k": "set",
+        "t": "3:00 a.m.",
+        "place": "noche",
+        "cast": [
+          [
+            "lia",
+            "sorprendida"
+          ],
+          [
+            "bit",
+            "pensando"
+          ]
+        ],
+        "prop": "reloj",
+        "label": "3:00",
+        "bubble": [
+          "Bit",
+          "No adivines. Lee los logs."
+        ],
+        "say": "Tres de la mañana. El crawler se detiene. Lía no adivina: busca en los logs, que guardan cada fallo en JSON con la URL, el status y el intento.",
+        "en": "Three in the morning. The crawler stops. Lía doesn't guess: she searches the logs, which store each failure as JSON with the URL, the status and the attempt."
+      },
+      {
+        "k": "chat",
+        "t": "El pull request",
+        "msgs": [
+          [
+            "Lía",
+            "Este PR agrega reintentos al guardado. Así se prueba: …"
+          ],
+          [
+            "Revisora",
+            "Pequeño y con tests. Aprobado."
+          ]
+        ],
+        "say": "Arregla el fallo en una rama y abre un pull request pequeño, con el porqué y cómo probarlo. La revisora lo aprueba en diez minutos.",
+        "en": "She fixes the failure on a branch and opens a small pull request, with the why and how to test it. The reviewer approves it in ten minutes."
+      },
+      {
+        "k": "set",
+        "t": "Código de la IA",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "pensando"
+          ],
+          [
+            "bit",
+            "sorprendida"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Bit",
+          "Compila… pero usa una función que no existe."
+        ],
+        "say": "Para una parte nueva, Lía le pide código a una IA. Compila, pero Bit lo revisa: usa una función que no existe y olvida el caso vacío. Revisar es parte del trabajo.",
+        "en": "For a new part, Lía asks an AI for code. It compiles, but Bit reviews it: it uses a function that doesn't exist and forgets the empty case. Reviewing is part of the job."
+      },
+      {
+        "k": "set",
+        "t": "Un correo",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "sorprendida"
+          ],
+          [
+            "bit",
+            "feliz"
+          ]
+        ],
+        "prop": "mensaje",
+        "label": "Invitación a entrevista",
+        "say": "Esa tarde llega un correo. Una empresa vio el proyecto de Lía en GitHub. Quieren entrevistarla la semana que viene.",
+        "en": "That afternoon, an email arrives. A company saw Lía's project on GitHub. They want to interview her next week."
+      },
+      {
+        "k": "cliff",
+        "t": "Continuará…",
+        "big": "Entrevista",
+        "sub": "Episodio 14: Contar tu historia",
+        "say": "Lía sabe programar. Pero ¿sabrá contarlo? Continuará.",
+        "en": "Lía knows how to code. But will she know how to tell it? To be continued."
+      }
+    ]
+  },
+  {
+    "id": "s1-e14",
+    "unit": "entrevista",
+    "episode": 14,
+    "title": "Contar tu historia",
+    "scenes": [
+      {
+        "k": "hook",
+        "t": "Contar tu historia",
+        "big": "Cuéntame de un problema que resolviste",
+        "sub": "Martes, 10:00 a.m.",
+        "say": "Martes, diez de la mañana. La entrevistadora sonríe y pregunta: «Cuéntame de un problema técnico que resolviste.» Lía respira.",
+        "en": "Tuesday, ten in the morning. The interviewer smiles and asks: \"Tell me about a technical problem you solved.\" Lía takes a breath."
+      },
+      {
+        "k": "steps",
+        "t": "STAR",
+        "steps": [
+          "Situación: un libro de $15 aparecía a $105",
+          "Tarea: arreglarlo esa misma noche",
+          "Acción: tipé los precios con TypeScript y validé los datos",
+          "Resultado: cero errores de precio desde entonces"
+        ],
+        "say": "Lía cuenta la historia del libro de ciento cinco dólares, en orden: situación, tarea, lo que ella hizo, y el resultado, con números.",
+        "en": "Lía tells the story of the one-hundred-five-dollar book, in order: situation, task, what she did, and the result, with numbers."
+      },
+      {
+        "k": "set",
+        "t": "Live coding",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "pensando"
+          ],
+          [
+            "bit",
+            "feliz"
+          ]
+        ],
+        "prop": "laptop",
+        "bubble": [
+          "Lía",
+          "Déjame pensar en voz alta. Primero, los casos borde…"
+        ],
+        "say": "Luego, un ejercicio en vivo. Lía no se queda callada: repite el problema, pregunta por los casos borde y piensa en voz alta mientras escribe.",
+        "en": "Then, a live exercise. Lía doesn't go quiet: she restates the problem, asks about edge cases, and thinks out loud while she writes."
+      },
+      {
+        "k": "chat",
+        "t": "Sus preguntas",
+        "msgs": [
+          [
+            "Lía",
+            "¿Cómo es un día normal en el equipo?"
+          ],
+          [
+            "Entrevistadora",
+            "Buena pregunta. Te cuento…"
+          ]
+        ],
+        "say": "Al final, Lía hace sus propias preguntas: cómo es un día normal, cómo revisan el código, y qué esperan de ella en noventa días.",
+        "en": "At the end, Lía asks her own questions: what a normal day looks like, how they review code, and what they expect from her in ninety days."
+      },
+      {
+        "k": "set",
+        "t": "El resultado",
+        "place": "dia",
+        "cast": [
+          [
+            "lia",
+            "feliz"
+          ],
+          [
+            "bit",
+            "feliz"
+          ]
+        ],
+        "prop": "telefono",
+        "bubble": [
+          "Don Ramón",
+          "¿Y? ¿Cómo te fue?"
+        ],
+        "say": "Don Ramón llama: «¿Y? ¿Cómo te fue?» Lía sonríe. No sabe todavía. Pero sabe que dio lo mejor de sí. Y tú también lo vas a hacer.",
+        "en": "Don Ramón calls: \"So? How did it go?\" Lía smiles. She doesn't know yet. But she knows she gave it her best. And so will you."
+      },
+      {
+        "k": "cliff",
+        "t": "Fin de la temporada 1",
+        "big": "Tu turno",
+        "sub": "La próxima entrevista es la tuya",
+        "say": "Fin de la primera temporada. La historia de Lía termina aquí. La tuya empieza ahora. Tu turno.",
+        "en": "End of season one. Lía's story ends here. Yours begins now. Your turn."
+      }
     ]
   }
 ]
